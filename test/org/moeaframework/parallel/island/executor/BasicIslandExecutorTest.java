@@ -26,6 +26,7 @@ import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.CallCounter;
 import org.moeaframework.algorithm.NSGAII;
+import org.moeaframework.algorithm.extension.Extension;
 import org.moeaframework.algorithm.extension.Frequency;
 import org.moeaframework.core.comparator.ChainedComparator;
 import org.moeaframework.core.comparator.CrowdingComparator;
@@ -113,7 +114,15 @@ public class BasicIslandExecutorTest extends AbstractIslandModelTest {
 			Assert.assertNotSame(result1, result2);
 			
 			for (Island island : model.getIslands()) {
-				Assert.assertNotNull(island.getAlgorithm().getExtension(IslandMigrationExtension.class));
+				int count = 0;
+				
+				for (Extension extension : island.getAlgorithm().getExtensions()) {
+					if (extension instanceof IslandMigrationExtension) {
+						count++;
+					}
+				}
+				
+				Assert.assertEquals(1, count);
 				Assert.assertEquals(50000, island.getAlgorithm().getNumberOfEvaluations());
 			}
 			
