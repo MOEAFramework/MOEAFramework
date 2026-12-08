@@ -22,7 +22,8 @@ int main(int argc, char* argv[]) {
 #endif
 
 	while (MOEA_Next_solution() == MOEA_SUCCESS) {
-        // clear output arrays before each evaluation
+        // clear arrays before each evaluation
+        memset(vars, 0, nvars * sizeof(double));
         memset(objs, 0, nobjs * sizeof(double));
         memset(constrs, 0, nconstrs * sizeof(double));
 	
