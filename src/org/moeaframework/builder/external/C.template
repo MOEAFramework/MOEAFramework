@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string.h>
 #include "moeaframework.h"
 
 int nvars = ${numberOfVariables};
@@ -21,6 +22,10 @@ int main(int argc, char* argv[]) {
 #endif
 
 	while (MOEA_Next_solution() == MOEA_SUCCESS) {
+        // clear output arrays before each evaluation
+        memset(objs, 0, nobjs * sizeof(double));
+        memset(constrs, 0, nconstrs * sizeof(double));
+	
 		MOEA_Read_doubles(nvars, vars);
 		${functionName}(vars, objs, constrs);
 		MOEA_Write(objs, constrs);
