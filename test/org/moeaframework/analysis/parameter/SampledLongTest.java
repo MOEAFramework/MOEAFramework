@@ -116,9 +116,11 @@ public class SampledLongTest {
 		parameter.sample(sample, 0.0);
 		Assert.assertEquals(Long.MIN_VALUE, parameter.readValue(sample));
 		
-		// Values are computed with double precision, so the full long range can not be represented exactly
 		parameter.sample(sample, 1.0);
-		Assert.assertBetween(Long.MAX_VALUE - 4096L, Long.MAX_VALUE, parameter.readValue(sample));
+		Assert.assertEquals(Long.MAX_VALUE, parameter.readValue(sample));
+		
+		parameter.sample(sample, 0.5);
+		Assert.assertEquals(0L, parameter.readValue(sample));
 	}
 	
 	@Test

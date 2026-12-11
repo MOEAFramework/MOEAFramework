@@ -77,10 +77,7 @@ NumericParameter<Integer> {
 	public void sample(Sample sample, double scale) {
 		Validate.that("scale", scale).isBetween(0.0, 1.0);
 
-		double range = Math.nextAfter((double)upperBound - (double)lowerBound + 1.0, Double.NEGATIVE_INFINITY);
-		double value = Math.floor(lowerBound + scale * range);
-		
-		sample.setInt(getName(), Math.max(lowerBound, Math.min(upperBound, (int)value)));
+		sample.setInt(getName(), (int)SampledLong.sample(lowerBound, upperBound, scale));
 	}
 	
 	@Override

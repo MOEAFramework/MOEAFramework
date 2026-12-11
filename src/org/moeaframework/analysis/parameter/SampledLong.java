@@ -17,6 +17,9 @@
  */
 package org.moeaframework.analysis.parameter;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.util.List;
 
 import org.moeaframework.analysis.sample.Sample;
@@ -75,10 +78,33 @@ public class SampledLong extends AbstractParameter<Long> implements SampledParam
 	public void sample(Sample sample, double scale) {
 		Validate.that("scale", scale).isBetween(0.0, 1.0);
 		
-		double range = Math.nextAfter((double)upperBound - (double)lowerBound + 1.0, Double.NEGATIVE_INFINITY);
-		double value = Math.floor(lowerBound + scale * range);
+		sample.setLong(getName(), sample(lowerBound, upperBound, scale));
+	}
+	
+	/**
+	 * Samples an integer (long) within the lower and upper bounds, inclusive, using the provide scale factor.  The
+	 * scale factor determines where in the range the sampled value lies.
+	 * <p>
+	 * This method avoids using floating-point arithmetic which can lead to some values not being reachable.  Instead,
+	 * it divides the range into {@code n} equally-sized buckets, picking one using the scale.
+	 * 
+	 * @param lowerBound the lower bound, inclusive
+	 * @param upperBound the upper bound, inclusive
+	 * @param scale the scale, between {@code 0} and {@code 1}
+	 * @return the sampled value
+	 */
+	static long sample(long lowerBound, long upperBound, double scale) {
+		BigInteger n = BigInteger.valueOf(upperBound).subtract(BigInteger.valueOf(lowerBound)).add(BigInteger.ONE);
 		
-		sample.setLong(getName(), Math.max(lowerBound, Math.min(upperBound, (long)value)));
+		BigInteger offset = new BigDecimal(scale)
+				.multiply(new BigDecimal(n))
+				.setScale(0, RoundingMode.FLOOR)
+				.toBigIntegerExact();
+		
+		// A scale of exactly 1.0 maps to the upper bound
+		offset = offset.min(n.subtract(BigInteger.ONE));
+		
+		return BigInteger.valueOf(lowerBound).add(offset).longValueExact();
 	}
 	
 	@Override
