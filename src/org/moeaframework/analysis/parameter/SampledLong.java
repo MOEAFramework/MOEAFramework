@@ -74,8 +74,11 @@ public class SampledLong extends AbstractParameter<Long> implements SampledParam
 	@Override
 	public void sample(Sample sample, double scale) {
 		Validate.that("scale", scale).isBetween(0.0, 1.0);
-		sample.setLong(getName(), (long)(lowerBound + scale *
-				Math.nextAfter(upperBound - lowerBound + 1, Double.NEGATIVE_INFINITY)));
+		
+		double range = Math.nextAfter((double)upperBound - (double)lowerBound + 1.0, Double.NEGATIVE_INFINITY);
+		double value = Math.floor(lowerBound + scale * range);
+		
+		sample.setLong(getName(), Math.max(lowerBound, Math.min(upperBound, (long)value)));
 	}
 	
 	@Override

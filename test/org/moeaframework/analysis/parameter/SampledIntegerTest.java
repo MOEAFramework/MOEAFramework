@@ -75,6 +75,53 @@ public class SampledIntegerTest {
 	}
 	
 	@Test
+	public void testSampleNegativeBounds() {
+		Sample sample = new Sample();
+		SampledInteger parameter = new SampledInteger("foo", -10, -5);
+		
+		parameter.sample(sample, 0.0);
+		Assert.assertEquals(-10, parameter.readValue(sample));
+		
+		parameter.sample(sample, 1.0);
+		Assert.assertEquals(-5, parameter.readValue(sample));
+		
+		parameter.sample(sample, 0.5);
+		Assert.assertEquals(-7, parameter.readValue(sample));
+		
+		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
+			parameter.sample(sample, PRNG.nextDouble());
+			Assert.assertBetween(-10, -5, parameter.readValue(sample));
+		}
+	}
+	
+	@Test
+	public void testSampleNegativeDistribution() {
+		DescriptiveStatistics statistics = new DescriptiveStatistics();
+
+		Sample sample = new Sample();
+		SampledInteger parameter = new SampledInteger("foo", -5, 5);
+		
+		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
+			parameter.sample(sample, PRNG.nextDouble());
+			statistics.addValue(parameter.readValue(sample));
+		}
+
+		Assert.assertUniformDistribution(-5, 5, statistics);
+	}
+	
+	@Test
+	public void testSampleFullRange() {
+		Sample sample = new Sample();
+		SampledInteger parameter = new SampledInteger("foo", Integer.MIN_VALUE, Integer.MAX_VALUE);
+		
+		parameter.sample(sample, 0.0);
+		Assert.assertEquals(Integer.MIN_VALUE, parameter.readValue(sample));
+		
+		parameter.sample(sample, 1.0);
+		Assert.assertEquals(Integer.MAX_VALUE, parameter.readValue(sample));
+	}
+	
+	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		SampledInteger parameter = new SampledInteger("foo", 100, 1000);

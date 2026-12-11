@@ -74,6 +74,54 @@ public class SampledLongTest {
 	}
 	
 	@Test
+	public void testSampleNegativeBounds() {
+		Sample sample = new Sample();
+		SampledLong parameter = new SampledLong("foo", -10, -5);
+		
+		parameter.sample(sample, 0.0);
+		Assert.assertEquals(-10, parameter.readValue(sample));
+		
+		parameter.sample(sample, 1.0);
+		Assert.assertEquals(-5, parameter.readValue(sample));
+		
+		parameter.sample(sample, 0.5);
+		Assert.assertEquals(-7, parameter.readValue(sample));
+		
+		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
+			parameter.sample(sample, PRNG.nextDouble());
+			Assert.assertBetween(-10L, -5L, parameter.readValue(sample));
+		}
+	}
+	
+	@Test
+	public void testSampleNegativeDistribution() {
+		DescriptiveStatistics statistics = new DescriptiveStatistics();
+
+		Sample sample = new Sample();
+		SampledLong parameter = new SampledLong("foo", -5, 5);
+		
+		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
+			parameter.sample(sample, PRNG.nextDouble());
+			statistics.addValue(parameter.readValue(sample));
+		}
+
+		Assert.assertUniformDistribution(-5, 5, statistics);
+	}
+	
+	@Test
+	public void testSampleFullRange() {
+		Sample sample = new Sample();
+		SampledLong parameter = new SampledLong("foo", Long.MIN_VALUE, Long.MAX_VALUE);
+		
+		parameter.sample(sample, 0.0);
+		Assert.assertEquals(Long.MIN_VALUE, parameter.readValue(sample));
+		
+		// Values are computed with double precision, so the full long range can not be represented exactly
+		parameter.sample(sample, 1.0);
+		Assert.assertBetween(Long.MAX_VALUE - 4096L, Long.MAX_VALUE, parameter.readValue(sample));
+	}
+	
+	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		SampledLong parameter = new SampledLong("foo", 100, 1000);
