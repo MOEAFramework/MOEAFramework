@@ -122,6 +122,13 @@ public class SampledIntegerTest {
 	}
 	
 	@Test
+	public void testInvalidArguments() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledInteger(null, 5, 10));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledInteger("", 5, 10));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledInteger("foo", 10, 5));
+	}
+	
+	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		SampledInteger parameter = new SampledInteger("foo", 100, 1000);

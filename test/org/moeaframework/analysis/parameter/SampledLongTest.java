@@ -124,6 +124,13 @@ public class SampledLongTest {
 	}
 	
 	@Test
+	public void testInvalidArguments() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledLong(null, 5L, 10L));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledLong("", 5L, 10L));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledLong("foo", 10L, 5L));
+	}
+	
+	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		SampledLong parameter = new SampledLong("foo", 100, 1000);

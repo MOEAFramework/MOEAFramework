@@ -18,6 +18,7 @@
 package org.moeaframework.analysis.parameter;
 
 import org.moeaframework.util.io.Tokenizer;
+import org.moeaframework.util.validate.Validate;
 
 /**
  * Abstract parameter implementation.
@@ -36,6 +37,8 @@ public abstract class AbstractParameter<T> implements Parameter<T> {
 	public AbstractParameter(String name) {
 		super();
 		this.name = name;
+		
+		Validate.that("name", name).isNotEmpty();
 	}
 	
 	@Override

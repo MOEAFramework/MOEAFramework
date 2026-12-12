@@ -41,11 +41,17 @@ public class SampledLong extends AbstractParameter<Long> implements SampledParam
 	 * @param name the parameter name
 	 * @param lowerBound the lower bound
 	 * @param upperBound the upper bound
+	 * @throws IllegalArgumentException if the lower bound is greater than the upper bound
 	 */
 	public SampledLong(String name, long lowerBound, long upperBound) {
 		super(name);
 		this.lowerBound = lowerBound;
 		this.upperBound = upperBound;
+		
+		if (lowerBound > upperBound) {
+			Validate.that("lowerBound", lowerBound).fails("must be less than or equal to upperBound, given " +
+					lowerBound + " > " + upperBound);
+		}
 	}
 
 	@Override

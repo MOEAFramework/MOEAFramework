@@ -73,6 +73,14 @@ public class SampledDoubleTest {
 	}
 	
 	@Test
+	public void testInvalidArguments() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble(null, 5.0, 10.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("", 5.0, 10.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", 10.0, 5.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", Double.NaN, 5.0));
+	}
+	
+	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		SampledDouble parameter = new SampledDouble("foo", 100.0, 1000.0);

@@ -51,11 +51,14 @@ NumericParameter<Double> {
 	 * @param name the parameter name
 	 * @param lowerBound the lower bound
 	 * @param upperBound the upper bound
+	 * @throws IllegalArgumentException if the lower bound is greater than the upper bound
 	 */
 	public SampledDouble(String name, double lowerBound, double upperBound) {
 		super(name);
 		this.lowerBound = lowerBound;
 		this.upperBound = upperBound;
+		
+		Validate.that("lowerBound", lowerBound).isLessThanOrEqualTo("upperBound", upperBound);
 	}
 
 	@Override

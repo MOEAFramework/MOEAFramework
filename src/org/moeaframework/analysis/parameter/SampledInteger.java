@@ -40,11 +40,14 @@ NumericParameter<Integer> {
 	 * @param name the parameter name
 	 * @param lowerBound the lower bound
 	 * @param upperBound the upper bound
+	 * @throws IllegalArgumentException if the lower bound is greater than the upper bound
 	 */
 	public SampledInteger(String name, int lowerBound, int upperBound) {
-		super(name);
+		super(name);		
 		this.lowerBound = lowerBound;
 		this.upperBound = upperBound;
+		
+		Validate.that("lowerBound", lowerBound).isLessThanOrEqualTo("upperBound", upperBound);
 	}
 
 	@Override
