@@ -23,6 +23,7 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import org.moeaframework.core.PRNG;
+import org.moeaframework.util.validate.Validate;
 
 /**
  * Builder interface for constructing parameters.
@@ -220,7 +221,7 @@ public class ParameterBuilder {
 		 * @return the parameter
 		 */
 		public Enumeration<Integer> rangeExclusive(int startInclusive, int endExclusive, int stepSize) {
-			return of(IntStream.iterate(startInclusive, i -> i < endExclusive, i -> i + stepSize));
+			return of(steppedRange(startInclusive, endExclusive, stepSize, false).map(Long::intValue));
 		}
 		
 		/**
@@ -243,7 +244,7 @@ public class ParameterBuilder {
 		 * @return the parameter
 		 */
 		public Enumeration<Integer> range(int startInclusive, int endInclusive, int stepSize) {
-			return of(IntStream.iterate(startInclusive, i -> i <= endInclusive, i -> i + stepSize));
+			return of(steppedRange(startInclusive, endInclusive, stepSize, true).map(Long::intValue));
 		}
 		
 		/**
@@ -329,7 +330,7 @@ public class ParameterBuilder {
 		 * @return the parameter
 		 */
 		public Enumeration<Long> rangeExclusive(long startInclusive, long endExclusive, long stepSize) {
-			return of(LongStream.iterate(startInclusive, i -> i < endExclusive, i -> i + stepSize));
+			return of(steppedRange(startInclusive, endExclusive, stepSize, false));
 		}
 		
 		/**
@@ -352,7 +353,7 @@ public class ParameterBuilder {
 		 * @return the parameter
 		 */
 		public Enumeration<Long> range(long startInclusive, long endInclusive, long stepSize) {
-			return of(LongStream.iterate(startInclusive, i -> i <= endInclusive, i -> i + stepSize));
+			return of(steppedRange(startInclusive, endInclusive, stepSize, true));
 		}
 		
 		/**
@@ -509,6 +510,29 @@ public class ParameterBuilder {
 			return new Enumeration<>(name, stream.toList());
 		}
 		
+	}
+	
+	/**
+	 * Produces a stream of long values within the given range and incremented by the step size.  This method guards
+	 * against overflows to avoid wrapping around to negative values.
+	 * 
+	 * @param start the start value
+	 * @param end the end value
+	 * @param stepSize the step size, must be > 0
+	 * @param inclusive {@code true} if the end value is inclusive; {@code false} if exclusive
+	 * @return the stream of values
+	 */
+	static Stream<Long> steppedRange(long start, long end, long stepSize, boolean inclusive) {
+		if (stepSize <= 0) {
+			Validate.that("stepSize", stepSize).fails("must be greater than 0, given " + stepSize);
+		}
+		
+		return Stream.iterate(start,
+				i -> i != null && (inclusive ? i <= end : i < end),
+				i -> {
+					long next = i + stepSize;
+					return next < i ? null : next; // next < i indicates an overflow occurred
+				});
 	}
 
 }

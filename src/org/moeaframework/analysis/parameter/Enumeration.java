@@ -103,6 +103,7 @@ public class Enumeration<T> extends AbstractParameter<T> implements EnumeratedPa
 	@Override
 	public void sample(Sample sample, double scale) {
 		Validate.that("scale", scale).isBetween(0.0, 1.0);
+		
 		int index = (int)SampledLong.sample(0, values.size() - 1, scale);
 		assignValue(sample, values.get(index));
 	}

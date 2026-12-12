@@ -97,6 +97,38 @@ public class ParameterBuilderTest {
 	}
 	
 	@Test
+	public void testSteppedRange() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> ParameterBuilder.steppedRange(5, 10, 0, false));
+		Assert.assertThrows(IllegalArgumentException.class, () -> ParameterBuilder.steppedRange(5, 10, 0, true));
+		
+		Assert.assertThrows(IllegalArgumentException.class, () -> ParameterBuilder.steppedRange(5, 10, -1, false));
+		Assert.assertThrows(IllegalArgumentException.class, () -> ParameterBuilder.steppedRange(5, 10, -1, true));
+		
+		Assert.assertEquals(List.of(5L, 6L, 7L, 8L, 9L), ParameterBuilder.steppedRange(5, 10, 1, false).toList());
+		Assert.assertEquals(List.of(5L, 6L, 7L, 8L, 9L, 10L), ParameterBuilder.steppedRange(5, 10, 1, true).toList());
+		
+		Assert.assertEquals(List.of(5L, 7L, 9L), ParameterBuilder.steppedRange(5, 10, 2, false).toList());
+		Assert.assertEquals(List.of(5L, 7L, 9L), ParameterBuilder.steppedRange(5, 10, 2, true).toList());
+		
+		Assert.assertEquals(List.of(5L), ParameterBuilder.steppedRange(5, 10, 5, false).toList());
+		Assert.assertEquals(List.of(5L, 10L), ParameterBuilder.steppedRange(5, 10, 5, true).toList());
+		
+		Assert.assertEquals(List.of(), ParameterBuilder.steppedRange(10, 5, 1, false).toList());
+		Assert.assertEquals(List.of(), ParameterBuilder.steppedRange(10, 5, 1, true).toList());
+		
+		Assert.assertEquals(List.of(Long.MAX_VALUE - 2, Long.MAX_VALUE - 1, Long.MAX_VALUE),
+				ParameterBuilder.steppedRange(Long.MAX_VALUE - 2, Long.MAX_VALUE, 1, true).toList());
+		Assert.assertEquals(List.of(Long.MAX_VALUE - 5, Long.MAX_VALUE - 3, Long.MAX_VALUE - 1),
+				ParameterBuilder.steppedRange(Long.MAX_VALUE - 5, Long.MAX_VALUE, 2, true).toList());
+		Assert.assertEquals(List.of(Long.MAX_VALUE - 5, Long.MAX_VALUE - 3, Long.MAX_VALUE - 1),
+				ParameterBuilder.steppedRange(Long.MAX_VALUE - 5, Long.MAX_VALUE, 2, false).toList());
+		Assert.assertEquals(List.of(0L, 1L << 62),
+				ParameterBuilder.steppedRange(0, Long.MAX_VALUE, 1L << 62, false).toList());
+		Assert.assertEquals(List.of(Long.MIN_VALUE, -1L, Long.MAX_VALUE - 1),
+				ParameterBuilder.steppedRange(Long.MIN_VALUE, Long.MAX_VALUE, Long.MAX_VALUE, true).toList());
+	}
+	
+	@Test
 	public void testDouble() {
 		Constant<Double> constant = Parameter.named("foo").asDouble().constant(5.0);
 		Assert.assertEquals("foo", constant.getName());
