@@ -17,17 +17,14 @@
  */
 package org.moeaframework.core.operator.real;
 
+import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.moeaframework.Assert;
-import org.moeaframework.CIRunner;
-import org.moeaframework.Retryable;
 import org.moeaframework.TestEnvironment;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.operator.DistributionVariationTest;
 import org.moeaframework.core.variable.RealVariable;
 
-@RunWith(CIRunner.class)
 public class UMTest extends DistributionVariationTest<UM> {
 
 	@Override
@@ -36,7 +33,6 @@ public class UMTest extends DistributionVariationTest<UM> {
 	}
 
 	@Test
-	@Retryable
 	public void testDistribution() {
 		UM um = createInstance();
 
@@ -58,12 +54,15 @@ public class UMTest extends DistributionVariationTest<UM> {
 	protected void checkDistribution(Solution[] parents, Solution[] offspring) {
 		Solution parent = parents[0];
 
-		double[] average = average(offspring);
-
 		for (int i = 0; i < parent.getNumberOfVariables(); i++) {
 			RealVariable v = (RealVariable)parent.getVariable(i);
-			Assert.assertEquals((v.getLowerBound() + v.getUpperBound()) / 2.0, average[i],
-					TestEnvironment.LOW_PRECISION);
+			DescriptiveStatistics statistics = new DescriptiveStatistics();
+
+			for (Solution solution : offspring) {
+				statistics.addValue(RealVariable.getReal(solution.getVariable(i)));
+			}
+
+			Assert.assertUniformDistribution(v.getLowerBound(), v.getUpperBound(), statistics);
 		}
 	}
 
