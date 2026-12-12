@@ -119,6 +119,7 @@ public class EnumerationTest {
 	public void testDecodeInvalid() {
 		Tokenizer tokenizer = new Tokenizer();
 		
+		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, ""));
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, "foo"));
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, "foo enum"));
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, "foo unexpected 100"));

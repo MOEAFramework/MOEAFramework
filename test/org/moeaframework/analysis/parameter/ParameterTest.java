@@ -32,14 +32,12 @@ public class ParameterTest {
 		Assert.assertInstanceOf(SampledDouble.class, Parameter.decode("foo decimal 1.0 2.0"));
 	}
 	
-	@Test(expected = InvalidParameterException.class)
-	public void testDecodeInvalidType() {
-		Parameter.decode("foo bar 1");
-	}
-	
-	@Test(expected = InvalidParameterException.class)
-	public void testMissingType() {
-		Parameter.decode("foo");
+	@Test
+	public void testDecodeInvalid() {
+		Assert.assertThrows(InvalidParameterException.class, () -> Parameter.decode(""));
+		Assert.assertThrows(InvalidParameterException.class, () -> Parameter.decode("foo"));
+		Assert.assertThrows(InvalidParameterException.class, () -> Parameter.decode("foo bar"));
+		Assert.assertThrows(InvalidParameterException.class, () -> Parameter.decode("foo bar 1"));
 	}
 
 }

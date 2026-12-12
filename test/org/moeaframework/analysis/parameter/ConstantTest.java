@@ -66,6 +66,7 @@ public class ConstantTest {
 	public void testDecodeInvalid() {
 		Tokenizer tokenizer = new Tokenizer();
 		
+		Assert.assertThrows(InvalidParameterException.class, () -> Constant.decode(tokenizer, ""));
 		Assert.assertThrows(InvalidParameterException.class, () -> Constant.decode(tokenizer, "foo"));
 		Assert.assertThrows(InvalidParameterException.class, () -> Constant.decode(tokenizer, "foo const"));
 		Assert.assertThrows(InvalidParameterException.class, () -> Constant.decode(tokenizer, "foo const 100 200"));

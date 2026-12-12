@@ -153,6 +153,7 @@ public class SampledLongTest {
 	public void testDecodeInvalid() {
 		Tokenizer tokenizer = new Tokenizer();
 		
+		Assert.assertThrows(InvalidParameterException.class, () -> SampledLong.decode(tokenizer, ""));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledLong.decode(tokenizer, "foo"));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledLong.decode(tokenizer, "foo long"));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledLong.decode(tokenizer, "foo long 100"));

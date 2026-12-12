@@ -151,6 +151,7 @@ public class SampledIntegerTest {
 	public void testDecodeInvalid() {
 		Tokenizer tokenizer = new Tokenizer();
 		
+		Assert.assertThrows(InvalidParameterException.class, () -> SampledInteger.decode(tokenizer, ""));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledInteger.decode(tokenizer, "foo"));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledInteger.decode(tokenizer, "foo int"));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledInteger.decode(tokenizer, "foo int 100"));

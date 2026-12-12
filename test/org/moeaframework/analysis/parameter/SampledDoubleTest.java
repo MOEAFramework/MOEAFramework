@@ -113,6 +113,7 @@ public class SampledDoubleTest {
 	public void testDecodeInvalid() {
 		Tokenizer tokenizer = new Tokenizer();
 		
+		Assert.assertThrows(InvalidParameterException.class, () -> SampledDouble.decode(tokenizer, ""));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledDouble.decode(tokenizer, "foo"));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledDouble.decode(tokenizer, "foo double"));
 		Assert.assertThrows(InvalidParameterException.class, () -> SampledDouble.decode(tokenizer, "foo double 100.0"));

@@ -97,6 +97,10 @@ public class Constant<T> extends AbstractParameter<T> {
 	public static Constant<String> decode(Tokenizer tokenizer, String line) {
 		String[] tokens = tokenizer.decodeToArray(line);
 		
+		if (tokens.length < 1) {
+			throw new InvalidParameterException("<unnamed>", "missing name and type");
+		}
+		
 		if (tokens.length < 2) {
 			throw new InvalidParameterException(tokens[0], "missing type");
 		}
