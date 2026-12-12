@@ -90,6 +90,14 @@ public class EnumerationTest {
 	}
 	
 	@Test
+	public void testEmpty() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> new Enumeration<Integer>("foo"));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new Enumeration<Integer>("foo", List.of()));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asInt().rangeExclusive(5, 5));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asString().withValues());
+	}
+	
+	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);

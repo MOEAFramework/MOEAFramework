@@ -42,6 +42,7 @@ public class Enumeration<T> extends AbstractParameter<T> implements EnumeratedPa
 	 * 
 	 * @param name the parameter name
 	 * @param values the values
+	 * @throws IllegalArgumentException if no values are provided
 	 */
 	@SafeVarargs
 	public Enumeration(String name, T... values) {
@@ -53,9 +54,12 @@ public class Enumeration<T> extends AbstractParameter<T> implements EnumeratedPa
 	 * 
 	 * @param name the parameter name
 	 * @param values the values
+	 * @throws IllegalArgumentException if no values are provided
 	 */
 	public Enumeration(String name, List<T> values) {
 		super(name);
+		
+		Validate.that("values", values).isNotEmpty();
 		this.values = values;
 	}
 	

@@ -428,6 +428,7 @@ public class ParameterBuilder {
 		 * @return the parameter
 		 */
 		public Enumeration<Double> rangeExclusive(double startInclusive, double endExclusive, double stepSize) {
+			Validate.that("stepSize", stepSize).isGreaterThan(0.0);
 			return of(DoubleStream.iterate(startInclusive, i -> i < endExclusive, i -> i + stepSize));
 		}
 		
@@ -440,6 +441,7 @@ public class ParameterBuilder {
 		 * @return the parameter
 		 */
 		public Enumeration<Double> range(double startInclusive, double endInclusive, double stepSize) {
+			Validate.that("stepSize", stepSize).isGreaterThan(0.0);
 			return of(DoubleStream.iterate(startInclusive, i -> i <= endInclusive, i -> i + stepSize));
 		}
 		

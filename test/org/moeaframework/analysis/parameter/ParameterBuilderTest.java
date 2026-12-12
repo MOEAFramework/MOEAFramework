@@ -61,6 +61,14 @@ public class ParameterBuilderTest {
 	}
 	
 	@Test
+	public void testIntegerInvalidStepSize() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asInt().range(5, 10, 0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asInt().range(5, 10, -1));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asInt().rangeExclusive(5, 10, 0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asInt().rangeExclusive(5, 10, -1));
+	}
+	
+	@Test
 	public void testLong() {
 		Constant<Long> constant = Parameter.named("foo").asLong().constant(5L);
 		Assert.assertEquals("foo", constant.getName());
@@ -94,6 +102,14 @@ public class ParameterBuilderTest {
 		Assert.assertEquals("foo", sampled.getName());
 		Assert.assertEquals(5L, sampled.getLowerBound());
 		Assert.assertEquals(10L, sampled.getUpperBound());
+	}
+	
+	@Test
+	public void testLongInvalidStepSize() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asLong().range(5L, 10L, 0L));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asLong().range(5L, 10L, -1L));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asLong().rangeExclusive(5L, 10L, 0L));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asLong().rangeExclusive(5L, 10L, -1L));
 	}
 	
 	@Test
@@ -154,6 +170,16 @@ public class ParameterBuilderTest {
 		Assert.assertEquals("foo", sampled.getName());
 		Assert.assertEquals(5.0, sampled.getLowerBound());
 		Assert.assertEquals(10.0, sampled.getUpperBound());
+	}
+	
+	@Test
+	public void testDoubleInvalidStepSize() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asDouble().range(5.0, 10.0, 0.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asDouble().range(5.0, 10.0, -1.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asDouble().range(5.0, 10.0, Double.NaN));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asDouble().rangeExclusive(5.0, 10.0, 0.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asDouble().rangeExclusive(5.0, 10.0, -1.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asDouble().rangeExclusive(5.0, 10.0, Double.NaN));
 	}
 	
 	@Test
