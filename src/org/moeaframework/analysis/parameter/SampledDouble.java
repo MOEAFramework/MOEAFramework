@@ -90,7 +90,10 @@ NumericParameter<Double> {
 	@Override
 	public void sample(Sample sample, double scale) {
 		Validate.that("scale", scale).isBetween(0.0, 1.0);
-		sample.setString(getName(), applyPrecision(lowerBound + scale * (upperBound - lowerBound)));
+		
+		double value = lowerBound + scale * (upperBound - lowerBound);
+		value = Math.max(lowerBound, Math.min(upperBound, value)); // avoid rounding going out of bounds
+		sample.setString(getName(), applyPrecision(value));
 	}
 	
 	@Override
@@ -132,8 +135,15 @@ NumericParameter<Double> {
 	 * @param value the original value
 	 * @return the rounded value stored as a string
 	 */
-	public static String applyPrecision(double value) {
-		return PRECISION_FORMAT.format(value);
+	String applyPrecision(double value) {
+		String result = PRECISION_FORMAT.format(value);
+		double roundedValue = Double.parseDouble(result);
+		
+		if ((roundedValue < lowerBound) || (roundedValue > upperBound)) {
+			result = Double.toString(value);
+		}
+		
+		return result;
 	}
 
 }

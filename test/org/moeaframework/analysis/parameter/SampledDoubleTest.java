@@ -130,9 +130,10 @@ public class SampledDoubleTest {
 	
 	@Test
 	public void testApplyPrecision() {
-		Assert.assertEquals("0.0", SampledDouble.applyPrecision(0.000000000000001));
-		Assert.assertEquals("0.5555555556", SampledDouble.applyPrecision(0.555555555555555));
-		Assert.assertEquals("1.0", SampledDouble.applyPrecision(0.999999999999999));
+		SampledDouble parameter = new SampledDouble("foo", 0.0, 1.0);
+		Assert.assertEquals("0.0", parameter.applyPrecision(0.000000000000001));
+		Assert.assertEquals("0.5555555556", parameter.applyPrecision(0.555555555555555));
+		Assert.assertEquals("1.0", parameter.applyPrecision(0.999999999999999));
 	}
 
 }
