@@ -29,18 +29,18 @@ import org.moeaframework.core.PRNG;
 import org.moeaframework.util.io.Tokenizer;
 
 public class EnumerationTest {
-	
+
 	@Test
 	public void testParse() {
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 100, 200);
 		Assert.assertEquals(100, parameter.parse("100"));
 		Assert.assertEquals(200, parameter.parse("200"));
 	}
-	
+
 	@Test
 	public void testParseOutOfBounds() {
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 100, 200);
-		
+
 		Assert.assertThrows(InvalidParameterException.class, () -> parameter.parse("99"));
 		Assert.assertThrows(InvalidParameterException.class, () -> parameter.parse("foo"));
 	}
@@ -49,38 +49,38 @@ public class EnumerationTest {
 	public void testEnumerate() {
 		List<Sample> samples = new ArrayList<>();
 		samples.add(new Sample());
-		
+
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 100, 200);
-		
+
 		List<Sample> result = parameter.enumerate(samples);
-		
+
 		Assert.assertSize(2, result);
 		Assert.assertEquals(100, parameter.readValue(result.get(0)));
 		Assert.assertEquals(200, parameter.readValue(result.get(1)));
 	}
-	
+
 	@Test
 	public void testSample() {
 		Sample sample = new Sample();
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-		
+
 		parameter.sample(sample, 0.0);
 		Assert.assertEquals(0, parameter.readValue(sample));
-		
+
 		parameter.sample(sample, 1.0);
 		Assert.assertEquals(10, parameter.readValue(sample));
-		
+
 		parameter.sample(sample, 0.5);
 		Assert.assertEquals(5, parameter.readValue(sample));
 	}
-	
+
 	@Test
 	public void testSampleDistribution() {
 		DescriptiveStatistics statistics = new DescriptiveStatistics();
 
 		Sample sample = new Sample();
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-		
+
 		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
 			parameter.sample(sample, PRNG.nextDouble());
 			statistics.addValue(parameter.readValue(sample));
@@ -88,7 +88,7 @@ public class EnumerationTest {
 
 		Assert.assertUniformDistribution(0, 10, statistics);
 	}
-	
+
 	@Test
 	public void testEmpty() {
 		Assert.assertThrows(IllegalArgumentException.class, () -> new Enumeration<Integer>("foo"));
@@ -96,41 +96,53 @@ public class EnumerationTest {
 		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asInt().rangeExclusive(5, 5));
 		Assert.assertThrows(IllegalArgumentException.class, () -> Parameter.named("foo").asString().withValues());
 	}
-	
+
 	@Test
 	public void testSampleOutOfBounds() {
 		Sample sample = new Sample();
 		Enumeration<Integer> parameter = new Enumeration<>("foo", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-		
+
 		Assert.assertThrows(IllegalArgumentException.class, () -> parameter.sample(sample, -0.001));
 		Assert.assertThrows(IllegalArgumentException.class, () -> parameter.sample(sample, 1.001));
 	}
-	
+
 	@Test
 	public void testDecode() {
 		Tokenizer tokenizer = new Tokenizer();
 		Enumeration<String> parameter = Enumeration.decode(tokenizer, "foo enum 100 200");
-		
+
 		Assert.assertEquals("foo", parameter.getName());
 		Assert.assertEquals(List.of("100", "200"), parameter.values());
 	}
-	
+
 	@Test
 	public void testDecodeInvalid() {
 		Tokenizer tokenizer = new Tokenizer();
-		
+
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, ""));
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, "foo"));
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, "foo enum"));
 		Assert.assertThrows(InvalidParameterException.class, () -> Enumeration.decode(tokenizer, "foo unexpected 100"));
 	}
-	
+
 	@Test
 	public void testEncode() {
 		Tokenizer tokenizer = new Tokenizer();
-		Enumeration<Integer> parameter = new Enumeration<>("foo", 100, 200);
-		
-		Assert.assertEquals("foo enum 100 200", parameter.encode(tokenizer));
+		Enumeration<Integer> parameter = new Enumeration<>("foo", 100, 200, 300);
+
+		Assert.assertEquals("foo enum 100 200 300", parameter.encode(tokenizer));
+	}
+
+	@Test
+	public void testDefensiveCopy() {
+		List<Integer> values = new ArrayList<>(List.of(100, 200, 300));
+		Enumeration<Integer> parameter = new Enumeration<>("foo", values);
+		Assert.assertNotSame(values, parameter.values());
+
+		values.clear();
+		Assert.assertEquals(3, parameter.size());
+		Assert.assertEquals(List.of(100, 200, 300), parameter.values());
+		Assert.assertThrows(UnsupportedOperationException.class, () -> parameter.values().clear());
 	}
 
 }

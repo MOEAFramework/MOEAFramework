@@ -60,7 +60,7 @@ public class Enumeration<T> extends AbstractParameter<T> implements EnumeratedPa
 		super(name);
 		
 		Validate.that("values", values).isNotEmpty();
-		this.values = values;
+		this.values = List.copyOf(values);
 	}
 	
 	/**
