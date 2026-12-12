@@ -78,6 +78,9 @@ public class SampledDoubleTest {
 		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("", 5.0, 10.0));
 		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", 10.0, 5.0));
 		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", Double.NaN, 5.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", 5.0, Double.NaN));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", Double.NEGATIVE_INFINITY, 0.0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> new SampledDouble("foo", 0.0, Double.POSITIVE_INFINITY));
 	}
 	
 	@Test

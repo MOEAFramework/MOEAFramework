@@ -51,13 +51,15 @@ NumericParameter<Double> {
 	 * @param name the parameter name
 	 * @param lowerBound the lower bound
 	 * @param upperBound the upper bound
-	 * @throws IllegalArgumentException if the lower bound is greater than the upper bound
+	 * @throws IllegalArgumentException if the lower bound is greater than the upper bound or not finite
 	 */
 	public SampledDouble(String name, double lowerBound, double upperBound) {
 		super(name);
 		this.lowerBound = lowerBound;
 		this.upperBound = upperBound;
 		
+		Validate.that("lowerBound", lowerBound).isFinite();
+		Validate.that("upperBound", upperBound).isFinite();
 		Validate.that("lowerBound", lowerBound).isLessThanOrEqualTo("upperBound", upperBound);
 	}
 
@@ -91,8 +93,8 @@ NumericParameter<Double> {
 	public void sample(Sample sample, double scale) {
 		Validate.that("scale", scale).isBetween(0.0, 1.0);
 		
-		double value = lowerBound + scale * (upperBound - lowerBound);
-		value = Math.max(lowerBound, Math.min(upperBound, value)); // avoid rounding going out of bounds
+		double value = (1.0 - scale) * lowerBound + scale * upperBound;
+		value = Math.max(lowerBound, Math.min(upperBound, value));
 		sample.setString(getName(), applyPrecision(value));
 	}
 	
