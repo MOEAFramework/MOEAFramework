@@ -87,8 +87,15 @@ public class ParameterSet implements Iterable<Parameter<?>> {
 	 * Adds a parameter to this parameter set.
 	 * 
 	 * @param parameter the new parameter
+	 * @throws InvalidParameterException if a parameter with the same name already exists
 	 */
 	void add(Parameter<?> parameter) {
+		for (Parameter<?> existingParameter : parameters) {
+			if (existingParameter.getName().equalsIgnoreCase(parameter.getName())) {
+				throw new DuplicateParameterException(parameter.getName());
+			}
+		}
+		
 		parameters.add(parameter);
 	}
 	

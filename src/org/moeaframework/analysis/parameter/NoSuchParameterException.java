@@ -24,7 +24,7 @@ import org.moeaframework.core.FrameworkException;
  */
 public class NoSuchParameterException extends FrameworkException {
 
-	private static final long serialVersionUID = -8402217875283482661L;
+	private static final long serialVersionUID = -917922109601636969L;
 
 	/**
 	 * Constructs a new exception for a missing parameter.

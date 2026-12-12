@@ -17,6 +17,9 @@
  */
 package org.moeaframework.analysis.parameter;
 
+import java.io.IOException;
+import java.io.StringReader;
+
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.analysis.sample.Samples;
@@ -77,6 +80,39 @@ public class ParameterSetTest {
 		parameterSet.add(new SampledInteger("int", 0, 10));
 		
 		Assert.assertFalse(parameterSet.isEnumerable());
+	}
+	
+	@Test
+	public void testAdd() {
+		ParameterSet parameterSet = new ParameterSet();
+		Assert.assertEquals(0, parameterSet.size());
+		
+		parameterSet.add(new SampledInteger("foo", 0, 10));
+		Assert.assertEquals(1, parameterSet.size());
+		
+		parameterSet.add(new Constant<>("bar", 5));
+		Assert.assertEquals(2, parameterSet.size());
+	}
+	
+	@Test
+	public void testAddDuplicateName() {
+		ParameterSet parameterSet = new ParameterSet();
+		parameterSet.add(new SampledInteger("foo", 0, 10));
+		
+		Assert.assertThrows(DuplicateParameterException.class, () -> parameterSet.add(new SampledInteger("foo", 0, 10)));
+		Assert.assertThrows(DuplicateParameterException.class, () -> parameterSet.add(new SampledInteger("Foo", 100, 110)));
+		Assert.assertThrows(DuplicateParameterException.class, () -> parameterSet.add(new Constant<>("FOO", 5)));
+		Assert.assertEquals(1, parameterSet.size());
+	}
+	
+	@Test(expected = DuplicateParameterException.class)
+	public void testConstructorDuplicateName() {
+		new ParameterSet(new SampledInteger("foo", 0, 10), new SampledInteger("Foo", 100, 110));
+	}
+	
+	@Test(expected = DuplicateParameterException.class)
+	public void testLoadDuplicateName() throws IOException {
+		ParameterSet.load(new StringReader("foo int 0 10\nFoo int 100 110"));
 	}
 	
 	@Test
