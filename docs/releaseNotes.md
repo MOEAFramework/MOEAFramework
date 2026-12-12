@@ -5,6 +5,9 @@ This page documents notable changes introduced in each chronological release of 
 
 ## Version 5.2 (TBD)
 
+  * Adds a default implementation for `Problem#close()` that no-ops.  Most implementations do not need to close any
+    resources and will no longer need to provide their own override.
+
   * Fixes `BinaryVariable#copy()` not copying the variable name.
   
   * Fixes `NondominatedPopulation#copy()` not retaining the duplicate mode setting.  The copy would revert to the default.

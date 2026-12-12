@@ -78,9 +78,4 @@ public abstract class AbstractProblem implements Problem {
 		return numberOfConstraints;
 	}
 
-	@Override
-	public void close() {
-		// do nothing
-	}
-
 }

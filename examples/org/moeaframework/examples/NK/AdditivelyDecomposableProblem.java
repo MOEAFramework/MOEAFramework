@@ -354,9 +354,4 @@ public class AdditivelyDecomposableProblem implements Problem {
 		return solution;
 	}
 
-	@Override
-	public void close() {
-		// do nothing
-	}
-
 }

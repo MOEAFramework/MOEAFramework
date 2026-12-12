@@ -223,9 +223,4 @@ public class Knapsack implements Problem {
 		return solution;
 	}
 
-	@Override
-	public void close() {
-		//do nothing
-	}
-
 }

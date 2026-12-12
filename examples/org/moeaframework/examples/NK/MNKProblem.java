@@ -337,9 +337,4 @@ public class MNKProblem implements Problem {
 		return 0;
 	}
 
-	@Override
-	public void close() {
-		// do nothing
-	}
-
 }

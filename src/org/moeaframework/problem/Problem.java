@@ -77,16 +77,20 @@ public interface Problem extends AutoCloseable, Named {
 	public Solution newSolution();
 	
 	/**
-	 * Closes any underlying resources used by this problem.  Once closed, further invocations of any methods on this
-	 * problem may throw exceptions.
+	 * Closes any underlying resources used by this problem.  Once closed, further invocations of any method on this
+	 * instance may throw exceptions.
 	 * <p>
-	 * While most problems do not use any disposable resources and this method can simply no-op, the best practice is
-	 * wrapping the constructed problem instance inside a try-with-resources block so it is automatically closed.  Java
-	 * may flag offending code with a warning.  Implementations that do require closing should indicate this in any
-	 * documentation.
+	 * Note that a default implementation is provided that no-ops.  Consequently, implementations are not required
+	 * nor are they prompted by the compiler to override this method.  However, be mindful when disposable resources
+	 * are used, as they must be closed to avoid leaking resources.
+	 * <p>
+	 * It is a best practice to always wrap the constructed problem instance inside a try-with-resources block so it is
+	 * automatically closed.
 	 */
 	@Override
-	public void close();
+	public default void close() {
+		// do nothing
+	}
 	
 	/**
 	 * Returns {@code true} if all decision variables used by this solution are the given type.  This also considers if

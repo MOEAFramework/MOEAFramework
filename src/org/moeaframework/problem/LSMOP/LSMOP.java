@@ -169,11 +169,6 @@ public abstract class LSMOP implements Problem {
 	}
 
 	@Override
-	public void close() {
-		// do nothing
-	}
-
-	@Override
 	public Solution newSolution() {
 		Solution solution = new Solution(D, M, 0);
 		
