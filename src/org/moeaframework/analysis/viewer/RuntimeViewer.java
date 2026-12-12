@@ -447,7 +447,19 @@ public class RuntimeViewer extends JDialog implements ListSelectionListener, Con
 		return new StyleAttribute[] { PaintAttribute.of(paint), SizeAttribute.of(controller.getPointSize().get()) };
 	}
 	
+	/**
+	 * Updates the slider's range and value to match the controller.  These are set together so the value is never
+	 * clamped to an outdated range.
+	 */
+	private void updateSlider() {
+		slider.getModel().setRangeProperties(controller.getCurrentIndex(), 0, controller.getStartingIndex(),
+				controller.getEndingIndex(), false);
+	}
+
 	private void updateModel() {
+		// must occur first, as changing the axis selection below triggers a call to updateView
+		updateSlider();
+
 		int xAxisIndex = xAxisSelection.getSelectedIndex();
 		int yAxisIndex = yAxisSelection.getSelectedIndex();
 
@@ -520,10 +532,6 @@ public class RuntimeViewer extends JDialog implements ListSelectionListener, Con
 			seriesList.addSelectionInterval(seriesCount, seriesListModel.size() - 1);
 		}
 
-		slider.setMinimum(controller.getStartingIndex());
-		slider.setMaximum(controller.getEndingIndex());
-		slider.setValue(controller.getCurrentIndex());
-
 		if (controller.getIndexType() == IndexType.NFE) {
 			slider.setMinorTickSpacing(Math.max(controller.getStepSize(), 10));
 			slider.setMajorTickSpacing(controller.getEndingIndex() / 10);
@@ -547,7 +555,7 @@ public class RuntimeViewer extends JDialog implements ListSelectionListener, Con
 		AxisSelector<Solution, Number> yAxis = yAxisSelection.getItemAt(yAxisSelection.getSelectedIndex());
 
 		int currentIndex = controller.getCurrentIndex();
-		slider.setValue(currentIndex);
+		updateSlider();
 
 		XYPlotBuilder builder = new XYPlotBuilder();
 
