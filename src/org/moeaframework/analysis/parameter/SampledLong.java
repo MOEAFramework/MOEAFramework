@@ -48,10 +48,7 @@ public class SampledLong extends AbstractParameter<Long> implements SampledParam
 		this.lowerBound = lowerBound;
 		this.upperBound = upperBound;
 		
-		if (lowerBound > upperBound) {
-			Validate.that("lowerBound", lowerBound).fails("must be less than or equal to upperBound, given " +
-					lowerBound + " > " + upperBound);
-		}
+		Validate.that("lowerBound", lowerBound).isLessThanOrEqualTo("upperBound", upperBound);
 	}
 
 	@Override

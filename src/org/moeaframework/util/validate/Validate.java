@@ -56,6 +56,17 @@ public final class Validate {
 	}
 	
 	/**
+	 * Constructs a validator for a long value.
+	 * 
+	 * @param name the parameter name
+	 * @param value the parameter value
+	 * @return the validator
+	 */
+	public static final LongValidator that(String name, long value) {
+		return new LongValidator(name, value);
+	}
+	
+	/**
 	 * Constructs a validator for a {@link Problem}.
 	 * 
 	 * @param name the parameter name

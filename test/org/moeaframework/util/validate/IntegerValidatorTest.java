@@ -78,4 +78,10 @@ public class IntegerValidatorTest {
 		Assert.assertThrows(IllegalArgumentException.class, () -> Validate.that("foo", 11).isBetween(5, 10));
 	}
 	
+	@Test
+	public void testDivisibleBy() {
+		Validate.that("foo", 10).isDivisibleBy(5);
+		Assert.assertThrows(IllegalArgumentException.class, () -> Validate.that("foo", 10).isDivisibleBy(3));
+	}
+	
 }

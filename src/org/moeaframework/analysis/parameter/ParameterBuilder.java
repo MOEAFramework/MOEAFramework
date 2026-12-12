@@ -523,9 +523,7 @@ public class ParameterBuilder {
 	 * @return the stream of values
 	 */
 	static Stream<Long> steppedRange(long start, long end, long stepSize, boolean inclusive) {
-		if (stepSize <= 0) {
-			Validate.that("stepSize", stepSize).fails("must be greater than 0, given " + stepSize);
-		}
+		Validate.that("stepSize", stepSize).isGreaterThan(0);
 		
 		return Stream.iterate(start,
 				i -> i != null && (inclusive ? i <= end : i < end),
