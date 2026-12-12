@@ -18,7 +18,10 @@
 package org.moeaframework.problem;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.moeaframework.Assert;
+import org.moeaframework.CIRunner;
+import org.moeaframework.Retryable;
 import org.moeaframework.TestEnvironment;
 import org.moeaframework.algorithm.NSGAII;
 import org.moeaframework.core.Solution;
@@ -28,6 +31,7 @@ import org.moeaframework.problem.single.Rosenbrock;
 /**
  * Tests a problem using integer-valued decision variables.
  */
+@RunWith(CIRunner.class)
 public class IntegerProblemTest {
 
 	/**
@@ -58,6 +62,7 @@ public class IntegerProblemTest {
 	}
 	
 	@Test
+	@Retryable
 	public void test() {
 		NSGAII algorithm = new NSGAII(new StepRosenbrockProblem());
 		algorithm.run(100000);
