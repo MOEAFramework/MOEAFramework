@@ -38,14 +38,7 @@ import org.moeaframework.problem.Problem;
 public class NSGAIITest extends JMetalAlgorithmTest {
 	
 	public NSGAIITest() {
-		super("NSGAII");
-	}
-	
-	// Use symmetric SBX to match JMetal's implementation.
-	@Override
-	public void test(String problem, String algorithm1, String algorithm2, boolean allowBetterPerformance) {
-		test(problem, algorithm1, TypedProperties.of("sbx.symmetric", true), algorithm2,
-				new TypedProperties(), allowBetterPerformance, AlgorithmFactory.getInstance());
+		super("NSGAII", true);
 	}
 	
 	@Test
