@@ -447,10 +447,6 @@ public class RuntimeViewer extends JDialog implements ListSelectionListener, Con
 		return new StyleAttribute[] { PaintAttribute.of(paint), SizeAttribute.of(controller.getPointSize().get()) };
 	}
 	
-	/**
-	 * Updates the slider's range and value to match the controller.  These are set together so the value is never
-	 * clamped to an outdated range.
-	 */
 	private void updateSlider() {
 		slider.getModel().setRangeProperties(controller.getCurrentIndex(), 0, controller.getStartingIndex(),
 				controller.getEndingIndex(), false);
