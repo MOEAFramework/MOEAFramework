@@ -24,13 +24,9 @@ import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.moeaframework.Assert;
-import org.moeaframework.CIRunner;
-import org.moeaframework.Retryable;
 import org.moeaframework.TestEnvironment;
 
-@RunWith(CIRunner.class)
 public class BinaryVariableTest {
 
 	private BinaryVariable variable;
@@ -221,7 +217,6 @@ public class BinaryVariableTest {
 	}
 	
 	@Test
-	@Retryable
 	public void testRandomize() {
 		DescriptiveStatistics[] bitStats = new DescriptiveStatistics[variable.getNumberOfBits()];
 		
@@ -229,7 +224,10 @@ public class BinaryVariableTest {
 			bitStats[j] = new DescriptiveStatistics();
 		}
 		
-		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
+		// use more samples since the skewness of a binary value is sensitive to small differences in the mean
+		int samples = 10 * TestEnvironment.SAMPLES;
+		
+		for (int i = 0; i < samples; i++) {
 			variable.randomize();
 			
 			for (int j = 0; j < variable.getNumberOfBits(); j++) {
