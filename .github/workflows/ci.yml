@@ -65,11 +65,31 @@ jobs:
         setup-matlab: false
         setup-python: true
         python-dependencies: pandas cvxopt
-    - name: Download Java test dependencies
-      uses: MOEAFramework/.github/actions/run-ant@main
+    - name: Cache Java test dependencies
+      id: cache-test-deps
+      uses: actions/cache@v6
       with:
-        file: test.xml
-        target: download-all
+        path: |
+          lib/junit-*.jar
+          lib/hamcrest-*.jar
+          lib/jfreesvg-*.jar
+          lib/asm-*.jar
+          lib/nashorn-*.jar
+          lib/jmetal-plugin-*.jar
+        key: test-deps-java${{ matrix.java }}-${{ hashFiles('META-INF/build.properties', 'test.xml') }}
+    - name: Download Java test dependencies
+      if: steps.cache-test-deps.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        # Maven Central can rate limit requests (HTTP 429), so wait between attempts
+        for delay in 30 60 120 0; do
+          if ant -f test.xml download-all; then exit 0; fi
+          if [ "$delay" -gt 0 ]; then
+            echo "::warning::Download failed, retrying in ${delay}s"
+            sleep "$delay"
+          fi
+        done
+        exit 1
     - name: Set up Coco Framework (Linux)
       if: runner.os == 'Linux'
       run: test/setup-coco.sh
