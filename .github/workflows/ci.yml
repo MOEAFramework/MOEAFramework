@@ -98,7 +98,7 @@ jobs:
       with:
         file: test.xml
     - name: Upload test results
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       if: always()
       with:
         name: ant-test-results-${{ matrix.os }}-${{ matrix.java }}
@@ -124,7 +124,7 @@ jobs:
         cd build
         mvn test
     - name: Upload test results
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       if: always()
       with:
         name: maven-test-results-ubuntu-${{ env.JAVA_VERSION }}
@@ -159,7 +159,7 @@ jobs:
         }
         EOF
     - name: Run Markdown link checker
-      uses: gaurav-nelson/github-action-markdown-link-check@v1
+      uses: tcort/github-action-markdown-link-check@v1
       with:
         folder-path: docs/
         file-path: README.md,hyperlinks.md
@@ -180,7 +180,7 @@ jobs:
         sudo bundle install
         bundle exec jekyll build
     - name: Upload website
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         name: Website
         path: build/_site
