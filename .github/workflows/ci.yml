@@ -153,11 +153,11 @@ jobs:
     - name: Compile MATLAB problem
       run: |
         cd build/matlab/Test
-        MATLAB_ROOT="$(dirname "$(dirname "$(command -v matlab)")")"
-        echo "Using MATLAB root ${MATLAB_ROOT}"
-        make MATLAB="${MATLAB_ROOT}"
+        make MATLAB="$(dirname "$(dirname "$(command -v matlab)")")"
     - name: Create MATLAB user folder
-      run: mkdir -p ~/Documents/MATLAB
+      run: |
+        # Avoids harmless warning about missing user directory
+        mkdir -p ~/Documents/MATLAB
     - name: Evaluate MATLAB problem
       uses: matlab-actions/run-command@v3
       with:
