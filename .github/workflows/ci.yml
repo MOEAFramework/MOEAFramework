@@ -62,7 +62,7 @@ jobs:
       with:
         java-version: ${{ matrix.java }}
         java-distribution: ${{ inputs.java-distribution }}
-        setup-matlab: true
+        setup-matlab: false
         setup-python: true
         python-dependencies: pandas cvxopt
     - name: Cache Java test dependencies
@@ -112,7 +112,7 @@ jobs:
       with:
         java-version: ${{ inputs.java-version || '19' }}
         java-distribution: ${{ inputs.java-distribution }}
-        setup-matlab: true
+        setup-matlab: false
         setup-python: true
         python-dependencies: pandas cvxopt
     - name: Prepare Maven project
@@ -129,6 +129,42 @@ jobs:
       with:
         name: maven-test-results-ubuntu-${{ env.JAVA_VERSION }}
         path: build/target/surefire-reports
+
+  matlab-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Setup build
+      uses: MOEAFramework/.github/actions/setup-build@main
+      with:
+        java-version: ${{ inputs.java-version }}
+        java-distribution: ${{ inputs.java-distribution }}
+        setup-matlab: true
+    - name: Get project info
+      uses: MOEAFramework/.github/actions/get-project-info@main
+    - name: Build binary
+      uses: MOEAFramework/.github/actions/run-ant@main
+      with:
+        target: build-binary
+    - name: Generate MATLAB problem
+      run: |
+        java -classpath "dist/MOEAFramework-${{ env.BUILD_VERSION }}.jar:lib/*" org.moeaframework.builder.BuildProblem \
+          --problemName Test --language matlab --numberOfVariables 10 --numberOfObjectives 2 --directory build/matlab \
+          --classpath "${PWD}/dist/MOEAFramework-${{ env.BUILD_VERSION }}.jar:${PWD}/lib/*"
+    - name: Compile MATLAB problem
+      working-directory: build/matlab/Test
+      run: |
+        # The Makefile locates MATLAB by running it, which requires a license.  Instead, derive the root from the PATH.
+        MATLAB_ROOT="$(dirname "$(dirname "$(command -v matlab)")")"
+        echo "Using MATLAB root ${MATLAB_ROOT}"
+        make MATLAB="${MATLAB_ROOT}"
+    - name: Evaluate MATLAB problem
+      # MATLAB is only licensed for public projects when run through the matlab-actions/run-* actions
+      uses: matlab-actions/run-command@v3
+      with:
+        command: >-
+          cd('build/matlab/Test');
+          [objs, constrs] = evaluate(zeros(1, 10));
+          assert(isequal(size(objs), [1 2]) && isempty(constrs))
 
   content-tests:
     runs-on: ubuntu-latest
