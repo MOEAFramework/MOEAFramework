@@ -62,7 +62,7 @@ jobs:
       with:
         java-version: ${{ matrix.java }}
         java-distribution: ${{ inputs.java-distribution }}
-        setup-matlab: false
+        setup-matlab: true
         setup-python: true
         python-dependencies: pandas cvxopt
     - name: Cache Java test dependencies
@@ -112,7 +112,7 @@ jobs:
       with:
         java-version: ${{ inputs.java-version || '19' }}
         java-distribution: ${{ inputs.java-distribution }}
-        setup-matlab: false
+        setup-matlab: true
         setup-python: true
         python-dependencies: pandas cvxopt
     - name: Prepare Maven project
