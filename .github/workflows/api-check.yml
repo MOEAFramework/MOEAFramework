@@ -1,0 +1,44 @@
+name: API Compatibility
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      baseline:
+        type: string
+        required: false
+        description: Release tag to compare against (defaults to the latest release)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-check:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Setup build
+      uses: MOEAFramework/.github/actions/setup-build@main
+    - name: Cache japicmp and baseline releases
+      uses: actions/cache@v6
+      with:
+        path: |
+          test/api-check/japicmp-*.jar
+          test/api-check/baseline
+        key: api-check-${{ hashFiles('META-INF/build.properties') }}
+        restore-keys: api-check-
+    - name: Check API compatibility
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        BASELINE: ${{ inputs.baseline }}
+      run: ant -f test.xml check-api ${BASELINE:+"-Dapi.baseline=$BASELINE"}
+    - name: Upload report
+      uses: actions/upload-artifact@v5
+      if: always()
+      with:
+        name: api-compatibility-report
+        path: build/api-check
+        if-no-files-found: ignore

@@ -30,6 +30,8 @@ lib/junit-*.jar
 lib/nashorn-*.jar
 lib/pisa-plugin-*.jar
 test/checkstyle/checkstyle-*.jar
+test/api-check/japicmp-*.jar
+test/api-check/baseline/
 
 # Coco Framework
 /coco/

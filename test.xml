@@ -106,7 +106,12 @@ along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.
 
 		<jar basedir="${build}" jarfile="${dist}/${shortname}-${version}-Test.jar" />
 	</target>
-	
+
+	<!-- Checks for breaking API changes against the last GitHub release.  See test/api-check/build.xml. -->
+	<target name="check-api" description="Check for breaking API changes against the last release">
+		<ant antfile="test/api-check/build.xml" target="check-api" inheritAll="false" />
+	</target>
+
 	<target name="test-examples" description="Run and test all examples">
 		<available file="dist" type="dir" property="dist.present"/>
 		<java sourcefile="test/org/moeaframework/tools/TestExamples.java" fork="true" failonerror="true">

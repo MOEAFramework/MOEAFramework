@@ -110,15 +110,45 @@ mvn test
 All changes pushed to the GitHub repository will trigger the `ci.yml` workflow running on GitHub Actions.  Please
 verify these tests are passing, otherwise this may delay the review or approval of a PR.
 
+### API Compatibility
+
+We follow [Semantic Versioning](https://semver.org/), meaning breaking changes to the public API are only permitted in
+major releases.  The API compatibility check uses [japicmp](https://siom79.github.io/japicmp/) to compare the current
+code against the latest release published on GitHub, reporting any binary or source incompatible changes:
+
+```bash
+ant -f test.xml check-api
+```
+
+The first run downloads japicmp and the baseline release into `test/api-check/`.  Reports are written to
+`build/api-check/`, with `report.html` being the easiest to read.  Additional options include:
+
+```bash
+# Compare against a specific release
+ant -f test.xml check-api -Dapi.baseline=v5.0
+
+# Report breaking changes without failing
+ant -f test.xml check-api -Dapi.allow-breaking=true
+```
+
+The check fails if any breaking changes are found, unless the major version in `META-INF/build.properties` differs from
+the baseline release (e.g., `6.0` compared to `5.1`) or it is a `-SNAPSHOT` version.  If a breaking change is intentional or a false positive, add an
+entry to `test/api-check/accepted-changes.txt` explaining why.
+
+The `api-check.yml` workflow runs this check on every PR, uploading the reports as the `api-compatibility-report`
+artifact.  It can also be triggered manually to compare against any release.
+
 ### Releases
 
 New releases are published by the `staging.yml` workflow.  The process to create a new release is:
 
 1. Merge a PR to increment the version number in `META-INF/build.properties`.  Optionally append `-SNAPSHOT` to the
    version to publish a pre-release.
-2. After CI passes, manually trigger the Staging workflow (`staging.yml`).
-3. Verify the [integration tests](https://github.com/MOEAFramework/IntegrationTests) are passing with the new release.
-4. Publish the Maven artifacts, GitHub release, and updated website.
+2. Review the API compatibility report on this PR and ensure any breaking changes are documented in the release notes.
+3. After CI passes, manually trigger the Staging workflow (`staging.yml`).
+4. Verify the [integration tests](https://github.com/MOEAFramework/IntegrationTests) are passing with the new release.
+5. Publish the Maven artifacts, GitHub release, and updated website.
+6. Remove any entries in `test/api-check/accepted-changes.txt`, as the new release becomes the baseline.
 
 Please note that it can take several hours for the new release to be available for download using Maven.
 

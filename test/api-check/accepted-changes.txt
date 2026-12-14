@@ -1,0 +1,56 @@
+# Accepted API changes, excluded from the compatibility check (test/api-check/build.xml).
+#
+# Each line is a japicmp exclude pattern:
+#   org.moeaframework.some.package          - a package (and its classes)
+#   org.moeaframework.some.Class            - a class
+#   org.moeaframework.some.Class#method(int) - a method / constructor
+#   org.moeaframework.some.Class#field       - a field
+#   @org.moeaframework.some.Annotation       - elements with the given annotation
+# The * wildcard is supported.  Lines starting with # are comments.
+#
+# Only add entries for changes that are intentional or are false positives, and include a comment explaining why.
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Permanent exclusions
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Command line tools and the framework used to build them.  These are invoked from the command line, not called
+# directly from Java code.
+org.moeaframework.util.cli
+org.moeaframework.analysis.tools
+org.moeaframework.builder
+
+# Graphical user interfaces and the framework used to build them.  These are not intended to be called directly.
+org.moeaframework.util.mvc
+org.moeaframework.analysis.viewer
+org.moeaframework.analysis.diagnostics
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Changes since the last release.  Remove these entries after the next release, since the baseline will then include
+# the change.
+# ----------------------------------------------------------------------------------------------------------------------
+
+# Removed redundant no-op overrides now that Problem#close() provides a default implementation.  This is compatible,
+# but japicmp reports METHOD_REMOVED_IN_SUPERCLASS for every subclass.
+org.moeaframework.problem.AbstractProblem#close()
+org.moeaframework.problem.LSMOP.LSMOP#close()
+
+# Changing an abstract interface method to a default method is compatible with existing implementations and callers
+# (JLS 13.5.6), but japicmp conservatively reports METHOD_ABSTRACT_NOW_DEFAULT as incompatible.
+org.moeaframework.problem.Problem#close()
+
+# Removed the Plot class that was deprecated in 5.1, replaced by the plot builder classes.
+org.moeaframework.analysis.plot.Plot
+
+# Replaced by lineScalingFactor and shapeScalingFactor.
+org.moeaframework.analysis.plot.SensitivityPlotBuilder#sizeScalingFactor(double)
+
+# Internal helper, now an instance method that also respects the parameter bounds.
+org.moeaframework.analysis.parameter.SampledDouble#applyPrecision(double)
+
+# Removed the unused Displayable interface (and display methods) from DataStoreURI.
+org.moeaframework.analysis.store.DataStoreURI
+
+# Internal comparator that was unintentionally public (classes nested in an interface are implicitly public).  Moved
+# into ReflectionUtils.
+org.moeaframework.core.Defined$ConstructorComparator

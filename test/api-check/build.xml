@@ -1,0 +1,218 @@
+<?xml version="1.0"?>
+<!--
+Copyright 2009-2025 David Hadka
+
+This file is part of the MOEA Framework.
+
+The MOEA Framework is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version.
+
+The MOEA Framework is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Lesser General Public
+License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.
+-->
+<project name="MOEA Framework API Check" basedir="../../" default="check-api" xmlns:if="ant:if" xmlns:unless="ant:unless">
+
+	<import file="../../src/macros.xml" />
+
+	<property name="api.path" value="test/api-check" />
+	<property name="api.output" value="${build}/api-check" />
+	<property name="api.excludes.file" value="${api.path}/accepted-changes.txt" />
+	<property name="api.allow-breaking" value="false" />
+
+	<!-- Downloads japicmp, if necessary.  Stored outside lib/ so it never ends up on the project classpath. -->
+	<target name="get-japicmp">
+		<available file="${api.path}/japicmp-${japicmp.version}.jar" property="japicmp.exists" />
+
+		<secure-get unless:true="${japicmp.exists}" src="${japicmp.url}"
+			dest="${api.path}/japicmp-${japicmp.version}.jar" sha1="${japicmp.sha1}" />
+	</target>
+
+	<!-- Determines the baseline release tag, querying GitHub for the latest release unless api.baseline is set -->
+	<target name="resolve-baseline" unless="api.baseline">
+		<loadresource property="api.github.url">
+			<propertyresource name="repository" />
+			<filterchain>
+				<replaceregex pattern="^https://github\.com/" replace="https://api.github.com/repos/" />
+			</filterchain>
+		</loadresource>
+
+		<mkdir dir="${build}" />
+		<tempfile property="api.release.json" prefix="release" suffix=".json" destDir="${build}" deleteonexit="true" />
+
+		<get src="${api.github.url}/releases/latest" dest="${api.release.json}" quiet="true">
+			<header if:set="env.GITHUB_TOKEN" name="Authorization" value="Bearer ${env.GITHUB_TOKEN}" />
+			<header name="Accept" value="application/vnd.github+json" />
+		</get>
+
+		<loadfile property="api.baseline" srcfile="${api.release.json}">
+			<filterchain>
+				<tokenfilter>
+					<filetokenizer />
+					<containsregex pattern='(?s)^.*?"tag_name"\s*:\s*"([^"]+)".*$' replace="\1" />
+				</tokenfilter>
+			</filterchain>
+		</loadfile>
+
+		<fail unless="api.baseline" message="Unable to determine the latest release from ${api.github.url}" />
+	</target>
+
+	<!-- Downloads and extracts the baseline release from GitHub, if necessary -->
+	<target name="get-baseline" depends="resolve-baseline">
+		<loadresource property="api.baseline.version">
+			<propertyresource name="api.baseline" />
+			<filterchain>
+				<replaceregex pattern="^v" replace="" />
+			</filterchain>
+		</loadresource>
+
+		<property name="api.baseline.dir" value="${api.path}/baseline/${api.baseline}" />
+		<property name="api.baseline.jar" value="${api.baseline.dir}/${shortname}-${api.baseline.version}.jar" />
+		<available file="${api.baseline.jar}" property="api.baseline.exists" />
+
+		<sequential unless:true="${api.baseline.exists}">
+			<mkdir dir="${api.baseline.dir}" />
+			<echo>Downloading ${shortname} ${api.baseline} from GitHub...</echo>
+			<get quiet="true" src="${repository}/releases/download/${api.baseline}/${shortname}-${api.baseline.version}.tar.gz"
+				dest="${api.baseline.dir}/release.tar.gz" />
+			<untar src="${api.baseline.dir}/release.tar.gz" dest="${api.baseline.dir}" compression="gzip">
+				<patternset includes="*/lib/*.jar" />
+				<mapper type="flatten" />
+			</untar>
+			<delete file="${api.baseline.dir}/release.tar.gz" />
+		</sequential>
+
+		<fail message="Baseline release ${api.baseline} does not contain ${shortname}-${api.baseline.version}.jar">
+			<condition>
+				<not><available file="${api.baseline.jar}" /></not>
+			</condition>
+		</fail>
+	</target>
+
+	<!-- The main target, comparing the current code against the baseline release -->
+	<target name="check-api" depends="get-japicmp, get-baseline" description="Check for breaking API changes">
+		<ant antfile="build.xml" target="build-binary" inheritAll="false" />
+
+		<delete dir="${api.output}" />
+		<mkdir dir="${api.output}" />
+
+		<!-- Classpaths needed to resolve superclasses / interfaces from third-party libraries -->
+		<pathconvert property="api.old.classpath">
+			<fileset dir="${api.baseline.dir}" includes="*.jar" excludes="${shortname}-*.jar" />
+		</pathconvert>
+
+		<pathconvert property="api.new.classpath" refid="libraries" />
+
+		<!-- Accepted changes, one japicmp exclude pattern per line with # comments -->
+		<loadfile property="api.excludes" srcfile="${api.excludes.file}" failonerror="false">
+			<filterchain>
+				<striplinecomments>
+					<comment value="#" />
+				</striplinecomments>
+				<tokenfilter delimoutput=";">
+					<trim />
+					<ignoreblank />
+				</tokenfilter>
+				<tokenfilter>
+					<filetokenizer />
+					<replaceregex pattern=";+$" replace="" />
+				</tokenfilter>
+			</filterchain>
+		</loadfile>
+
+		<!-- Breaking changes are allowed when the major version differs from the baseline or for -SNAPSHOT versions -->
+		<loadresource property="api.baseline.major">
+			<propertyresource name="api.baseline.version" />
+			<filterchain>
+				<replaceregex pattern="^(\d+).*$" replace="\1" />
+			</filterchain>
+		</loadresource>
+
+		<loadresource property="api.major">
+			<propertyresource name="version" />
+			<filterchain>
+				<replaceregex pattern="^(\d+).*$" replace="\1" />
+			</filterchain>
+		</loadresource>
+
+		<condition property="api.breaking.allowed" value="true" else="false">
+			<or>
+				<istrue value="${api.allow-breaking}" />
+				<not><equals arg1="${api.major}" arg2="${api.baseline.major}" /></not>
+				<contains string="${version}" substring="-SNAPSHOT" />
+			</or>
+		</condition>
+
+		<echo>Comparing ${shortname} ${version} against baseline release ${api.baseline}...</echo>
+
+		<!-- Report all modified API as HTML and Markdown -->
+		<java jar="${api.path}/japicmp-${japicmp.version}.jar" fork="true" failonerror="false"
+				output="${api.output}/report.md" error="${api.output}/japicmp.log" resultproperty="api.result">
+			<arg value="--old" />
+			<arg file="${api.baseline.jar}" />
+			<arg value="--new" />
+			<arg file="${dist}/${shortname}-${version}.jar" />
+			<arg value="--old-classpath" />
+			<arg value="${api.old.classpath}" />
+			<arg value="--new-classpath" />
+			<arg value="${api.new.classpath}" />
+			<arg value="--html-file" />
+			<arg file="${api.output}/report.html" />
+			<arg line="-a protected --only-modified --markdown --report-only-filename --reproducible-report" />
+			<arg line="--error-on-binary-incompatibility --error-on-source-incompatibility" />
+			<arg value="--no-error-on-exclusion-incompatibility" />
+			<arg if:set="api.excludes" value="--exclude" />
+			<arg if:set="api.excludes" value="${api.excludes}" />
+		</java>
+
+		<condition property="api.compatible">
+			<equals arg1="${api.result}" arg2="0" />
+		</condition>
+
+		<condition property="api.incompatible">
+			<resourcecontains resource="${api.output}/japicmp.log" substring="There is at least one incompatibility" />
+		</condition>
+
+		<sequential unless:set="api.compatible">
+			<sequential unless:set="api.incompatible">
+				<loadfile property="api.log" srcfile="${api.output}/japicmp.log" />
+				<fail message="japicmp failed (exit code ${api.result}):${line.separator}${api.log}" />
+			</sequential>
+		</sequential>
+
+		<property name="api.report.location" location="${api.output}/report.html" />
+
+		<echo if:set="api.compatible">No breaking API changes found compared to ${api.baseline}.</echo>
+
+		<sequential if:set="api.incompatible">
+			<echo>==================================================================</echo>
+			<echo> Breaking API changes found compared to ${api.baseline}.</echo>
+			<echo message=" " />
+			<echo if:true="${api.breaking.allowed}"> Breaking changes are allowed for major or -SNAPSHOT versions.</echo>
+			<echo if:true="${api.breaking.allowed}"> Please document them in the release notes.</echo>
+			<echo unless:true="${api.breaking.allowed}"> Breaking changes are only permitted in major or -SNAPSHOT</echo>
+			<echo unless:true="${api.breaking.allowed}"> versions.  Either revise the change to remain compatible, or,</echo>
+			<echo unless:true="${api.breaking.allowed}"> if intentional, add it to ${api.excludes.file}.</echo>
+			<echo message=" " />
+			<echo> See ${api.report.location}</echo>
+			<echo>==================================================================</echo>
+		</sequential>
+
+		<fail if:set="api.incompatible" unless:true="${api.breaking.allowed}"
+			message="Breaking API changes found.  See reports!" />
+	</target>
+
+	<target name="clean" description="Delete the cached japicmp library and baseline releases">
+		<delete dir="${api.path}/baseline" />
+		<delete>
+			<fileset dir="${api.path}" includes="japicmp-*.jar" />
+		</delete>
+	</target>
+
+</project>
