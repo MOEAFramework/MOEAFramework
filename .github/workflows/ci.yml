@@ -130,6 +130,42 @@ jobs:
         name: maven-test-results-ubuntu-${{ env.JAVA_VERSION }}
         path: build/target/surefire-reports
 
+  matlab-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Setup build
+      uses: MOEAFramework/.github/actions/setup-build@main
+      with:
+        java-version: ${{ inputs.java-version }}
+        java-distribution: ${{ inputs.java-distribution }}
+        setup-matlab: true
+    - name: Get project info
+      uses: MOEAFramework/.github/actions/get-project-info@main
+    - name: Build binary
+      uses: MOEAFramework/.github/actions/run-ant@main
+      with:
+        target: build-binary
+    - name: Generate MATLAB problem
+      run: |
+        java -classpath "dist/MOEAFramework-${{ env.BUILD_VERSION }}.jar:lib/*" org.moeaframework.builder.BuildProblem \
+          --problemName Test --language matlab --numberOfVariables 10 --numberOfObjectives 2 --directory build/matlab \
+          --classpath "${PWD}/dist/MOEAFramework-${{ env.BUILD_VERSION }}.jar:${PWD}/lib/*"
+    - name: Compile MATLAB problem
+      run: |
+        cd build/matlab/Test
+        make MATLAB="$(dirname "$(dirname "$(command -v matlab)")")"
+    - name: Create MATLAB user folder
+      run: |
+        # Avoids harmless warning about missing user directory
+        mkdir -p ~/Documents/MATLAB
+    - name: Evaluate MATLAB problem
+      uses: matlab-actions/run-command@v3
+      with:
+        command: >-
+          cd('build/matlab/Test');
+          [objs, constrs] = evaluate(zeros(1, 10));
+          assert(isequal(size(objs), [1 2]) && isempty(constrs))
+
   content-tests:
     runs-on: ubuntu-latest
     steps:

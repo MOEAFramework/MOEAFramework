@@ -66,21 +66,13 @@ public class BuildProblemTest {
 	
 	@Test
 	public void testMatlab() throws Exception {
+		// On GitHub Actions, MATLAB is only licensed when run through the matlab-actions/run-* actions, which also do
+		// not support the MATLAB Engine API.  Instead, the matlab-tests job in ci.yml builds and evaluates the example.
+		Assume.assumeFalse("MATLAB is tested by the matlab-tests job on GitHub Actions",
+				TestEnvironment.isGitHubActions());
 		Assume.assumeMatlab();
-		
-		if (TestEnvironment.isGitHubActions()) {
-			// Note: The licenses imported by the setup-matlab action does not enable MatlabEngine.  We can compile
-			// the example but can't run end-to-end.  See https://github.com/matlab-actions/setup-matlab/issues/13.
-			File directory = test("matlab", null, null, null, false);
-			
-			CaptureResult result = Capture.output(new ProcessBuilder()
-					.command("matlab", "-batch", "[objs, constrs] = evaluate(zeros(1, 10))")
-					.directory(directory));
-			
-			result.assertSuccessful();
-		} else {
-			test("matlab");
-		}
+
+		test("matlab");
 	}
 
 	@Test

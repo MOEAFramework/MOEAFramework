@@ -1,10 +1,12 @@
-# Locate Matlab.
-MATLAB := $(shell matlab -nosplash -batch "disp(matlabroot);" | tail -n 1 || echo "")
+# Locate Matlab, unless the path was provided by running 'make MATLAB=<path>'.
+ifndef MATLAB
+    MATLAB := $(shell matlab -nosplash -batch "disp(matlabroot);" | tail -n 1 || echo "")
+endif
 
 ifeq ("$(MATLAB)","")
     $(error Unable to locate Matlab.  Specify the path by running 'make MATLAB=<path>')
 else
-    $(info Found Matlab root directory at "$(MATLAB)")
+    $(info Using Matlab root directory at "$(MATLAB)")
 endif
 
 MATLAB_ENGINE := $(MATLAB)/extern/engines/java/jar/engine.jar
