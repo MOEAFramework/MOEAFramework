@@ -151,14 +151,14 @@ jobs:
           --problemName Test --language matlab --numberOfVariables 10 --numberOfObjectives 2 --directory build/matlab \
           --classpath "${PWD}/dist/MOEAFramework-${{ env.BUILD_VERSION }}.jar:${PWD}/lib/*"
     - name: Compile MATLAB problem
-      working-directory: build/matlab/Test
       run: |
-        # The Makefile locates MATLAB by running it, which requires a license.  Instead, derive the root from the PATH.
+        cd build/matlab/Test
         MATLAB_ROOT="$(dirname "$(dirname "$(command -v matlab)")")"
         echo "Using MATLAB root ${MATLAB_ROOT}"
         make MATLAB="${MATLAB_ROOT}"
+    - name: Create MATLAB user folder
+      run: mkdir -p ~/Documents/MATLAB
     - name: Evaluate MATLAB problem
-      # MATLAB is only licensed for public projects when run through the matlab-actions/run-* actions
       uses: matlab-actions/run-command@v3
       with:
         command: >-
