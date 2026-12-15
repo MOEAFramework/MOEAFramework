@@ -54,7 +54,7 @@ public class SensitivityAnalysisExample {
 		Samples samples = sensitivityAnalysis.generateSamples();
 		
 		// run the algorithm with each sample, computing the hypervolume
-		SampledResults<Double> results = samples.evaluateAll(sample -> {
+		SampledResults<Double> results = samples.distributeAll(sample -> {
 			NSGAII algorithm = new NSGAII(problem);
 			algorithm.applyConfiguration(sample);
 			algorithm.run(10000);
