@@ -28,10 +28,9 @@ public class ObjectiveTest {
 		Minimize.value().compareTo(Maximize.value());
 	}
 	
-	@SuppressWarnings("unlikely-arg-type")
 	@Test
 	public void testEqualsWrongType() {
-		Assert.assertFalse(Minimize.value().equals(Maximize.value()));
+		Assert.assertNotEquals(Minimize.value(), Maximize.value());
 	}
 	
 	@Test
