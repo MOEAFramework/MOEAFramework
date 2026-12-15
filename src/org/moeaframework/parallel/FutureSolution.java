@@ -161,6 +161,8 @@ public class FutureSolution extends Solution {
 	/**
 	 * Waits for any pending evaluation to complete before serializing, so the serialized form contains the evaluated
 	 * results rather than the stale, pre-evaluation state.
+	 * 
+	 * @return this solution after updating its state
 	 */
 	protected Object writeReplace() throws ObjectStreamException {
 		update();

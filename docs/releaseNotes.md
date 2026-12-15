@@ -7,6 +7,9 @@ This page documents notable changes introduced in each chronological release of 
 
   * Adds a default implementation for `Problem#close()` that no-ops.  Most implementations do not need to close any
     resources and will no longer need to provide their own override.
+    
+  * Fixes deadlock in `DistributedProblem` that occurred when reading an objective or constraint from within the
+    evaluate method.
 
   * Fixes `BinaryVariable#copy()` not copying the variable name.
   
