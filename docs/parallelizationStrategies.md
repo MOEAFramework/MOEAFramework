@@ -34,11 +34,15 @@ There are a few key points to call out:
    will distribute across all available processors on the local machine.
 
 2. Be sure to close the problem when finished to ensure all underlying resources are cleaned up.  The easiest way is
-   using a try-with-resources block as demonstrated in this example.
+   using a try-with-resources block as demonstrated in this example.  Closing the problem before the run completes
+   will interrupt any running evaluations and cancel any queued evaluations.
    
 3. When distributing function evaluations, we must balance the speedup provided by parallelization against
    communication and overhead costs.  If each function evaluation only takes milliseconds, parallelization is unlikely
    to provide any performance benefit (or could even make it slower!).
+
+4. Each evaluation is performed on an independent copy of the solution.  The variables, objectives, constraints, and
+   attributes are copied back once the evaluation successfully completes, so problems can still repair solutions.
 
 ## Distributing on Remote Machines
 

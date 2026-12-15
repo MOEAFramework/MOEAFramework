@@ -18,158 +18,163 @@
 package org.moeaframework.parallel;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.junit.Before;
 import org.junit.Test;
 import org.moeaframework.Assert;
-import org.moeaframework.TestEnvironment;
 import org.moeaframework.core.FrameworkException;
 import org.moeaframework.core.Solution;
-import org.moeaframework.problem.Problem;
-import org.moeaframework.problem.ProblemWrapper;
+import org.moeaframework.core.variable.RealVariable;
 
 public class FutureSolutionTest {
-	
+
 	private TestableFutureProblem testProblem;
 	private TestableFutureSolution unevaluatedSolution;
 	private Solution evaluatedSolution;
-	private Future<Solution> completedFuture;
-	
+
 	@Before
 	public void setUp() {
 		testProblem = new TestableFutureProblem();
-		
+
 		unevaluatedSolution = testProblem.newSolution();
 		unevaluatedSolution.randomize();
-		
+
 		evaluatedSolution = unevaluatedSolution.copy();
 		testProblem.evaluate(evaluatedSolution);
-		
-		completedFuture = CompletableFuture.completedFuture(evaluatedSolution);
 	}
-	
-	@Test
+
+	@Test(timeout = 10000)
 	public void testUpdate() {
 		TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
-		solution.setFuture(completedFuture);
-		
-		solution.assertEqualsTo(evaluatedSolution);
+
+		CompletableFuture<Solution> future = new CompletableFuture<>();
+		solution.setFuture(future);
+		future.complete(evaluatedSolution);
+
+		solution.update();
+
+		solution.assertEquals(evaluatedSolution);
 		solution.assertUpdated();
 	}
-	
-	@Test
-	public void testSerialization() {
-		ExecutorService executor = Executors.newSingleThreadExecutor();
-				
-		try {
-			DistributedProblem problem = DistributedProblem.from(testProblem, 1);
-			
-			TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
-			problem.evaluate(solution);
-			
-			solution.assertEqualsTo(evaluatedSolution);
-			solution.assertUpdated();
-		} finally {
-			executor.shutdown();
-		}
-	}
-	
-	@Test
-	public void testBlocking() {
-		ExecutorService executor = Executors.newSingleThreadExecutor();
-		testProblem = new TestableFutureProblem(0);
-				
-		try {
-			DistributedProblem problem = DistributedProblem.from(testProblem, 1);
-			
-			TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
-			problem.evaluate(solution);
-			
-			testProblem.releaseOrFailIfBlocked(1);
 
-			solution.update();
-			solution.assertUpdated();
-		} finally {
-			executor.shutdown();
-		}
+	@Test(timeout = 30000)
+	public void testBlockingBehavior() throws InterruptedException, ExecutionException, TimeoutException {
+		assertBlocksUntilUpdate((solution) -> solution.copy());
+		assertBlocksUntilUpdate((solution) -> solution.getVariable(0));
+		assertBlocksUntilUpdate((solution) -> solution.setVariable(0, new RealVariable(0.0, 1.0)));
+		assertBlocksUntilUpdate((solution) -> solution.getObjective(0));
+		assertBlocksUntilUpdate((solution) -> solution.getObjectiveValue(0));
+		assertBlocksUntilUpdate((solution) -> solution.getObjectiveValues());
+		assertBlocksUntilUpdate((solution) -> solution.getConstraint(0));
+		assertBlocksUntilUpdate((solution) -> solution.getConstraintValue(0));
+		assertBlocksUntilUpdate((solution) -> solution.getConstraintValues());
+		assertBlocksUntilUpdate((solution) -> solution.violatesConstraints());
+		assertBlocksUntilUpdate((solution) -> solution.getAttribute("foo"));
+		assertBlocksUntilUpdate((solution) -> solution.hasAttribute("foo"));
+		assertBlocksUntilUpdate((solution) -> solution.getAttributes());
+		assertBlocksUntilUpdate((solution) -> SerializationUtils.clone(solution));
+		
+		assertNonBlocking((solution) -> solution.setObjectiveValue(0, 1.0));
+		assertNonBlocking((solution) -> solution.setObjectiveValues(new double[] { 1.0 }));
+		assertNonBlocking((solution) -> solution.setConstraintValue(0, 1.0));
+		assertNonBlocking((solution) -> solution.setConstraintValues(new double[] { 1.0, 2.0, 3.0 }));
+		assertNonBlocking((solution) -> solution.setAttribute("foo", "bar"));
+		assertNonBlocking((solution) -> solution.removeAttribute("foo"));
+		assertNonBlocking((solution) -> solution.clearAttributes());
 	}
 	
-	@Test
-	public void testException() {
-		ExecutorService executor = Executors.newSingleThreadExecutor();
-		
-		Problem exceptionalProblem = new ProblemWrapper(testProblem) {
-
-			@Override
-			public void evaluate(Solution solution) {
-				throw new FrameworkException("Error!");
-			}
-			
-		};
-		
-		try {
-			DistributedProblem problem = DistributedProblem.from(exceptionalProblem, 1);
-			
-			TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
-			
-			// no exception during evaluation as this is asynchronous
-			problem.evaluate(solution);
-			
-			// but we do receive the exception when updating the solution
-			Assert.assertThrows(FrameworkException.class, () -> solution.update());
-		} finally {
-			executor.shutdown();
-		}
-	}
-	
-	@Test
-	public void testCopy() {
+	private void assertNonBlocking(Consumer<FutureSolution> action) throws InterruptedException, ExecutionException, TimeoutException {
 		TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
+
+		CompletableFuture<Solution> future = new CompletableFuture<>();
+		solution.setFuture(future);
+
+		CompletableFuture<?> nonblocking = CompletableFuture.runAsync(() -> action.accept(solution));
+		nonblocking.get(500, TimeUnit.MILLISECONDS);
+		
+		solution.assertNotUpdated();
+	}
+	
+	private void assertBlocksUntilUpdate(Consumer<FutureSolution> action) throws InterruptedException, ExecutionException, TimeoutException {
+		TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
+
+		CompletableFuture<Solution> future = new CompletableFuture<>();
+		solution.setFuture(future);
+
+		CompletableFuture<?> blocking = CompletableFuture.runAsync(() -> action.accept(solution));
+		Assert.assertThrows(TimeoutException.class, () -> blocking.get(500, TimeUnit.MILLISECONDS));
+		
 		solution.assertNotUpdated();
 		
-		FutureSolution copy = solution.copy();
-		solution.assertUpdated();
-		Assert.assertNotSame(solution, copy);
+		future.complete(evaluatedSolution);
 		
-		solution.setFuture(completedFuture);
-		copy = solution.copy();
+		CompletableFuture<?> nonblocking = CompletableFuture.runAsync(() -> action.accept(solution));
+		nonblocking.get(500, TimeUnit.MILLISECONDS);
+		
 		solution.assertUpdated();
-		solution.assertEqualsTo(copy);
-		Assert.assertNotSame(solution, copy);
 	}
-	
-	@Test
-	public void testDeepCopy() {
+
+	@Test(timeout = 10000)
+	public void testExceptionIsRethrownOnUpdate() {
 		TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
-		evaluatedSolution.setAttribute("foo", "bar");
+		solution.setFuture(CompletableFuture.failedFuture(new FrameworkException("Error!")));
 		
-		Solution copy = solution.deepCopy();
-		solution.assertUpdated();
-		Assert.assertInstanceOf(FutureSolution.class, copy);
-		Assert.assertNotSame(solution, copy);
-		Assert.assertFalse(copy.hasAttribute("foo"));
-		
-		solution.setFuture(completedFuture);
-		copy = solution.deepCopy();
-		solution.assertUpdated();
-		solution.assertEqualsTo(copy);
-		Assert.assertInstanceOf(FutureSolution.class, copy);
-		Assert.assertNotSame(solution, copy);
-		Assert.assertTrue(copy.hasAttribute("foo"));
+		Assert.assertThrows(FrameworkException.class, () -> solution.update());
+		Assert.assertThrows(FrameworkException.class, () -> solution.getVariable(0));
+		Assert.assertThrows(FrameworkException.class, () -> solution.getObjective(0));
+		Assert.assertThrows(FrameworkException.class, () -> solution.getConstraint(0));
+		Assert.assertThrows(FrameworkException.class, () -> solution.getAttribute("foo"));
 	}
-	
-	@Test
-	public void testEuclideanDistance() {
+
+	@Test(timeout = 10000)
+	public void testUpdateCopiesModifiedVariables() {
 		TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
+
+		evaluatedSolution.getVariable(0).randomize();
+		solution.setFuture(CompletableFuture.completedFuture(evaluatedSolution));
+
+		solution.update();
+
+		for (int i = 0; i < solution.getNumberOfVariables(); i++) {
+			Assert.assertEquals(evaluatedSolution.getVariable(i), solution.getVariable(i));
+			Assert.assertNotSame(evaluatedSolution.getVariable(i), solution.getVariable(i));
+		}
+	}
+
+	@Test(timeout = 10000)
+	public void testDetach() {
+		TestableFutureSolution solution = new TestableFutureSolution(unevaluatedSolution);
+		solution.setDistributedEvaluationID(42);
+		solution.setAttribute("foo", "bar");
+		solution.setFuture(new CompletableFuture<>());
+
+		FutureSolution detached = solution.detach();
+
+		Assert.assertNotSame(solution, detached);
+		Assert.assertEquals(42, detached.getDistributedEvaluationID());
+		Assert.assertEquals("bar", detached.getAttribute("foo"));
+
+		for (int i = 0; i < solution.getNumberOfVariables(); i++) {
+			Assert.assertNotSame(solution.getVariable(i), detached.getVariable(i));
+		}
 		
-		// Expect non-zero result since the unevaluated solution has an objective value of 0
-		Assert.assertNotEquals(0.0, solution.euclideanDistance(evaluatedSolution), TestEnvironment.HIGH_PRECISION);
+		for (int i = 0; i < solution.getNumberOfObjectives(); i++) {
+			Assert.assertNotSame(solution.getObjective(i), detached.getObjective(i));
+		}
 		
-		solution.setFuture(completedFuture);
-		Assert.assertEquals(0.0, solution.euclideanDistance(evaluatedSolution), TestEnvironment.HIGH_PRECISION);
+		for (int i = 0; i < solution.getNumberOfConstraints(); i++) {
+			Assert.assertNotSame(solution.getConstraint(i), detached.getConstraint(i));
+		}
+
+		// verify operations are non-blocking
+		detached.getObjectiveValues();
+		detached.getConstraintValues();
+		solution.getObjectiveValues();
 	}
 
 }

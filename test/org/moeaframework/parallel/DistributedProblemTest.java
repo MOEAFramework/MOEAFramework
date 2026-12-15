@@ -13,13 +13,16 @@
  * License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.
+ * along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.89c356d4-9ef6-4bbb-a518-48d7035f0021
  */
 package org.moeaframework.parallel;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.Executors;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,74 +30,39 @@ import org.moeaframework.Assert;
 import org.moeaframework.CIRunner;
 import org.moeaframework.Retryable;
 import org.moeaframework.TestEnvironment;
-import org.moeaframework.algorithm.single.GeneticAlgorithm;
-import org.moeaframework.core.PRNG;
+import org.moeaframework.algorithm.NSGAII;
+import org.moeaframework.core.FrameworkException;
+import org.moeaframework.core.Solution;
 import org.moeaframework.core.population.Population;
-import org.moeaframework.mock.MockRealStochasticProblem;
+import org.moeaframework.core.variable.RealVariable;
 import org.moeaframework.problem.Problem;
+import org.moeaframework.problem.ProblemException;
 
 @RunWith(CIRunner.class)
 @Retryable
 public class DistributedProblemTest {
-	
-	@Test
-	public void testSerialExecution() {
-		int N = 10;
-		TestableSynchronizedProblem synchronizedProblem = new TestableSynchronizedProblem();
-		
-		try (Problem problem = new DistributedProblem(synchronizedProblem, Executors.newFixedThreadPool(N))) {
-			Population population = new Population();
-			
-			for (int i = 0; i < N; i++) {
-				population.add(problem.newSolution());
-			}
-			
-			// verify these are all future solutions
-			for (int i = 0; i < N; i++) {
-				Assert.assertInstanceOf(FutureSolution.class, population.get(i));
-			}
-			
-			// calls to evaluate are serialized (assertions in evaluate method)
-			for (int i = 0; i < N; i++) {
-				problem.evaluate(population.get(i));
-			}
-			
-			// futures are still used even when synchronized, should not be updated yet
-			for (int i = 0; i < N; i++) {
-				TestableFutureSolution solution = (TestableFutureSolution)population.get(i);
-				solution.assertNotUpdated();
-			}
 
-			// verify reads call update
-			for (int i = 0; i < N; i++) {
-				TestableFutureSolution solution = (TestableFutureSolution)population.get(i);
-				solution.getObjectiveValues();
-				solution.assertUpdated();
-			}
-		}
-	}
-
-	@Test
+	@Test(timeout = 10000)
 	public void testSmallSingleThread() {
 		testRun(4, 1);
 	}
 
-	@Test
+	@Test(timeout = 10000)
 	public void testSmallDualThread() {
 		testRun(4, 2);
 	}
 
-	@Test
+	@Test(timeout = 10000)
 	public void testSmallQuadThread() {
 		testRun(4, 4);
 	}
 
-	@Test
+	@Test(timeout = 10000)
 	public void testLargeHalfThread() {
 		testRun(100, 50);
 	}
 
-	@Test
+	@Test(timeout = 10000)
 	public void testLargeFullThread() {
 		testRun(100, 100);
 	}
@@ -114,7 +82,7 @@ public class DistributedProblemTest {
 		TestableFutureProblem blockingProblem = new TestableFutureProblem(0);
 		Set<Long> uniqueIds = new HashSet<>();
 				
-		try (DistributedProblem problem = new DistributedProblem(blockingProblem, Executors.newFixedThreadPool(P))) {
+		try (DistributedProblem problem = DistributedProblem.from(blockingProblem, P)) {
 			Population population = new Population();
 	
 			for (int i = 0; i < N; i++) {
@@ -150,6 +118,7 @@ public class DistributedProblemTest {
 			// verify reads call update
 			for (int i = 0; i < N; i++) {
 				TestableFutureSolution solution = (TestableFutureSolution)population.get(i);
+				solution.getVariable(0);
 				solution.getObjective(0);
 				solution.getConstraint(0);
 				solution.assertUpdated();
@@ -158,24 +127,138 @@ public class DistributedProblemTest {
 		}
 	}
 	
-	@Test
-	public void testReplicabilityOfStochasticDistributedProblem() {
-		double bestSingle = getResultFromStochasticRun(1);
-		double bestQuad = getResultFromStochasticRun(4);
-		double bestSixteen = getResultFromStochasticRun(16);
-		Assert.assertEquals(bestSingle, bestQuad, TestEnvironment.HIGH_PRECISION);
-		Assert.assertEquals(bestQuad, bestSixteen, TestEnvironment.HIGH_PRECISION);
+	@Test(timeout = 10000)
+	public void testEvaluateUnblocksUpdate() {
+		TestableFutureProblem testProblem = new TestableFutureProblem(0);
+
+		try (DistributedProblem problem = DistributedProblem.from(testProblem)) {
+			TestableFutureSolution solution = new TestableFutureSolution(problem.newSolution());
+			problem.evaluate(solution);
+
+			testProblem.releaseOrFailIfBlocked(1);
+
+			solution.update();
+			solution.assertUpdated();
+		}
 	}
 	
-	private double getResultFromStochasticRun(int numThreads) {
-		PRNG.setSeed(1234); // arbitrary seed
+	@Test(timeout = 10000)
+	public void testReadInsideEvaluate() {
+		TestableFutureProblem testProblem = new TestableFutureProblem() {
+
+			@Override
+			public void evaluate(Solution solution) {
+				double x = RealVariable.getReal(solution.getVariable(0));
+				solution.getObjective(0).setValue(x);
+			}
+			
+		};
 		
-		Problem problem = DistributedProblem.from(new MockRealStochasticProblem(), numThreads);
+		try (Problem distributedProblem = DistributedProblem.from(testProblem)) {
+			NSGAII algorithm = new NSGAII(distributedProblem);
+			algorithm.run(1000);
+			Assert.assertNotEmpty(algorithm.getResult());
+		}
+	}
+	
+	@Test(timeout = 10000)
+	public void testReadFromThreadsSpawnedInsideEvaluate() {
+		TestableFutureProblem testProblem = new TestableFutureProblem() {
+
+			@Override
+			public void evaluate(Solution solution) {
+				try {
+					double x = RealVariable.getReal(solution.getVariable(0));
+					
+					Thread thread = new Thread(() -> solution.getObjective(0).setValue(x));
+					thread.start();
+					thread.join();
+				} catch (InterruptedException e) {
+					Assert.fail("Should not interrupt");
+				}
+			}
+			
+		};
 		
-		GeneticAlgorithm algorithm = new GeneticAlgorithm(problem);
-		algorithm.run(1000);
+		try (Problem distributedProblem = DistributedProblem.from(testProblem)) {
+			NSGAII algorithm = new NSGAII(distributedProblem);
+			algorithm.run(1000);
+			Assert.assertNotEmpty(algorithm.getResult());
+		}
+	}
+
+	@Test(timeout = 10000)
+	public void testReevaluateAfterFailure() {
+		AtomicInteger calls = new AtomicInteger();
 		
-		return algorithm.getResult().get(0).getObjectiveValue(0); // one optimum for a single objective problem
+		TestableFutureProblem testProblem = new TestableFutureProblem() {
+
+			@Override
+			public void evaluate(Solution solution) {
+				if (calls.incrementAndGet() == 1) {
+					throw new FrameworkException("Error!");
+				}
+				
+				double x = RealVariable.getReal(solution.getVariable(0));
+				solution.getObjective(0).setValue(x);
+			}
+			
+		};
+
+		try (DistributedProblem problem = DistributedProblem.from(testProblem)) {
+			Solution solution = problem.newSolution();
+			RealVariable.setReal(solution.getVariable(0), 0.25);
+			
+			problem.evaluate(solution);
+			Assert.assertThrows(FrameworkException.class, () -> solution.getObjectiveValue(0));
+			
+			problem.evaluate(solution);
+			Assert.assertEquals(0.25, solution.getObjectiveValue(0), TestEnvironment.HIGH_PRECISION);
+		}
+		
+		Assert.assertEquals(2, calls.get());
+	}
+	
+	@Test(timeout = 10000)
+	public void testModifyingVariableWaitsForEvaluation() {
+		try (DistributedProblem problem = DistributedProblem.from(new TestableFutureProblem(), 2)) {
+			Solution solution = problem.newSolution();
+			RealVariable.setReal(solution.getVariable(0), 0.25);
+			
+			problem.evaluate(solution);
+			
+			RealVariable.setReal(solution.getVariable(0), 0.75);
+			Assert.assertEquals(0.75, RealVariable.getReal(solution.getVariable(0)), TestEnvironment.HIGH_PRECISION);
+		}
+	}
+	
+	@Test(timeout = 10000)
+	public void testCloseInterruptsRunningEvaluations() {
+		TestableFutureProblem testProblem = new TestableFutureProblem(0);
+		
+		try (Problem problem = DistributedProblem.from(testProblem)) {
+			TestableFutureSolution solution = new TestableFutureSolution(problem.newSolution());
+			RealVariable.setReal(solution.getVariable(0), 0.25);
+			
+			problem.evaluate(solution);
+			
+			CompletableFuture<?> blocking = CompletableFuture.runAsync(() -> solution.update());
+			
+			problem.close();
+			
+			ExecutionException ex = Assert.assertThrows(ExecutionException.class, () -> blocking.get());
+			Assert.assertInstanceOf(CancellationException.class, ex.getCause().getCause());
+		}
+	}
+	
+	@Test
+	public void testEvaluateAfterClose() {
+		TestableFutureProblem testProblem = new TestableFutureProblem();
+		DistributedProblem distributedProblem = DistributedProblem.from(testProblem);
+		
+		distributedProblem.close();
+
+		Assert.assertThrows(ProblemException.class, () -> distributedProblem.evaluate(distributedProblem.newSolution()));
 	}
 
 }

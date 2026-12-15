@@ -30,6 +30,7 @@ public class TestableFutureSolution extends FutureSolution {
 	
 	public TestableFutureSolution(Solution solution) {
 		super(solution);
+		isUpdated = false;
 	}
 
 	@Override
@@ -58,7 +59,7 @@ public class TestableFutureSolution extends FutureSolution {
 		Assert.assertFalse("Expected future solution to not be updated", isUpdated);
 	}
 	
-	public void assertEqualsTo(Solution other) {
+	public void assertEquals(Solution other) {
 		Assert.assertEquals(this, other);
 	}
 	
