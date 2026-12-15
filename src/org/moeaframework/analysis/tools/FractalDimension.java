@@ -152,6 +152,9 @@ class FractalDimension {
 			sumXY += X.get(i)*Y.get(i);
 		}
 		
+		// exclude removed points from count
+		n -= 2*remove;
+		
 		return (sumX*sumY - n*sumXY) / (sumX*sumX - n*sumXX);
 	}
 
