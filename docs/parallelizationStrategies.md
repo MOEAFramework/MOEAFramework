@@ -53,11 +53,12 @@ provides an `ExecutorService` implementation is supported!
 We provide an example using Apache Ignite at https://github.com/MOEAFramework/ApacheIgniteExample.  Typically, two
 steps are required.
 
-First, the problem class should implement the `Serializable` interface.  This allows Java to transmit the problem
-definition to the remote machines.  Without this, you will likely see a `NotSerializableException`.
+First, the problem should implement the `Serializable` interface.  This allows Java to transmit the problem
+definition to the remote machines.  Without this, you will likely see a `NotSerializableException` or
+`InvalidClassException`.
 
 ```java
-public class MyDistributedProblem extends AbstractProblem implements Serializable {
+public class MyDistributedProblem implements Problem, Serializable {
     // implement problem
 }
 ```
