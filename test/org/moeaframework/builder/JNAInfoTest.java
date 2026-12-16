@@ -72,9 +72,8 @@ public class JNAInfoTest {
 	@Test
 	public void testSysArch() throws IOException {
 		String actual = Capture.output(JNAInfo.class, "--sysArch").toString().trim();
-		String expected = SystemUtils.IS_OS_WINDOWS ? "win32-x86-64" :
-				SystemUtils.IS_OS_MAC ? "darwin-x86-64" :
-				"linux-x86-64";
+		String expected = (SystemUtils.IS_OS_WINDOWS ? "win32-" : SystemUtils.IS_OS_MAC ? "darwin-" : "linux-") +
+				(SystemUtils.OS_ARCH.equals("x86_64") || SystemUtils.OS_ARCH.equals("amd64") ? "x86-64" : SystemUtils.OS_ARCH);
 		
 		Assert.assertEquals(expected, actual);
 	}
