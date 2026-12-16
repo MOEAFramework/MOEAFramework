@@ -170,6 +170,8 @@
 							<goal>sign</goal>
 						</goals>
 						<configuration>
+							<keyname>${env.GPG_KEY_ID}</keyname>
+							<passphrase>${env.MAVEN_GPG_PASSPHRASE}</passphrase>
 							<gpgArguments>
 								<arg>--pinentry-mode</arg>
 								<arg>loopback</arg>
