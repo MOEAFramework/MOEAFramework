@@ -40,21 +40,6 @@ jobs:
           username: ${{ secrets.USERNAME }}
           github-token: ${{ secrets.PAT }}
           gpg-signing-key: ${{ secrets.GPG_SIGNING_KEY }}
-      - name: Verify Maven signing key
-        env:
-          GPG_SIGNING_KEY: ${{ secrets.GPG_SIGNING_KEY }}
-        run: |
-          printf '%s' "$GPG_SIGNING_KEY" | gpg --batch --import
-
-          key_id=$(gpg --batch --with-colons --list-secret-keys |
-            awk -F: '$1 == "fpr" { print $10; exit }')
-
-          if [ -z "$key_id" ]; then
-            echo "::error::The GPG signing key secret contains no importable secret key."
-            exit 1
-          fi
-
-          echo "GPG_KEY_ID=$key_id" >> "$GITHUB_ENV"
       - name: Get project info
         uses: MOEAFramework/.github/actions/get-project-info@main
       - name: Validate project info
