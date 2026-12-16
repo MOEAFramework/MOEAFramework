@@ -69,8 +69,8 @@ jobs:
         with:
           directory: build
           skip-tests: true
-          ossrh-username: ${{ secrets.OSSRH_USERNAME }}
-          ossrh-password: ${{ secrets.OSSRH_TOKEN }}
+          username: ${{ secrets.CENTRAL_USERNAME }}
+          password: ${{ secrets.CENTRAL_TOKEN }}
           gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
       - name: Setup website
         if: ${{ inputs.publish-website && ! endsWith(inputs.version, '-SNAPSHOT') }}
