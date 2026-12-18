@@ -22,6 +22,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.junit.Test;
@@ -419,4 +420,18 @@ public class PRNGTest {
 		Assert.assertEquals(n, count);
 	}
 
+
+	@Test
+	public void testSetSeedWithUnreseedableRandom() {
+		final java.util.Random original = PRNG.getRandom();
+		try {
+			PRNG.setRandom(ThreadLocalRandom.current());
+			PRNG.setSeed(12345L);
+			final int first = PRNG.nextInt();
+			PRNG.setSeed(12345L);
+			Assert.assertEquals(first, PRNG.nextInt());
+		} finally {
+			PRNG.setRandom(original);
+		}
+	}
 }

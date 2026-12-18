@@ -63,7 +63,11 @@ public class PRNG {
 	 * @param seed the new seed
 	 */
 	public static synchronized void setSeed(long seed) {
-		random.setSeed(seed);
+		try {
+			random.setSeed(seed);
+		} catch (UnsupportedOperationException e) {
+			random = new Random(seed);
+		}
 	}
 
 	/**
