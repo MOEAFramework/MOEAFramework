@@ -29,6 +29,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.net.URI;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -40,6 +41,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.function.IOFunction;
 import org.moeaframework.analysis.store.Blob;
 import org.moeaframework.analysis.store.Container;
 import org.moeaframework.analysis.store.DataStore;
@@ -60,16 +62,6 @@ import org.moeaframework.core.TypedProperties;
  * {@link HierarchicalFileMap} if not specified.
  */
 public class FileSystemDataStore implements DataStore {
-
-	/**
-	 * The name of the manifest file, which will be located in the root directory of the data store.
-	 */
-	private static final String MANIFEST_FILENAME = ".manifest";
-
-	/**
-	 * The name of the reference file, which will be located in each container.
-	 */
-	private static final String REFERENCE_FILENAME = ".reference";
 
 	private final Path root;
 
@@ -143,7 +135,7 @@ public class FileSystemDataStore implements DataStore {
 					.skip(1)
 					.filter(Files::isDirectory)
 					.map(path -> {
-						Path referenceFile = path.resolve(REFERENCE_FILENAME);
+						Path referenceFile = path.resolve(FileMap.REFERENCE_FILENAME);
 
 						if (!Files.exists(referenceFile)) {
 							return null;
@@ -183,7 +175,7 @@ public class FileSystemDataStore implements DataStore {
 	
 	@Override
 	public boolean exists() throws DataStoreException {
-		return Files.exists(root.resolve(MANIFEST_FILENAME));
+		return Files.exists(root.resolve(FileMap.MANIFEST_FILENAME));
 	}
 	
 	@Override
@@ -195,13 +187,13 @@ public class FileSystemDataStore implements DataStore {
 		}
 
 		try (Stream<Container> stream = streamContainers()) {
-			stream.forEach(Container::delete);
+			stream.toList().forEach(Container::delete);
 		}
 		
 		getRootContainer().delete();
 		
 		try {
-			Files.deleteIfExists(root.resolve(MANIFEST_FILENAME));
+			Files.deleteIfExists(root.resolve(FileMap.MANIFEST_FILENAME));
 		} catch (IOException e) {
 			throw new DataStoreException("Failed to delete the manifest", e);
 		}
@@ -253,9 +245,35 @@ public class FileSystemDataStore implements DataStore {
 		}
 	}
 
+	/**
+	 * Creates a temporary file and passes it to {@code open}, which opens the transactional stream or writer that
+	 * later commits or rolls back the temporary file.  If {@code open} fails, the temporary file is deleted since there
+	 * is no stream or writer to clean it up.
+	 * 
+	 * @param <T> the type of stream or writer
+	 * @param open function that opens the stream or writer given the temporary file
+	 * @return the opened stream or writer
+	 * @throws IOException if an I/O error occurred
+	 */
+	private <T> T openWithTempFile(IOFunction<Path, T> open) throws IOException {
+		Path temp = Files.createTempFile("datastore", null);
+		
+		try {
+			return open.apply(temp);
+		} catch (IOException | RuntimeException e) {
+			try {
+				Files.deleteIfExists(temp);
+			} catch (IOException | RuntimeException suppressed) {
+				e.addSuppressed(suppressed);
+			}
+			
+			throw e;
+		}
+	}
+
 	private boolean tryLoadManifest() throws DataStoreException {
 		try {
-			Path path = root.resolve(MANIFEST_FILENAME);
+			Path path = root.resolve(FileMap.MANIFEST_FILENAME);
 
 			if (Files.exists(path)) {
 				TypedProperties manifest = new TypedProperties();
@@ -277,7 +295,7 @@ public class FileSystemDataStore implements DataStore {
 	
 	private void writeManifest() throws DataStoreException {
 		try {
-			Path path = root.resolve(MANIFEST_FILENAME);
+			Path path = root.resolve(FileMap.MANIFEST_FILENAME);
 			mkdirs(path.getParent());
 
 			TypedProperties manifest = new TypedProperties();
@@ -329,12 +347,11 @@ public class FileSystemDataStore implements DataStore {
 				Path container = fileMap.mapContainer(root, reference);
 				mkdirs(container);
 
-				Path dest = container.resolve(REFERENCE_FILENAME);
+				Path dest = container.resolve(FileMap.REFERENCE_FILENAME);
 
 				if (!Files.exists(dest)) {
-					Path temp = Files.createTempFile("datastore", null);
-
-					try (TransactionalFileWriter writer = new TransactionalFileWriter(temp.toFile(), dest.toFile())) {
+					try (TransactionalFileWriter writer = openWithTempFile(
+							temp -> new TransactionalFileWriter(temp.toFile(), dest.toFile()))) {
 						TypedProperties properties = new TypedProperties();
 
 						for (String field : reference.fields()) {
@@ -354,7 +371,7 @@ public class FileSystemDataStore implements DataStore {
 		public boolean exists() throws DataStoreException {
 			try {
 				Path container = fileMap.mapContainer(root, reference);
-				Path referenceFile = container.resolve(REFERENCE_FILENAME);
+				Path referenceFile = container.resolve(FileMap.REFERENCE_FILENAME);
 
 				return Files.exists(referenceFile) || reference.isRoot();
 			} catch (IOException e) {
@@ -368,10 +385,10 @@ public class FileSystemDataStore implements DataStore {
 			
 			try {
 				Path container = fileMap.mapContainer(root, reference);
-				Path referenceFile = container.resolve(REFERENCE_FILENAME);
+				Path referenceFile = container.resolve(FileMap.REFERENCE_FILENAME);
 
 				if (Files.exists(referenceFile) || reference.isRoot()) {
-					if (Files.list(container).anyMatch(Files::isDirectory)) {
+					if (hasSubdirectories(container)) {
 						try (Stream<Blob> stream = streamBlobs()) {
 							stream.forEach(Blob::delete);
 						}
@@ -392,9 +409,27 @@ public class FileSystemDataStore implements DataStore {
 		}
 
 		private void cleanTree(Path path) throws IOException {
-			while (path != null && path.startsWith(root) && Files.exists(path) && Files.list(path).findAny().isEmpty()) {
+			while (path != null && path.startsWith(root) && Files.exists(path) && isEmpty(path)) {
 				Files.delete(path);
 				path = path.getParent();
+			}
+		}
+		
+		/**
+		 * Returns {@code true} if the directory contains at least one sub-directory.
+		 */
+		private boolean hasSubdirectories(Path directory) throws IOException {
+			try (Stream<Path> stream = Files.list(directory)) {
+				return stream.anyMatch(Files::isDirectory);
+			}
+		}
+		
+		/**
+		 * Returns {@code true} if the directory is empty.
+		 */
+		private boolean isEmpty(Path directory) throws IOException {
+			try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
+				return !stream.iterator().hasNext();
 			}
 		}
 
@@ -407,10 +442,13 @@ public class FileSystemDataStore implements DataStore {
 					return Stream.empty();
 				}
 
+				// The file names are the escaped form of the blob names, so convert back to the logical name.  Hidden
+				// files, such as the reference file, are filtered first since they are never used to store blobs.
 				return Files.list(container)
 						.filter(Predicate.not(Files::isDirectory))
 						.map(x -> x.getFileName().toString())
 						.filter(x -> x.charAt(0) != '.')
+						.map(FileMap::unescapeFilename)
 						.map(this::getBlob);
 			} catch (IOException e) {
 				throw DataStoreException.wrap(e, this);
@@ -505,8 +543,7 @@ public class FileSystemDataStore implements DataStore {
 				getContainer().create();
 
 				Path dest = fileMap.mapBlob(root, reference, name);
-				Path temp = Files.createTempFile("datastore", null);
-				return new TransactionalFileWriter(temp.toFile(), dest.toFile());
+				return openWithTempFile(temp -> new TransactionalFileWriter(temp.toFile(), dest.toFile()));
 			} catch (IOException e) {
 				throw DataStoreException.wrap(e, this);
 			}
@@ -520,8 +557,7 @@ public class FileSystemDataStore implements DataStore {
 				getContainer().create();
 
 				Path dest = fileMap.mapBlob(root, reference, name);
-				Path temp = Files.createTempFile("datastore", null);
-				return new TransactionalFileOutputStream(temp.toFile(), dest.toFile());
+				return openWithTempFile(temp -> new TransactionalFileOutputStream(temp.toFile(), dest.toFile()));
 			} catch (IOException e) {
 				throw DataStoreException.wrap(e, this);
 			}

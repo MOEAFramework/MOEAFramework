@@ -45,17 +45,16 @@ public class HashFileMap extends FileMap {
 	public Path mapContainer(Path root, Reference reference) throws IOException {
 		if (reference.isRoot()) {
 			return root;
-		} else {
-			String hexString = Hash.of(reference).toString();
-			Path path = root;
-			
-			if (prefixLength > 0) {
-				String prefix = hexString.substring(0, prefixLength);
-				path = path.resolve(prefix);
-			}
-					
-			return path.resolve(hexString);
 		}
+		
+		String hexString = Hash.of(reference).toString();
+		Path path = root;
+		
+		if (prefixLength > 0) {
+			path = path.resolve(hexString.substring(0, prefixLength));
+		}
+		
+		return path.resolve(hexString);
 	}
 	
 	@Override

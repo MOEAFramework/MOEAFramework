@@ -92,4 +92,54 @@ public class HierarchicalFileMapTest {
 		Assert.assertEquals(path.resolve("a/1/c/2"), fileMap.mapContainer(path, reference2));
 	}
 
+	@Test
+	public void testSiblingFiles() throws IOException {
+		Path path = TempFiles.createDirectory().toPath();
+		
+		HierarchicalFileMap fileMap = new HierarchicalFileMap();
+		
+		Files.createDirectories(path.resolve("a/1/c/3/b/2"));
+		
+		for (Path dir : new Path[] { path, path.resolve("a"), path.resolve("a/1"), path.resolve("a/1/c"), path.resolve("a/1/c/3"), path.resolve("a/1/c/3/b") }) {
+			Files.writeString(dir.resolve("datafile"), "x");
+			Files.writeString(dir.resolve(".reference"), "x");
+		}
+		
+		Reference reference = Reference.of("a", "1").with("b", "2").with("c", "3").with("d", "4");
+		
+		Assert.assertEquals(path.resolve("a/1/c/3/b/2/d/4"), fileMap.mapContainer(path, reference));
+		Assert.assertEquals(path.resolve("a/1/c/3/b/2/d/4/blob"), fileMap.mapBlob(path, reference, "blob"));
+
+	}
+	
+	@Test
+	public void testLongestMatch() throws IOException {
+		Path path = TempFiles.createDirectory().toPath();
+		
+		HierarchicalFileMap fileMap = new HierarchicalFileMap();
+		
+		Files.createDirectories(path.resolve("b/2/a/1"));
+		Files.createDirectories(path.resolve("a/1"));
+		
+		Reference reference = Reference.of("a", "1").with("b", "2");
+		
+		Assert.assertEquals(path.resolve("b/2/a/1"), fileMap.mapContainer(path, reference));
+	}
+	
+	@Test
+	public void testLongestMatchTieBreak() throws IOException {
+		Path path = TempFiles.createDirectory().toPath();
+		
+		HierarchicalFileMap fileMap = new HierarchicalFileMap();
+		
+		Files.createDirectories(path.resolve("b/2/a/1"));
+		Files.createDirectories(path.resolve("a/1/b/2"));
+		
+		Reference reference = Reference.of("a", "1").with("b", "2");
+		
+		for (int i = 0; i < 5; i++) {
+			Assert.assertEquals(path.resolve("a/1/b/2"), fileMap.mapContainer(path, reference));
+		}
+	}
+
 }

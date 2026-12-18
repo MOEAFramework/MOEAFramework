@@ -70,15 +70,16 @@ public class DataStoreURI {
 			path = Path.of(uri.getPath());
 		}
 		
-		// Parse the query parameters, removing _name if specified
+		// Parse the query parameters.  The query must be split on the raw (still encoded) string so that encoded
+		// delimiters, such as %26 or %3D, are treated as data.  Each key and value is then decoded exactly once.
 		query = new TypedProperties();
 		
-		if (uri.getQuery() != null) {
-			for (String parameter : uri.getQuery().split("&")) {
+		if (uri.getRawQuery() != null && !uri.getRawQuery().isEmpty()) {
+			for (String parameter : uri.getRawQuery().split("&")) {
 				String[] parts = parameter.split("=", 2);
 				
 				if (parts.length < 2 || parts[0].isBlank()) {
-					throw new IllegalArgumentException("Invalid query string '" + uri.getQuery() + "'");
+					throw new IllegalArgumentException("Invalid query string '" + uri.getRawQuery() + "'");
 				}
 				
 				String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
@@ -88,9 +89,10 @@ public class DataStoreURI {
 			}
 		}
 		
+		// Extract the name, either from the _name parameter or the query fragment
 		name = query.getString(NAME_PARAMETER, uri.getFragment());
-		
 		query.remove(NAME_PARAMETER);
+		
 		reference = Reference.of(query);
 	}
 	
@@ -221,8 +223,8 @@ public class DataStoreURI {
 		if (uri.isOpaque() && isFileScheme(uri)) {
 			uri = URI.create(
 				(uri.getScheme() == null ? "" : (uri.getScheme() + "://")) +
-				uri.getSchemeSpecificPart() +
-				(uri.getFragment() == null ? "" : "#" + uri.getFragment()));
+				uri.getRawSchemeSpecificPart() +
+				(uri.getRawFragment() == null ? "" : "#" + uri.getRawFragment()));
 		}
 	
 		return new DataStoreURI(uri);
@@ -253,7 +255,7 @@ public class DataStoreURI {
 		}
 		
 		try {
-			return new URI(baseURI.getScheme(), baseURI.getAuthority(), baseURI.getPath(), sb.toString(), null);
+			return build(baseURI, sb.toString());
 		} catch (URISyntaxException e) {
 			throw new DataStoreException("Invalid URI syntax for data store container", e);
 		}
@@ -273,7 +275,7 @@ public class DataStoreURI {
 		URI containerUri = resolve(baseURI, blob.getContainer());
 		
 		StringBuilder sb = new StringBuilder();
-		sb.append(containerUri.getQuery() != null ? containerUri.getQuery() : "");
+		sb.append(containerUri.getRawQuery() != null ? containerUri.getRawQuery() : "");
 		
 		if (sb.length() > 0) {
 			sb.append("&");
@@ -284,8 +286,7 @@ public class DataStoreURI {
 		sb.append(URLEncoder.encode(blob.getName(), StandardCharsets.UTF_8));
 
 		try {
-			return new URI(containerUri.getScheme(), containerUri.getAuthority(), containerUri.getPath(),
-					sb.toString(), null);
+			return build(containerUri, sb.toString());
 		} catch (URISyntaxException e) {
 			throw new DataStoreException("Invalid URI syntax for data store blob", e);
 		}
@@ -309,6 +310,23 @@ public class DataStoreURI {
 	 */
 	private static boolean isFileScheme(URI uri) {
 		return uri.getScheme() == null || uri.getScheme().equalsIgnoreCase(FILE_SCHEME);
+	}
+	
+	
+	/**
+	 * Builds a URI from the base URI's scheme, authority, and path, and an already encoded query.
+	 * <p>
+	 * The query must not be passed through the multi-argument {@link URI} constructors as they quote any {@code "%"},
+	 * which would encode the query a second time.
+	 * 
+	 * @param baseURI the base URI
+	 * @param encodedQuery the encoded query, or empty if there is no query
+	 * @return the URI
+	 * @throws URISyntaxException if the URI is invalid
+	 */
+	private static URI build(URI baseURI, String encodedQuery) throws URISyntaxException {
+		String base = new URI(baseURI.getScheme(), baseURI.getAuthority(), baseURI.getPath(), null, null).toString();
+		return new URI(encodedQuery.isEmpty() ? base : base + "?" + encodedQuery);
 	}
 
 }

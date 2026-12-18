@@ -19,17 +19,26 @@ package org.moeaframework.analysis.store.fs;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.OperatingSystemMXBean;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.After;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TempFiles;
 import org.moeaframework.analysis.store.Blob;
+import org.moeaframework.analysis.store.BlobNotFoundException;
 import org.moeaframework.analysis.store.Container;
+import org.moeaframework.analysis.store.DataStoreException;
+import org.moeaframework.analysis.store.DataStoreFactory;
 import org.moeaframework.analysis.store.Intent;
 import org.moeaframework.analysis.store.Reference;
+import com.sun.management.UnixOperatingSystemMXBean;
 
 public class FileSystemDataStoreTest {
 	
@@ -168,7 +177,7 @@ public class FileSystemDataStoreTest {
 		Assert.assertStringEndsWith(blob.getURI().toString(), "?foo=bar&hello=world&_name=baz");
 		
 		Blob escapedBlob = container.getBlob("a&b=c?d#e");
-		Assert.assertStringEndsWith(escapedBlob.getURI().toString(), "?foo=bar&hello=world&_name=a%2526b%253Dc%253Fd%2523e");
+		Assert.assertStringEndsWith(escapedBlob.getURI().toString(), "?foo=bar&hello=world&_name=a%26b%3Dc%3Fd%23e");
 	}
 	
 	@Test
@@ -188,6 +197,66 @@ public class FileSystemDataStoreTest {
 		Assert.assertThrows(SecurityException.class, () -> dataStore.delete());
 		
 		dataStore.setIntent(Intent.READ_WRITE);
+	}
+
+	@Test
+	public void testEscaping() {
+		Container container = dataStore.getContainer(Reference.of("a", "b"));
+		container.getBlob("a b").storeText("foo");
+		
+		Assert.assertEquals(Set.of("a b"),
+				container.listBlobs().stream().map(Blob::getName).collect(Collectors.toSet()));
+		
+		Assert.assertTrue(container.getBlob("a b").exists());
+		Assert.assertFalse(container.getBlob("a%20b").exists());
+		
+		container.getBlob("a%20b").storeText("bar");
+		
+		Assert.assertEquals(Set.of("a b", "a%20b"),
+				container.listBlobs().stream().map(Blob::getName).collect(Collectors.toSet()));
+		
+		Assert.assertTrue(container.getBlob("a b").exists());
+		Assert.assertTrue(container.getBlob("a%20b").exists());
+		
+		Assert.assertEquals("foo", container.getBlob("a b").extractText());
+		Assert.assertEquals("bar", container.getBlob("a%20b").extractText());
+		
+		Assert.assertEquals("foo", DataStoreFactory.getInstance().resolveBlob(container.getBlob("a b").getURI()).extractText());
+		Assert.assertEquals("bar", DataStoreFactory.getInstance().resolveBlob(container.getBlob("a%20b").getURI()).extractText());
+	}
+
+	@Test
+	public void testFileDescriptorLeaks() throws IOException {
+		OperatingSystemMXBean os = ManagementFactory.getOperatingSystemMXBean();
+		Assume.assumeTrue("Open file descriptor count not available", os instanceof UnixOperatingSystemMXBean);
+		UnixOperatingSystemMXBean unixOs = (UnixOperatingSystemMXBean)os;
+		
+		Reference parent = Reference.of("a", "b");
+		
+		// warm up so any one-time initialization is not counted
+		Container warmup = dataStore.getContainer(parent.with("c", "d"));
+		warmup.getBlob("x").storeText("x");
+		warmup.delete();
+		
+		long before = unixOs.getOpenFileDescriptorCount();
+		
+		Container container = dataStore.getContainer(Reference.of("c", "d"));
+		container.getBlob("x").storeText("x");
+		container.getBlob("x").extractText();
+		container.delete();
+		
+		Assert.assertThrows(BlobNotFoundException.class, () -> container.getBlob("y").extractText());
+		
+		for (Blob blob : container.listBlobs()) {
+			blob.extractBytes();
+		}
+		
+		Assert.assertThrows(DataStoreException.class, () -> container.getBlob("x").storeFrom(new File("missing")));
+		
+		dataStore.delete();
+		
+		long leaked = unixOs.getOpenFileDescriptorCount() - before;
+		Assert.assertEquals("Leaked " + leaked + " file descriptors", 0, leaked);
 	}
 
 }

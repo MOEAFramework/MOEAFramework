@@ -23,49 +23,81 @@ import java.util.regex.Pattern;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.analysis.store.Reference;
-import org.moeaframework.core.TypedProperties;
 
 public class HashTest {
 	
 	private static final Pattern REGEX = Pattern.compile("[0-9A-F]{64}", Pattern.CASE_INSENSITIVE);
 	
 	@Test
-	public void test() throws IOException {
-		Assert.assertEquals(Hash.of("foo").toString(), Hash.of("foo").toString());
-		Assert.assertNotEquals(Hash.of("foo").toString(), Hash.of("bar").toString());
+	public void testString() throws IOException {
 		Assert.assertStringMatches(Hash.of("foo").toString(), REGEX);
-		
+
 		Assert.assertEquals(Hash.of("foo"), Hash.of("foo"));
+		Assert.assertEquals(Hash.of("foo").toString(), Hash.of("foo").toString());
 		Assert.assertEquals(Hash.of("foo").hashCode(), Hash.of("foo").hashCode());
 		
 		Assert.assertNotEquals(Hash.of("foo"), Hash.of("bar"));
+		Assert.assertNotEquals(Hash.of("foo").toString(), Hash.of("bar").toString());
 		Assert.assertNotEquals(Hash.of("foo").hashCode(), Hash.of("bar").hashCode());
 	}
 	
 	@Test
 	public void testSerializable() throws IOException {
-		Assert.assertEquals(Hash.of(1).toString(), Hash.of(1).toString());
-		Assert.assertNotEquals(Hash.of(1).toString(), Hash.of(2).toString());
 		Assert.assertStringMatches(Hash.of(1).toString(), REGEX);
+
+		Assert.assertEquals(Hash.of(1), Hash.of(1));
+		Assert.assertEquals(Hash.of(1).toString(), Hash.of(1).toString());
+		Assert.assertEquals(Hash.of(1).hashCode(), Hash.of(1).hashCode());
+		
+		Assert.assertNotEquals(Hash.of(1), Hash.of(2));
+		Assert.assertNotEquals(Hash.of(1).toString(), Hash.of(2).toString());
+		Assert.assertNotEquals(Hash.of(1).hashCode(), Hash.of(2).hashCode());
 	}
 	
 	@Test
 	public void testReference() throws IOException {
-		TypedProperties properties1 = new TypedProperties();
-		properties1.setInt("int", 5);
-		properties1.setDouble("double", 2.0);
-		properties1.setString("str", "hello");
+		Assert.assertStringMatches(Hash.of(Reference.of("a", "b")).toString(), REGEX);
 		
-		TypedProperties properties2 = properties1.copy();
+		Assert.assertEquals(Hash.of(Reference.of("a", "b")), Hash.of(Reference.of("a", "b")));
+		Assert.assertEquals(Hash.of(Reference.of("a", "b")).toString(), Hash.of(Reference.of("a", "b")).toString());
+		Assert.assertEquals(Hash.of(Reference.of("a", "b")).hashCode(), Hash.of(Reference.of("a", "b")).hashCode());
 		
-		TypedProperties properties3 = new TypedProperties();
-		properties3.setInt("int", 5);
-		properties3.setDouble("double", 5.0);
-		properties3.setString("str", "hello");
+		// case insensitivity
+		Assert.assertEquals(Hash.of(Reference.of("a", "b")), Hash.of(Reference.of("A", "B")));
+		Assert.assertEquals(Hash.of(Reference.of("a", "b")).toString(), Hash.of(Reference.of("A", "B")).toString());
+		Assert.assertEquals(Hash.of(Reference.of("a", "b")).hashCode(), Hash.of(Reference.of("A", "B")).hashCode());
 		
-		Assert.assertEquals(Hash.of(Reference.of(properties1)).toString(), Hash.of(Reference.of(properties2)).toString());
-		Assert.assertNotEquals(Hash.of(Reference.of(properties1)).toString(), Hash.of(Reference.of(properties3)).toString());
-		Assert.assertStringMatches(Hash.of(Reference.of(properties1)).toString(), REGEX);
+		// different value
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")), Hash.of(Reference.of("a", "c")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")).toString(), Hash.of(Reference.of("a", "c")).toString());
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")).hashCode(), Hash.of(Reference.of("a", "c")).hashCode());
+		
+		// different key
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")), Hash.of(Reference.of("c", "b")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")).toString(), Hash.of(Reference.of("c", "b")).toString());
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")).hashCode(), Hash.of(Reference.of("c", "b")).hashCode());
+		
+		// key boundaries
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "bc")), Hash.of(Reference.of("ab", "c")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b").with("c",  "d")), Hash.of(Reference.of("ab", "cd")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b").with("c",  "d")), Hash.of(Reference.of("a", "bcd")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "")), Hash.of(Reference.of("", "a")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "").with("b", "c")), Hash.of(Reference.of("a", "b").with("c", "")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b")), Hash.of(Reference.of("ab", "")));
+		
+		// delimiter-like characters
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b=c")), Hash.of(Reference.of("a=b", "c")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b,c")), Hash.of(Reference.of("a,b", "c")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b\u0000c")), Hash.of(Reference.of("a\u0000b", "c")));
+		Assert.assertNotEquals(Hash.of(Reference.of("a", "b").with("c", "d")), Hash.of(Reference.of("a", "b\nc=d")));
 	}
 
+	@Test
+	public void testHashIsStable() {
+		Assert.assertEquals("b534ce16ac9c8b36823f39a395ce8e0e3c7ad9605b82b5444f18cadacd217a5d",
+				Hash.of(Reference.of("a", "bc")).toString());
+		Assert.assertEquals("7be8d4127e9b160043118146271592c84b54a7f88f2ce870c7b951dbbf86b710",
+				Hash.of(Reference.of("seed", "5").with("populationSize", "100")).toString());
+	}
+	
 }

@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -58,8 +59,8 @@ public class HierarchicalFileMap extends FileMap {
 		Map<Path, Path> escapedPathSegments = new TreeMap<>(CASE_INSENSITIVE_ORDER);
 
 		for (String field : reference.fields()) {
-			Path escapedKey = escapePath(field);
-			Path escapedValue = escapePath(reference.get(field));
+			Path escapedKey = Path.of(escapeFilename(field));
+			Path escapedValue = Path.of(escapeFilename(reference.get(field)));
 
 			escapedPathSegments.put(escapedKey, escapedValue);
 		}
@@ -70,8 +71,10 @@ public class HierarchicalFileMap extends FileMap {
 			HierarchicalFileVisitor visitor = new HierarchicalFileVisitor(root, escapedPathSegments);
 			Files.walkFileTree(path, visitor);
 	
+			// Prefer the longest match.  If there are ties, e.g., both "a/1/b/2" and "b/2/a/1" exist, break the tie by
+			// ordering the paths so the result does not depend on the order the file system lists its contents.
 			Optional<Path> longestPath = visitor.getMatches().stream()
-					.sorted((x, y) -> -Integer.compare(x.getNameCount(), y.getNameCount()))
+					.sorted(Comparator.comparingInt(Path::getNameCount).reversed().thenComparing(CASE_INSENSITIVE_ORDER))
 					.findFirst();
 	
 			if (longestPath.isPresent()) {
@@ -104,7 +107,7 @@ public class HierarchicalFileMap extends FileMap {
 	}
 
 	/**
-	 * File visitor that collects all paths that match the path segments.
+	 * File visitor that collects all directories that match the path segments.
 	 */
 	private static class HierarchicalFileVisitor extends SimpleFileVisitor<Path> {
 
@@ -145,11 +148,6 @@ public class HierarchicalFileMap extends FileMap {
 
 			matches.add(dir);
 			return FileVisitResult.CONTINUE;
-		}
-
-		@Override
-		public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-			return FileVisitResult.SKIP_SIBLINGS;
 		}
 
 		public List<Path> getMatches() {

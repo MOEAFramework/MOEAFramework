@@ -21,10 +21,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -94,11 +97,17 @@ class Hash {
 	}
 	
 	public static Hash of(Reference reference) {
-		MessageDigest digest = newMessageDigest();
+		Map<String, String> fields = new TreeMap<>();
 		
 		for (String field : reference.fields()) {
-			digest.update(Reference.normalize(field).getBytes(StandardCharsets.UTF_8));
-			digest.update(Reference.normalize(reference.get(field)).getBytes(StandardCharsets.UTF_8));
+			fields.put(Reference.normalize(field), Reference.normalize(reference.get(field)));
+		}
+		
+		MessageDigest digest = newMessageDigest();
+		
+		for (Map.Entry<String, String> entry : fields.entrySet()) {
+			update(digest, entry.getKey());
+			update(digest, entry.getValue());
 		}
 		
 		return new Hash(digest);
@@ -113,4 +122,16 @@ class Hash {
 			return of(baos.toByteArray());
 		}
 	}
+	
+	/**
+	 * Incorporates the length of the string, as a fixed-length integer, as part of the digest. This is safer
+	 * than using a delimiter to identify boundaries, since a collision could occur if the string contains the
+	 * delimiter.
+	 */
+	private static void update(MessageDigest digest, String str) {
+		byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+		digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
+		digest.update(bytes);
+	}
+	
 }

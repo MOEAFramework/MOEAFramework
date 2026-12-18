@@ -42,32 +42,45 @@ import org.moeaframework.core.Defined;
  *   <li>Invalid or reserved characters are escaped by their hex value (e.g., {@code "/"} becomes {@code "%2F"}).  This
  *       also includes whitespace characters.
  *   <li>The character {@code "%"}, if not being used to escape a value, is represented by {@code "%%"}.
- *   <li>If a filename starts with {@code "."} or {@code "~"}, this prefix is escaped.  This serves two purposes.
- *       First, it prevents interpreting the file name as a relative path.  Second, it reserves the use of hidden files.
+ *   <li>Filenames prefixed by {@code "."} or {@code "~"} are escaped.  This prevents file names being interpreted as
+ *       hidden or relative file paths.
  * </ol>
  */
 public abstract class FileMap implements Defined {
 	
+	/**
+	 * The name of the manifest file, which will be located in the root directory of the data store.
+	 */
+	public static final String MANIFEST_FILENAME = ".manifest";
+
+	/**
+	 * The name of the reference file, which will be located in each container.
+	 */
+	public static final String REFERENCE_FILENAME = ".reference";
+	
+	/**
+	 * Comparator for case-insensitive matching of paths.
+	 */
 	static final Comparator<Path> CASE_INSENSITIVE_ORDER = new CaseInsensitivePathComparator();
 			
 	private static final CharSequenceTranslator FILENAME_TRANSLATOR;
 		
 	static {
 		final Map<String, String> filenameEscapeMap = new HashMap<>();
-		filenameEscapeMap.put("%", "%%");
-		filenameEscapeMap.put("\\", "%5C");
-		filenameEscapeMap.put("/", "%2F");
-		filenameEscapeMap.put(":", "%3A");
-		filenameEscapeMap.put("\"", "%22");
-		filenameEscapeMap.put("*", "%2A");
-		filenameEscapeMap.put("?", "%3F");
-		filenameEscapeMap.put("<", "%3C");
-		filenameEscapeMap.put(">", "%3E");
-		filenameEscapeMap.put("|", "%7C");
-		filenameEscapeMap.put(" ", "%20");
+		filenameEscapeMap.put("%",  "%%");
 		filenameEscapeMap.put("\t", "%09");
 		filenameEscapeMap.put("\n", "%0A");
 		filenameEscapeMap.put("\r", "%0D");
+		filenameEscapeMap.put(" ",  "%20");
+		filenameEscapeMap.put("\"", "%22");
+		filenameEscapeMap.put("*",  "%2A");
+		filenameEscapeMap.put("/",  "%2F");
+		filenameEscapeMap.put(":",  "%3A");
+		filenameEscapeMap.put("<",  "%3C");
+		filenameEscapeMap.put(">",  "%3E");
+		filenameEscapeMap.put("?",  "%3F");
+		filenameEscapeMap.put("\\", "%5C");
+		filenameEscapeMap.put("|",  "%7C");
 		
 		final CharSequenceTranslator prefixTranslator = new CharSequenceTranslator() {
 
@@ -78,7 +91,7 @@ public abstract class FileMap implements Defined {
 				}
 				
 				if (input.charAt(0) == '.') {
-					writer.write("%46");
+					writer.write("%2E");
 					return 1;
 				} else if (input.charAt(0) == '~') {
 					writer.write("%7E");
@@ -123,7 +136,7 @@ public abstract class FileMap implements Defined {
 	 * @throws IOException if an I/O error occurred
 	 */
 	public Path mapBlob(Path root, Reference reference, String name) throws IOException {
-		Path escapedName = escapePath(name);
+		Path escapedName = Path.of(escapeFilename(name));
 		Path containerPath = mapContainer(root, reference);
 		Optional<Path> matchingFile = Optional.empty();
 		
@@ -140,13 +153,46 @@ public abstract class FileMap implements Defined {
 	}
 	
 	/**
-	 * Returns a file system-safe path for the give file name.
+	 * Returns an escaped file name that is safe on supported systems.
 	 * 
 	 * @param filename the file name
-	 * @return the file system-safe path
+	 * @return the escaped file name
 	 */
-	public static Path escapePath(String filename) {
-		return Path.of(FILENAME_TRANSLATOR.translate(filename));
+	public static String escapeFilename(String filename) {
+		return FILENAME_TRANSLATOR.translate(filename);
+	}
+	
+	/**
+	 * Inverse of {@link #escapeFilename(String)}, restoring the original filename.
+	 * 
+	 * @param filename the escaped file name
+	 * @return the original file name
+	 */
+	public static String unescapeFilename(String filename) {
+		StringBuilder sb = new StringBuilder(filename.length());
+		int i = 0;
+		
+		while (i < filename.length()) {
+			char c = filename.charAt(i);
+			
+			if (c == '%' && i + 1 < filename.length() && filename.charAt(i + 1) == '%') {
+				sb.append('%');
+				i += 2;
+			} else if (c == '%' && i + 2 < filename.length() && isHexDigit(filename.charAt(i + 1)) &&
+					isHexDigit(filename.charAt(i + 2))) {
+				sb.append((char)Integer.parseInt(filename.substring(i + 1, i + 3), 16));
+				i += 3;
+			} else {
+				sb.append(c);
+				i++;
+			}
+		}
+		
+		return sb.toString();
+	}
+	
+	private static boolean isHexDigit(char c) {
+		return Character.digit(c, 16) >= 0 && c < 128;
 	}
 
 }

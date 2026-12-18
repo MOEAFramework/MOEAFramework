@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TempFiles;
+import org.moeaframework.analysis.store.Container;
 import org.moeaframework.analysis.store.Reference;
 
 public class HashFileMapTest {
@@ -44,6 +45,34 @@ public class HashFileMapTest {
 		Path blobPath2 = fileMap.mapBlob(tempDirectory.toPath(), reference2, "C");
 		
 		Assert.assertEquals(blobPath1, blobPath2);
+	}
+
+	@Test
+	public void testDistinctReferencesMapToDistinctContainers() throws IOException {
+		Path path = TempFiles.createDirectory().toPath();
+		HashFileMap fileMap = new HashFileMap(2);
+		
+		Assert.assertNotEquals(
+				fileMap.mapContainer(path, Reference.of("a", "bc")),
+				fileMap.mapContainer(path, Reference.of("ab", "c")));
+	}
+	
+	@Test
+	public void testDistinctReferencesDoNotShareData() throws IOException {
+		FileSystemDataStore dataStore = new FileSystemDataStore(TempFiles.createDirectory(), new HashFileMap(2));
+		
+		Container container1 = dataStore.getContainer(Reference.of("a", "bc"));
+		Container container2 = dataStore.getContainer(Reference.of("ab", "c"));
+		
+		container1.getBlob("x").storeText("first");
+		Assert.assertFalse(container2.exists());
+		Assert.assertFalse(container2.getBlob("x").exists());
+		
+		container2.getBlob("x").storeText("second");
+		
+		Assert.assertEquals("first", container1.getBlob("x").extractText());
+		Assert.assertEquals("second", container2.getBlob("x").extractText());
+		Assert.assertSize(2, dataStore.listContainers());
 	}
 
 }

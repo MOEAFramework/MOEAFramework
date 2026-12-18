@@ -178,4 +178,43 @@ public class DataStoreURITest {
 		Assert.assertEquals(Path.of("D:/path/to/foo/"), DataStoreURI.parse("file:///D:/path/to/foo/").getPath());
 	}
 
+	@Test
+	public void testDecodedExactlyOnce() {
+		// %25 is an encoded "%", so "%2541" is the literal text "%41" and must not be decoded again into "A"
+		DataStoreURI uri = DataStoreURI.parse("file:foo?a=%2541&b=100%25&c=%2526");
+		Assert.assertEquals("%41", uri.getQuery().getString("a"));
+		Assert.assertEquals("100%", uri.getQuery().getString("b"));
+		Assert.assertEquals("%26", uri.getQuery().getString("c"));
+	}
+	
+	@Test
+	public void testEncodedCharacters() {
+		DataStoreURI uri = DataStoreURI.parse("file:foo?a=1%2C2%2C3&b=x%3Ay%2Fz&c=caf%C3%A9&d=a+b&e=a%20b&f=a%26b&g=a%3Db&a%26b=c&a%3Db=d");
+		Assert.assertEquals("1,2,3", uri.getQuery().getString("a"));
+		Assert.assertEquals("x:y/z", uri.getQuery().getString("b"));
+		Assert.assertEquals("caf\u00e9", uri.getQuery().getString("c"));
+		Assert.assertEquals("a b", uri.getQuery().getString("d"));
+		Assert.assertEquals("a b", uri.getQuery().getString("e"));
+		Assert.assertEquals("a&b", uri.getQuery().getString("f"));
+		Assert.assertEquals("a=b", uri.getQuery().getString("g"));
+		Assert.assertEquals("c", uri.getQuery().getString("a&b"));
+		Assert.assertEquals("d", uri.getQuery().getString("a=b"));
+	}
+
+	@Test
+	public void testInvalidQuery() {
+		Assert.assertThrows(IllegalArgumentException.class, () -> DataStoreURI.parse("file:foo?a"));
+		Assert.assertThrows(IllegalArgumentException.class, () -> DataStoreURI.parse("file:foo?=b"));
+		Assert.assertThrows(IllegalArgumentException.class, () -> DataStoreURI.parse("file:foo?a=b&&c=d"));
+		Assert.assertThrows(IllegalArgumentException.class, () -> DataStoreURI.parse("file:foo?a%3Db"));
+	}
+	
+	@Test
+	public void testEmptyQuery() {
+		for (String str : new String[] { "file:foo?", "file:/foo?", "https://localhost/foo?" }) {
+			Assert.assertEmpty(DataStoreURI.parse(str).getQuery());
+			Assert.assertTrue(DataStoreURI.parse(str).getReference().isRoot());
+		}
+	}
+
 }
