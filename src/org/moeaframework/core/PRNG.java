@@ -61,6 +61,7 @@ public class PRNG {
 	 * interface for setting the seed.
 	 * 
 	 * @param seed the new seed
+	 * @throws UnsupportedOperationException if the source of randomness does not support setting the seed
 	 */
 	public static synchronized void setSeed(long seed) {
 		random.setSeed(seed);
@@ -68,6 +69,10 @@ public class PRNG {
 
 	/**
 	 * Sets the source of randomness to be used.
+	 * <p>
+	 * To use {@link #setSeed(long)}, the source of randomness must support {@link Random#setSeed(long)}.  Some
+	 * implementations, such as {@link java.util.concurrent.ThreadLocalRandom} and those returned by
+	 * {@code Random.from(...)}, do not support setting the seed and throw {@link UnsupportedOperationException}.
 	 * 
 	 * @param random the source of randomness to be used
 	 */
