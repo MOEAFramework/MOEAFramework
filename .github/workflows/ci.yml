@@ -153,10 +153,6 @@ jobs:
       run: |
         cd build/matlab/Test
         make MATLAB="$(dirname "$(dirname "$(command -v matlab)")")"
-    - name: Create MATLAB user folder
-      run: |
-        # Avoids harmless warning about missing user directory
-        mkdir -p ~/Documents/MATLAB
     - name: Evaluate MATLAB problem
       uses: matlab-actions/run-command@v3
       with:
