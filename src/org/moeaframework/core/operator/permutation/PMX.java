@@ -48,7 +48,7 @@ public class PMX extends TypeSafeCrossover<Permutation> {
 	public PMX() {
 		this(1.0);
 	}
-	
+
 	/**
 	 * Constructs a PMX operator with the specified probability.
 	 * 
@@ -57,7 +57,7 @@ public class PMX extends TypeSafeCrossover<Permutation> {
 	public PMX(double probability) {
 		super(Permutation.class, probability);
 	}
-	
+
 	@Override
 	public String getName() {
 		return "pmx";
@@ -67,7 +67,7 @@ public class PMX extends TypeSafeCrossover<Permutation> {
 	 * The following is based on the implementation in JMetal by Antonio J. Nebro and licensed under
 	 * the GNU Lesser General Public License.
 	 */
-	
+
 	/**
 	 * Evolves the specified permutations using the PMX operator.
 	 * 
@@ -81,6 +81,10 @@ public class PMX extends TypeSafeCrossover<Permutation> {
 
 		if (n != p2.size()) {
 			throw new TypeMismatchException("Permutations not same size");
+		}
+
+		if (n < 2) {
+			return;
 		}
 
 		// select cutting points

@@ -61,6 +61,10 @@ public class Insertion extends TypeSafeMutation<Permutation> {
 	 */
 	@Override
 	public void mutate(Permutation permutation) {
+		if (permutation.size() < 2) {
+			return;
+		}
+		
 		int i = PRNG.nextInt(permutation.size());
 		int j = PRNG.nextInt(permutation.size() - 1);
 

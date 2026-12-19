@@ -18,6 +18,9 @@
 package org.moeaframework.core.operator;
 
 import org.junit.Ignore;
+import org.junit.Test;
+import org.moeaframework.Assert;
+import org.moeaframework.core.Solution;
 import org.moeaframework.core.variable.Permutation;
 
 @Ignore("Abstract test class")
@@ -28,6 +31,25 @@ public abstract class AbstractPermutationOperatorTest<T extends Variation> exten
 		Permutation permutation = new Permutation(100);
 		permutation.randomize();
 		return permutation;
+	}
+	
+	@Test
+	public void testSingletonPermutation() {
+		T variation = createInstance();
+		
+		Solution[] parents = new Solution[variation.getArity()];
+
+		for (int i = 0; i < variation.getArity(); i++) {
+			Solution solution = new Solution(2, 0);
+			solution.setVariable(0, new Permutation(1));
+			parents[i] = solution;
+		}
+
+		Solution[] offspring = variation.evolve(parents);
+		
+		for (int i = 0; i < variation.getArity(); i++) {
+			Assert.assertEquals(parents[i], offspring[i]);
+		}
 	}
 
 }

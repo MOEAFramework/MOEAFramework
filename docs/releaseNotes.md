@@ -5,7 +5,9 @@ This page documents notable changes introduced in each chronological release of 
 
 ## Version 5.3 (In Development)
 
-  * Fixes `DataStore` filename escaping to handle delimiters and prevent name collisions.
+  * Fixes `DataStore` filename escaping to handle delimiters and prevent leaked file descriptors.
+  
+  * Updates `Permutation` operators to handle singleton (length == 1) permutations.
 
 
 ## Version 5.2 (15 Dec 2026)
