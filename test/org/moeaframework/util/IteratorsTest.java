@@ -34,7 +34,7 @@ public class IteratorsTest {
 	public void testEmptyOf() {
 		Iterator<String> it = Iterators.of();
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -44,14 +44,14 @@ public class IteratorsTest {
 		Assert.assertEquals("foo", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
 	public void testEmptyJoin() {
 		Iterator<String> it = Iterators.join(Iterators.of());
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -62,7 +62,7 @@ public class IteratorsTest {
 		Assert.assertEquals("foo", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -76,7 +76,7 @@ public class IteratorsTest {
 		Assert.assertEquals("bar", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -90,7 +90,7 @@ public class IteratorsTest {
 		Assert.assertEquals("bar", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -104,7 +104,7 @@ public class IteratorsTest {
 		Assert.assertEquals("bar", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -114,15 +114,70 @@ public class IteratorsTest {
 		
 		Iterator<String> it = Iterators.join(list1, list2).iterator();
 		
-		it.next();
+		Assert.assertTrue(it.hasNext());
+		Assert.assertTrue(it.hasNext());
+		Assert.assertThrows(IllegalStateException.class, it::remove);
+		
+		Assert.assertEquals("foo", it.next());
 		it.remove();
 		Assert.assertSize(0, list1);
 		Assert.assertSize(1, list2);
 		
-		it.next();
+		Assert.assertTrue(it.hasNext());
+		Assert.assertTrue(it.hasNext());
+		Assert.assertThrows(IllegalStateException.class, it::remove);
+		
+		Assert.assertEquals("bar", it.next());
+		Assert.assertFalse(it.hasNext());
 		it.remove();
 		Assert.assertSize(0, list1);
 		Assert.assertSize(0, list2);
+		
+		Assert.assertThrows(IllegalStateException.class, it::remove);
+		Assert.assertFalse(it.hasNext());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
+	}
+
+	@Test
+	public void testRemoveJoinAfterCrossingBoundary() {
+		List<String> list1 = new ArrayList<>(List.of("foo"));
+		List<String> list2 = new ArrayList<>(List.of("bar"));
+		
+		Iterator<String> it = Iterators.join(list1, list2).iterator();
+
+		Assert.assertEquals("foo", it.next());
+		Assert.assertTrue(it.hasNext()); // cross boundary so index points to the second list
+		
+		it.remove();
+
+		Assert.assertSize(0, list1);
+		Assert.assertSize(1, list2);
+		Assert.assertThrows(IllegalStateException.class, it::remove);
+		Assert.assertTrue(it.hasNext());
+		
+		Assert.assertEquals("bar", it.next());
+		Assert.assertFalse(it.hasNext());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
+	}
+
+	@Test
+	public void testRemoveJoinWithEmptyList() {
+		List<String> list1 = new ArrayList<>(List.of("foo"));
+		List<String> list2 = new ArrayList<>();
+		List<String> list3 = new ArrayList<>(List.of("bar"));
+		Iterator<String> it = Iterators.join(list1, list2, list3).iterator();
+
+		Assert.assertEquals("foo", it.next());
+		Assert.assertTrue(it.hasNext());
+		
+		it.remove();
+
+		Assert.assertSize(0, list1);
+		Assert.assertSize(0, list2);
+		Assert.assertSize(1, list3);
+		
+		Assert.assertEquals("bar", it.next());
+		Assert.assertFalse(it.hasNext());
 	}
 	
 	@Test
@@ -147,7 +202,7 @@ public class IteratorsTest {
 		Assert.assertEquals("second", second.getValue());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -165,7 +220,7 @@ public class IteratorsTest {
 		Assert.assertEquals("second", second.getValue());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -186,7 +241,7 @@ public class IteratorsTest {
 	public void testEmptyZip() {
 		Iterator<Pair<String, String>> it = Iterators.zip(Iterators.of(), Iterators.of());
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -204,7 +259,7 @@ public class IteratorsTest {
 		Assert.assertEquals("world", second.getValue());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -222,7 +277,7 @@ public class IteratorsTest {
 		Assert.assertEquals("world", second.getValue());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -247,7 +302,7 @@ public class IteratorsTest {
 	public void testEmptyMap() {
 		Iterator<String> it = Iterators.map(Iterators.of(), (Function<Object, String>) Object::toString);
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -261,7 +316,7 @@ public class IteratorsTest {
 		Assert.assertEquals("2", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test
@@ -275,7 +330,7 @@ public class IteratorsTest {
 		Assert.assertEquals("2", it.next());
 		
 		Assert.assertFalse(it.hasNext());
-		Assert.assertThrows(NoSuchElementException.class, () -> it.next());
+		Assert.assertThrows(NoSuchElementException.class, it::next);
 	}
 	
 	@Test

@@ -447,6 +447,8 @@ public class Iterators {
 		private final List<Iterator<T>> iterators;
 		
 		private int index;
+		private int removeIndex;
+		private boolean canRemove;
 		
 		@SafeVarargs
 		public JoinIterators(Iterator<T>... iterators) {
@@ -456,6 +458,7 @@ public class Iterators {
 		public JoinIterators(List<Iterator<T>> iterators) {
 			super();
 			this.iterators = iterators;
+			this.removeIndex = -1;
 		}
 	
 		@Override
@@ -473,13 +476,21 @@ public class Iterators {
 		
 		@Override
 		public void remove() {
-			iterators.get(index).remove();
+			if (!canRemove) {
+				throw new IllegalStateException();
+			}
+
+			canRemove = false;
+			iterators.get(removeIndex).remove();
 		}
 	
 		@Override
 		public T next() {
 			if (hasNext()) {
-				return iterators.get(index).next();
+				T value = iterators.get(index).next();
+				removeIndex = index;
+				canRemove = true;
+				return value;
 			}
 	
 			throw new NoSuchElementException();
