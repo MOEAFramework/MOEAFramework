@@ -29,9 +29,10 @@ import org.moeaframework.util.validate.Validate;
  * be orthogonal and have a determinant of 1.  See {@link RotationMatrixBuilder} for a utility to quickly construct
  * rotation matrices.
  * <p>
- * Regardless of the rotation, all rotated instances use expanded lower and upper bounds for the decision variables.
- * An additional constraint is added to account for solutions existing in this expanded region, which are not in
- * the original unrotated problem.  This expansion is consistent across all rotations, which ensures the volume of
+ * Regardless of the rotation, all rotated instances use the same expanded lower and upper bounds for the decision
+ * variables, centered on the original search space and extending by the half-diagonal of the original bounds.  An
+ * additional constraint is added to account for solutions existing in this expanded region, which are not in the
+ * original unrotated problem.  This expansion is consistent across all rotations, which ensures the volume of
  * the constraint-violating expanded region is constant across all instances of a problem.
  */
 public class RotatedProblem extends ProblemWrapper {
@@ -75,12 +76,20 @@ public class RotatedProblem extends ProblemWrapper {
 		lowerBounds = new double[getNumberOfVariables()];
 		upperBounds = new double[getNumberOfVariables()];
 		
+		// Calculate the expanded bounds.  All rotations, including identity, use the same expanded bounds.
+		double normSquared = 0.0;
+		
 		for (int i = 0; i < getNumberOfVariables(); i++) {
 			RealVariable variable = (RealVariable)solution.getVariable(i);
-			
 			center[i] = (variable.getLowerBound() + variable.getUpperBound()) / 2.0;
-			lowerBounds[i] = Math.sqrt(2.0) * (variable.getLowerBound() - center[i]) + center[i];
-			upperBounds[i] = Math.sqrt(2.0) * (variable.getUpperBound() - center[i]) + center[i];
+			normSquared += Math.pow((variable.getUpperBound() - variable.getLowerBound()) / 2.0, 2.0);
+		}
+		
+		double extent = Math.sqrt(normSquared);
+		
+		for (int i = 0; i < getNumberOfVariables(); i++) {
+			lowerBounds[i] = center[i] - extent;
+			upperBounds[i] = center[i] + extent;
 		}
 	}
 
@@ -137,10 +146,19 @@ public class RotatedProblem extends ProblemWrapper {
 
 	@Override
 	public Solution newSolution() {
+		Solution original = problem.newSolution();
 		Solution result = new Solution(getNumberOfVariables(), getNumberOfObjectives(), getNumberOfConstraints());
 		
 		for (int i = 0; i < getNumberOfVariables(); i++) {
 			result.setVariable(i, new RealVariable(lowerBounds[i], upperBounds[i]));
+		}
+		
+		for (int i = 0; i < getNumberOfObjectives(); i++) {
+			result.setObjective(i, original.getObjective(i).copy());
+		}
+		
+		for (int i = 0; i < problem.getNumberOfConstraints(); i++) {
+			result.setConstraint(i, original.getConstraint(i).copy());
 		}
 		
 		return result;
