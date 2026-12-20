@@ -53,5 +53,12 @@ public class UniformDesignGeneratorTest extends AbstractWeightGeneratorTest<Unif
 		
 		Assert.assertArrayEquals(expected, primes);
 	}
+	
+	@Test
+	public void testSmallSampleSize() {
+		UniformDesignGenerator generator = new UniformDesignGenerator(4, 3);
+		Assert.assertEquals(3, generator.size());
+		Assert.assertEquals(3, generator.generate().size());
+	}
 
 }

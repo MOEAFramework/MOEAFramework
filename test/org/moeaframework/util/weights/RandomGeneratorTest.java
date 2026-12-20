@@ -17,6 +17,12 @@
  */
 package org.moeaframework.util.weights;
 
+import java.util.List;
+
+import org.junit.Test;
+import org.moeaframework.Assert;
+import org.moeaframework.TestEnvironment;
+
 public class RandomGeneratorTest extends AbstractWeightGeneratorTest<RandomGenerator> {
 	
 	@Override
@@ -27,6 +33,35 @@ public class RandomGeneratorTest extends AbstractWeightGeneratorTest<RandomGener
 	@Override
 	public int getExpectedNumberOfSamples(int numberOfObjectives) {
 		return SAMPLES;
+	}
+	
+	@Override
+	protected void checkBounds(List<double[]> weights, int D) {
+		super.checkBounds(weights, D);
+		
+		// the first D points lie on the boundary
+		for (int i = 0; i < Math.min(weights.size(), D); i++) {
+			double[] expected = new double[D];
+			expected[i] = 1.0;
+
+			Assert.assertArrayEquals(expected, weights.get(i), TestEnvironment.HIGH_PRECISION);
+		}
+	}
+	
+	@Test
+	public void test1D() {
+		test(createInstance(1), 1);
+	}
+	
+	@Test
+	public void testSmallSampleSize() {
+		RandomGenerator generator = new RandomGenerator(4, 2);
+		List<double[]> weights = generator.generate();
+		
+		Assert.assertEquals(2, generator.size());
+		Assert.assertEquals(2, weights.size());
+		
+		checkBounds(weights, 4);
 	}
 
 }

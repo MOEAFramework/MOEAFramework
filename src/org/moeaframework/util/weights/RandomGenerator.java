@@ -72,8 +72,8 @@ public class RandomGenerator implements WeightGenerator {
 		List<double[]> weights = new ArrayList<>();
 		
 		// add boundary weights
-		weights.add(new double[] { 0.0, 1.0 });
 		weights.add(new double[] { 1.0, 0.0 });
+		weights.add(new double[] { 0.0, 1.0 });
 
 		for (int i = 1; i < numberOfPoints - 1; i++) {
 			double a = i / (double)(numberOfPoints - 1);
@@ -150,11 +150,13 @@ public class RandomGenerator implements WeightGenerator {
 
 	@Override
 	public List<double[]> generate() {
-		if (numberOfObjectives == 2) {
-			return initializeWeights2D();
-		} else {
-			return initializeWeightsND();
+		List<double[]> weights = numberOfObjectives == 2 ? initializeWeights2D() : initializeWeightsND();
+		
+		if (weights.size() > numberOfPoints) {
+			weights.subList(numberOfPoints, weights.size()).clear();
 		}
+		
+		return weights;
 	}
 
 }

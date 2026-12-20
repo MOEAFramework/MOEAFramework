@@ -17,6 +17,7 @@
  */
 package org.moeaframework.util.weights;
 
+import org.junit.Test;
 import org.moeaframework.mock.MockRealProblem;
 
 public class NormalBoundaryIntersectionGeneratorTest extends AbstractWeightGeneratorTest<NormalBoundaryIntersectionGenerator> {
@@ -32,6 +33,11 @@ public class NormalBoundaryIntersectionGeneratorTest extends AbstractWeightGener
 	public int getExpectedNumberOfSamples(int numberOfObjectives) {
 		return NormalBoundaryDivisions.forProblem(new MockRealProblem(numberOfObjectives))
 				.getNumberOfReferencePoints(numberOfObjectives);
+	}
+	
+	@Test
+	public void test1D() {
+		test(createInstance(1), 1);
 	}
 	
 }
