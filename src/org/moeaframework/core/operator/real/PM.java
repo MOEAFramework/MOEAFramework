@@ -18,6 +18,7 @@
 package org.moeaframework.core.operator.real;
 
 import org.moeaframework.core.PRNG;
+import org.moeaframework.core.Settings;
 import org.moeaframework.core.configuration.Prefix;
 import org.moeaframework.core.configuration.Property;
 import org.moeaframework.core.operator.TypeSafe;
@@ -137,25 +138,28 @@ public class PM extends TypeSafeMutation<RealVariable> {
 		double dx = ub - lb;
 		double delta;
 
-		if (u < 0.5) {
-			double bl = (x - lb) / dx;
-			double b = 2 * u + (1 - 2 * u) * (Math.pow(1 - bl, (distributionIndex + 1)));
-			delta = Math.pow(b, (1.0 / (distributionIndex + 1))) - 1.0;
-		} else {
-			double bu = (ub - x) / dx;
-			double b = 2 * (1 - u) + 2 * (u - 0.5) * (Math.pow(1 - bu, (distributionIndex + 1)));
-			delta = 1.0 - Math.pow(b, (1.0 / (distributionIndex + 1)));
+		// avoid division by zero
+		if (Math.abs(dx) > Settings.EPS) {
+			if (u < 0.5) {
+				double bl = (x - lb) / dx;
+				double b = 2 * u + (1 - 2 * u) * (Math.pow(1 - bl, (distributionIndex + 1)));
+				delta = Math.pow(b, (1.0 / (distributionIndex + 1))) - 1.0;
+			} else {
+				double bu = (ub - x) / dx;
+				double b = 2 * (1 - u) + 2 * (u - 0.5) * (Math.pow(1 - bu, (distributionIndex + 1)));
+				delta = 1.0 - Math.pow(b, (1.0 / (distributionIndex + 1)));
+			}
+	
+			x = x + delta * dx;
+	
+			if (x < lb) {
+				x = lb;
+			} else if (x > ub) {
+				x = ub;
+			}
+	
+			v.setValue(x);
 		}
-
-		x = x + delta * dx;
-
-		if (x < lb) {
-			x = lb;
-		} else if (x > ub) {
-			x = ub;
-		}
-
-		v.setValue(x);
 	}
 
 }

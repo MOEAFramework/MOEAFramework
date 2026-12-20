@@ -19,6 +19,7 @@ package org.moeaframework.core.operator.real;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.moeaframework.Assert;
 import org.moeaframework.CIRunner;
 import org.moeaframework.Retryable;
 import org.moeaframework.TestEnvironment;
@@ -52,6 +53,16 @@ public class PMTest extends MeanCentricVariationTest<PM> {
 		}
 
 		checkDistribution(parents, offspring);
+	}
+	
+	@Test
+	public void testGuardAgainstNaN() {
+		PM pm = createInstance();
+		RealVariable variable = new RealVariable(1.0, 1.0).withValue(1.0);
+		
+		pm.mutate(variable);
+		
+		Assert.assertEquals(1.0, variable.getValue(), TestEnvironment.HIGH_PRECISION);
 	}
 
 }
