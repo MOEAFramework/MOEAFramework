@@ -18,6 +18,7 @@
 package org.moeaframework.problem;
 
 import org.apache.commons.math3.linear.RealMatrix;
+import org.moeaframework.core.Settings;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.variable.RealVariable;
 import org.moeaframework.util.RotationMatrixBuilder;
@@ -62,24 +63,45 @@ public class RotatedProblem extends ProblemWrapper {
 	 * 
 	 * @param problem the original unrotated problem
 	 * @param rotation the rotation matrix
+	 * @throws IllegalArgumentException if the rotation matrix is not square, does not match the number of variables,
+	 *         or is not orthogonal
 	 */
 	public RotatedProblem(Problem problem, RealMatrix rotation) {
 		super(problem);
 		this.rotation = rotation;
 		
 		Validate.that("problem", problem).isType(RealVariable.class);
+		Validate.that("rotation", rotation).isNotNull();
 		
-		//calculate the expanded lower and upper bounds
+		// validate the matrix
+		int numberOfVariables = getNumberOfVariables();
+		
+		if (rotation.getRowDimension() != numberOfVariables || rotation.getColumnDimension() != numberOfVariables) {
+			Validate.fail("Rotation matrix must be " + numberOfVariables + "x" + numberOfVariables +
+					" to match the number of variables, but was " + rotation.getRowDimension() + "x" +
+					rotation.getColumnDimension());
+		}
+		
+		RealMatrix product = rotation.transpose().multiply(rotation);
+		
+		for (int i = 0; i < numberOfVariables; i++) {
+			for (int j = 0; j < numberOfVariables; j++) {
+				if (Math.abs(product.getEntry(i, j) - (i == j ? 1.0 : 0.0)) > Settings.EPS) {
+					Validate.fail("Rotation matrix must be orthogonal");
+				}
+			}
+		}
+		
+		// calculate the expanded lower and upper bounds
 		Solution solution = problem.newSolution();
 		
-		center = new double[getNumberOfVariables()];
-		lowerBounds = new double[getNumberOfVariables()];
-		upperBounds = new double[getNumberOfVariables()];
+		center = new double[numberOfVariables];
+		lowerBounds = new double[numberOfVariables];
+		upperBounds = new double[numberOfVariables];
 		
-		// Calculate the expanded bounds.  All rotations, including identity, use the same expanded bounds.
 		double normSquared = 0.0;
 		
-		for (int i = 0; i < getNumberOfVariables(); i++) {
+		for (int i = 0; i < numberOfVariables; i++) {
 			RealVariable variable = (RealVariable)solution.getVariable(i);
 			center[i] = (variable.getLowerBound() + variable.getUpperBound()) / 2.0;
 			normSquared += Math.pow((variable.getUpperBound() - variable.getLowerBound()) / 2.0, 2.0);
@@ -87,7 +109,7 @@ public class RotatedProblem extends ProblemWrapper {
 		
 		double extent = Math.sqrt(normSquared);
 		
-		for (int i = 0; i < getNumberOfVariables(); i++) {
+		for (int i = 0; i < numberOfVariables; i++) {
 			lowerBounds[i] = center[i] - extent;
 			upperBounds[i] = center[i] + extent;
 		}
@@ -107,13 +129,13 @@ public class RotatedProblem extends ProblemWrapper {
 	public void evaluate(Solution solution) {
 		Solution temp = problem.newSolution();
 		
-		//apply the rotation
+		// apply the rotation
 		double[] x = RealVariable.getReal(solution);
 		x = Vector.subtract(x, center);
 		x = rotation.operate(x);
 		x = Vector.add(x, center);
 		
-		//calculate the bounds violation
+		// calculate the bounds violation
 		double boundsViolation = 0.0;
 		
 		for (int i=0; i<getNumberOfVariables(); i++) {
@@ -130,17 +152,19 @@ public class RotatedProblem extends ProblemWrapper {
 			}
 		}
 		
-		//evaluate the solution
+		// evaluate the solution
 		problem.evaluate(temp);
 		
-		//extract the results
+		// extract the results
 		solution.setObjectiveValues(temp.getObjectiveValues());
 		
 		for (int i = 0; i < problem.getNumberOfConstraints(); i++) {
 			solution.setConstraintValue(i, temp.getConstraintValue(i));
 		}
 		
-		//set the bounds violation constraint
+		solution.addAttributes(temp.getAttributes());
+		
+		// set the bounds violation constraint
 		solution.setConstraintValue(problem.getNumberOfConstraints(), boundsViolation);
 	}
 

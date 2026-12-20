@@ -17,6 +17,7 @@
  */
 package org.moeaframework.problem;
 
+import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 import org.junit.Test;
 import org.moeaframework.Assert;
@@ -101,9 +102,17 @@ public class RotatedProblemTest {
 	}
 	
 	@Test
+	public void testEvaluateCopiesAttributes() {
+		try (RotatedProblem problem = new RotatedProblem(createProblem(1.0, 1.0), new RotationMatrixBuilder(2).create())) {
+			Solution solution = MockSolution.of(problem).at(0.5, 0.5);
+			problem.evaluate(solution);
+			Assert.assertEquals("bar", solution.getAttribute("foo"));
+		}
+	}
+	
+	@Test
 	public void testEvaluate() {
 		RealMatrix rotation = new RotationMatrixBuilder(2).rotateAll().withThetas(Math.toRadians(45)).create();
-		System.out.println(rotation);
 		CallCounter<Problem> callCounter = CallCounter.of(createProblem(1.0, 1.0));
 		
 		try (RotatedProblem problem = new RotatedProblem(callCounter.getProxy(), rotation)) {
@@ -120,7 +129,6 @@ public class RotatedProblemTest {
 			Assert.assertEquals(0.0, inside.getConstraintValue(1), TestEnvironment.HIGH_PRECISION);
 			
 			Solution outside = MockSolution.of(problem).atLowerBounds();
-			System.out.println(outside.getVariable(0) + " " + outside.getVariable(1));
 			problem.evaluate(outside);
 			Assert.assertEquals(0.5, outside.getObjectiveValue(0), TestEnvironment.HIGH_PRECISION);
 			Assert.assertEquals(0.0, outside.getObjectiveValue(1), TestEnvironment.HIGH_PRECISION); // rotation produces -0.5 but clipped to lower bound
@@ -128,6 +136,30 @@ public class RotatedProblemTest {
 		}
 		
 		Assert.assertEquals(3, callCounter.getTotalCallCount("evaluate"));
+	}
+	
+	@SuppressWarnings("resource")
+	@Test(expected = IllegalArgumentException.class)
+	public void testInvalidDimensions() {
+		new RotatedProblem(createProblem(1.0, 1.0, 1.0), new RotationMatrixBuilder(2).create());
+	}
+	
+	@SuppressWarnings("resource")
+	@Test(expected = IllegalArgumentException.class)
+	public void testRotationNotSquare() {
+		new RotatedProblem(createProblem(1, 1), MatrixUtils.createRealMatrix(2, 3));
+	}
+	
+	@SuppressWarnings("resource")
+	@Test(expected = IllegalArgumentException.class)
+	public void testRotationNotOrthogonal() {
+		new RotatedProblem(createProblem(1, 1), MatrixUtils.createRealMatrix(new double[][] { { 1, 1 }, { 0, 1 } }));
+	}
+	
+	@SuppressWarnings("resource")
+	@Test(expected = IllegalArgumentException.class)
+	public void testRotationNull() {
+		new RotatedProblem(createProblem(1, 1), null);
 	}
 
 	// the objectives expose the first two rotated decision variables
@@ -138,6 +170,7 @@ public class RotatedProblemTest {
 			public void evaluate(Solution solution) {
 				solution.setObjectiveValue(0, RealVariable.getReal(solution.getVariable(0)));
 				solution.setObjectiveValue(1, RealVariable.getReal(solution.getVariable(1)));
+				solution.setAttribute("foo", "bar");
 			}
 			
 			@Override
