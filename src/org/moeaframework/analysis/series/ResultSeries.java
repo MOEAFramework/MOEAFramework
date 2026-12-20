@@ -206,6 +206,10 @@ Streamable<IndexedResult> {
 	 * @throws NoSuchElementException if there are no more results following the current entry
 	 */
 	public IndexedResult next(IndexedResult current) {
+		if (current.getIndex() == Integer.MAX_VALUE) {
+			throw new NoSuchElementException();
+		}
+		
 		Integer key = data.tailMap(current.getIndex() + 1).firstKey();
 		return new IndexedResult(this, key, data.get(key));
 	}

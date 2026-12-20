@@ -28,6 +28,7 @@ import java.util.Set;
 
 import org.junit.Test;
 import org.moeaframework.Assert;
+import org.moeaframework.core.TypedProperties;
 import org.moeaframework.core.population.Population;
 
 public class ResultSeriesTest {
@@ -213,6 +214,17 @@ public class ResultSeriesTest {
 		
 		Assert.assertThrows(NoSuchElementException.class, () -> series.last().next());
 		Assert.assertThrows(NoSuchElementException.class, () -> series.first().previous());
+	}
+	
+	@Test
+	public void testGuardAgainstOverflow() {
+		ResultSeries series = new ResultSeries(IndexType.NFE);
+		series.add(new ResultEntry(new Population(), TypedProperties.of(ResultEntry.NFE, 1)));
+		series.add(new ResultEntry(new Population(), TypedProperties.of(ResultEntry.NFE, Integer.MAX_VALUE)));
+		
+		Assert.assertEquals(Integer.MAX_VALUE, series.last().getIndex());
+		Assert.assertFalse(series.last().hasNext());
+		Assert.assertThrows(NoSuchElementException.class, () -> series.last().next());
 	}
 	
 	@Test

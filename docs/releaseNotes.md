@@ -10,6 +10,8 @@ This page documents notable changes introduced in each chronological release of 
   * Updates `Permutation` operators to handle singleton (length == 1) permutations.
   
   * Forces a recompute of operator probabilities when adding operators to an existing `AdaptiveMultimethodVariation`.
+  
+  * Guard against overflow in `ResultSeries` when calling `next()` from current index `NFE=Integer.MAX_VALUE`.
 
 
 ## Version 5.2 (15 Dec 2026)
