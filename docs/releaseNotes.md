@@ -8,6 +8,8 @@ This page documents notable changes introduced in each chronological release of 
   * Fixes `DataStore` filename escaping to handle delimiters and prevent leaked file descriptors.
   
   * Updates `Permutation` operators to handle singleton (length == 1) permutations.
+  
+  * Forces a recompute of operator probabilities when adding operators to an existing `AdaptiveMultimethodVariation`.
 
 
 ## Version 5.2 (15 Dec 2026)

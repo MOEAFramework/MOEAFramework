@@ -91,12 +91,15 @@ public class AdaptiveMultimethodVariation extends AbstractCompoundVariation<Vari
 	}
 
 	/**
-	 * Adds an operator to be used in the auto-adaptive multi-method recombination.
+	 * Adds an operator to be used in the auto-adaptive multi-method recombination.  Any previously-computed
+	 * probabilities are discarded and recalculated.
 	 * 
 	 * @param operator the operator
 	 */
 	public void addOperator(Variation operator) {
 		super.appendOperator(operator);
+		lastUpdate = 0;
+		probabilities = null;
 	}
 
 	/**

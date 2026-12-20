@@ -106,6 +106,16 @@ public class AdaptiveMultimethodVariationTest {
 		assertActualSelectionProbabilities(variation, 0.5, 0.5);
 	}
 	
+	@Test
+	public void testResetProbabilitiesAfterAddOperator() {
+		AdaptiveMultimethodVariation variation = new AdaptiveMultimethodVariation(new Population());
+		variation.addOperator(new MockVariation(1));
+		Assert.assertEquals(1.0, variation.getOperatorProbability(0), TestEnvironment.HIGH_PRECISION);
+		variation.addOperator(new MockVariation(1));
+		Assert.assertEquals(0.5, variation.getOperatorProbability(0), TestEnvironment.HIGH_PRECISION);
+		Assert.assertEquals(0.5, variation.getOperatorProbability(1), TestEnvironment.HIGH_PRECISION);
+	}
+	
 	/**
 	 * Tests if the actual selection probabilities are equal to the expected selection probabilities.
 	 * 
