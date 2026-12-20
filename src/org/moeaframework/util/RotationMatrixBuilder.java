@@ -134,8 +134,9 @@ public class RotationMatrixBuilder {
 	public RotationMatrixBuilder(int dimension) {
 		super();
 		this.dimension = dimension;
-		
-		planes = new ArrayList<>();
+		this.planes = new ArrayList<>();
+
+		Validate.that("dimension", dimension).isGreaterThanOrEqualTo(1);
 	}
 	
 	/**
@@ -157,12 +158,19 @@ public class RotationMatrixBuilder {
 	
 	/**
 	 * Sets the rotation angle, in radians, of the last 2D rotation plane added to this builder.  This method should
-	 * always only follow  invocations of {@link #rotatePlane(int, int)}.
+	 * always only follow invocations of {@link #rotatePlane(int, int)}.
 	 * 
 	 * @param theta the rotation angle in radians
 	 * @return a reference to this rotation matrix builder
+	 * @throws IllegalArgumentException if theta is not finite
 	 */
 	public RotationMatrixBuilder withTheta(double theta) {
+		Validate.that("theta", theta).isFinite();
+		
+		if (planes.isEmpty()) {
+			throw new IllegalStateException("must define rotation plane first");
+		}
+		
 		planes.get(planes.size()-1).setTheta(theta);
 		return this;
 	}
@@ -174,6 +182,8 @@ public class RotationMatrixBuilder {
 	 * @return a reference to this rotation matrix builder
 	 */
 	public RotationMatrixBuilder withThetas(double theta) {
+		Validate.that("theta", theta).isFinite();
+		
 		for (Plane plane : planes) {
 			plane.setTheta(theta);
 		}
@@ -260,8 +270,8 @@ public class RotationMatrixBuilder {
 			if (Double.isNaN(theta)) {
 				continue;
 			}
-
-			rotation = rotation.multiply(newRotationMatrix(plane.getFirstAxis(), plane.getSecondAxis(), theta));
+			
+			applyRotation(rotation, plane.getFirstAxis(), plane.getSecondAxis(), theta);
 		}
 		
 		return rotation;
@@ -283,22 +293,26 @@ public class RotationMatrixBuilder {
 	}
 	
 	/**
-	 * Returns a rotation matrix for rotating about the 2D plane defined by the specified axes.
+	 * Post-multiplies the matrix, in place, by the rotation about the 2D plane defined by the specified axes.
+	 * Multiplying by a planar rotation only alters columns {@code i} and {@code j}, so this runs in O(N) instead
+	 * of the O(N^3) of a full matrix multiplication.
 	 * 
+	 * @param matrix the matrix to update
 	 * @param i the first axis
 	 * @param j the second axis
 	 * @param theta the rotation angle in radians
-	 * @return a rotation matrix for rotating about the 2D plane defined by the specified axes
 	 */
-	private RealMatrix newRotationMatrix(int i, int j, double theta) {
-		RealMatrix rotation = newIdentityMatrix();
+	private void applyRotation(RealMatrix matrix, int i, int j, double theta) {
+		double cos = Math.cos(theta);
+		double sin = Math.sin(theta);
 		
-		rotation.setEntry(i, i, Math.cos(theta));
-		rotation.setEntry(i, j, -Math.sin(theta));
-		rotation.setEntry(j, i, Math.sin(theta));
-		rotation.setEntry(j, j, Math.cos(theta));
-		
-		return rotation;
+		for (int row = 0; row < dimension; row++) {
+			double a = matrix.getEntry(row, i);
+			double b = matrix.getEntry(row, j);
+			
+			matrix.setEntry(row, i, a * cos + b * sin);
+			matrix.setEntry(row, j, -a * sin + b * cos);
+		}
 	}
 
 }

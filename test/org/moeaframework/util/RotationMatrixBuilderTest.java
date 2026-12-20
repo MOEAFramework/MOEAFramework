@@ -17,6 +17,7 @@
  */
 package org.moeaframework.util;
 
+import org.apache.commons.math3.linear.Array2DRowRealMatrix;
 import org.apache.commons.math3.linear.LUDecomposition;
 import org.apache.commons.math3.linear.RealMatrix;
 import org.apache.commons.math3.util.CombinatoricsUtils;
@@ -97,6 +98,45 @@ public class RotationMatrixBuilderTest {
 				}
 			}
 		}
+	}
+
+	@Test
+	public void testPlanarRotationEntries() {
+		double theta = Math.toRadians(30.0);
+		RealMatrix actual = new RotationMatrixBuilder(4).rotatePlane(1, 3).withTheta(theta).create();
+		
+		RealMatrix expected = new Array2DRowRealMatrix(new double[][] {
+				{ 1.0, 0.0, 0.0, 0.0 },
+				{ 0.0, Math.cos(theta), 0.0, -Math.sin(theta) },
+				{ 0.0, 0.0, 1.0, 0.0 },
+				{ 0.0, Math.sin(theta), 0.0, Math.cos(theta) } });
+		
+		Assert.assertEquals(expected, actual, TestEnvironment.HIGH_PRECISION);
+	}
+
+	@Test
+	public void testUnassignedThetaIsIdentity() {
+		assertIdentityMatrix(new RotationMatrixBuilder(3).rotatePlane(0, 1).create());
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testInvalidDimension() {
+		new RotationMatrixBuilder(0);
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testNaNTheta() {
+		new RotationMatrixBuilder(3).rotatePlane(0, 1).withTheta(Double.NaN);
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testInfiniteTheta() {
+		new RotationMatrixBuilder(3).rotateAll().withThetas(Double.POSITIVE_INFINITY);
+	}
+	
+	@Test(expected = IllegalStateException.class)
+	public void testWithThetaBeforeRotatePlane() {
+		new RotationMatrixBuilder(3).withTheta(1.0);
 	}
 	
 	@Test(expected = IllegalArgumentException.class)
