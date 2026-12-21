@@ -132,8 +132,17 @@ public class RealVariableTest {
 	
 	@Test(expected = NumberFormatException.class)
 	public void testDecodeInvalidReal() throws IOException {
-		RealVariable rv = new RealVariable(0.0, 1.0);
-		rv.decode("0.5foo");
+		variable.decode("0.5foo");
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testDecodeBoundsCheckLower() {
+		variable.decode(Double.toString(variable.getLowerBound() - Settings.EPS));
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testDecodeBoundsCheckUpper() {
+		variable.decode(Double.toString(variable.getUpperBound() + Settings.EPS));
 	}
 	
 	@Test

@@ -189,7 +189,7 @@ public class RealVariable extends AbstractVariable {
 	
 	@Override
 	public void decode(String value) {
-		this.value = Double.parseDouble(value);
+		setValue(Double.parseDouble(value));
 	}
 	
 	/**
