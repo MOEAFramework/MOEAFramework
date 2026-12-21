@@ -86,13 +86,15 @@ public class AbstractCompoundVariation<T extends Variation> implements Variation
 	public String getName() {
 		if (name == null) {
 			StringBuilder sb = new StringBuilder();
+			boolean addDelimiter = false;
 			
 			for (T operator : operators) {
-				if (sb.length() > 0) {
+				if (addDelimiter) {
 					sb.append('+');
 				}
 				
 				sb.append(operator.getName());
+				addDelimiter = true;
 			}
 			
 			return sb.toString();

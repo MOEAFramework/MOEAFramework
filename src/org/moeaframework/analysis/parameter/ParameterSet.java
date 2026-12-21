@@ -263,13 +263,15 @@ public class ParameterSet implements Iterable<Parameter<?>> {
 	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
+		boolean addNewLine = false;
 		
 		for (Parameter<?> parameter : parameters) {
-			if (sb.length() > 0) {
+			if (addNewLine) {
 				sb.append('\n');
 			}
 			
 			sb.append(parameter.toString());
+			addNewLine = true;
 		}
 		
 		return sb.toString();

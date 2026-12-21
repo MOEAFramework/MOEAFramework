@@ -65,14 +65,17 @@ public class AdaptiveMultimethodVariation extends AbstractCompoundVariation<Vari
 	@Override
 	public String getName() {
 		StringBuilder sb = new StringBuilder();
+		boolean addDelimiter = false;
+		
 		sb.append("adaptive(");
 			
 		for (Variation operator : operators) {
-			if (sb.length() > 0) {
+			if (addDelimiter) {
 				sb.append(',');
 			}
 				
 			sb.append(operator.getName());
+			addDelimiter = true;
 		}
 		
 		sb.append(")");

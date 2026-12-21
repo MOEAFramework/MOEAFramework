@@ -82,6 +82,11 @@ public class AdaptiveMultimethodVariationTest {
 	}
 	
 	@Test
+	public void testGetName() {
+		Assert.assertEquals("adaptive(mock,mock)", variation.getName());
+	}
+	
+	@Test
 	public void testArity() {
 		Assert.assertEquals(3, variation.getArity());
 	}
