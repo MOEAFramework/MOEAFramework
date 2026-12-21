@@ -107,7 +107,7 @@ public class ExternalProblemWithCStdioTest {
 					BinaryVariable bv = ((BinaryVariable)solution.getVariable(2));
 		
 					for (int j=0; j<bv.getNumberOfBits(); j++) {
-						Assert.assertEquals(bv.get(j) ? 1 : 0, Integer.parseInt(debugTokens[tokenIndex++]));
+						Assert.assertEquals(bv.get(bv.getNumberOfBits() - j - 1) ? 1 : 0, Integer.parseInt(debugTokens[tokenIndex++]));
 					}
 					
 					BinaryIntegerVariable biv = ((BinaryIntegerVariable)solution.getVariable(3));

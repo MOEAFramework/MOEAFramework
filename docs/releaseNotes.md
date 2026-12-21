@@ -12,6 +12,8 @@ This page documents notable changes introduced in each chronological release of 
   * Forces a recompute of operator probabilities when adding operators to an existing `AdaptiveMultimethodVariation`.
   
   * Guard against overflow when calling `ResultSeries#next()`.
+  
+  * Binary variables, when displayed as a string, are now ordered with the most significant bit on the left.
 
 
 ## Version 5.2 (15 Dec 2026)

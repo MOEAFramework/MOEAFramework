@@ -27,8 +27,8 @@ import org.moeaframework.core.Solution;
 import org.moeaframework.util.validate.Validate;
 
 /**
- * Decision variable for integers encoded as a binary string.  If the number of integer values in the range is not a
- * power of two, some values can occur more frequently after variation.
+ * Decision variable for integers encoded as a binary string.  If the number of integer values in the inclusive range
+ * is not a power of two, some values can occur more frequently after variation.
  */
 public class BinaryIntegerVariable extends BinaryVariable {
 

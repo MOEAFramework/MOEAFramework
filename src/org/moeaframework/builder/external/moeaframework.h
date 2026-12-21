@@ -118,7 +118,8 @@ MOEA_Status MOEA_Read_doubles(const int size, double* values);
 
 /**
  * Reads the next binary decision variable from the current solution.  Upon the successful completion of this function
- * call, the i-th index in the int array will store the value of the i-th bit, either 0 or 1.
+ * call, the i-th index in the int array will store the value of the i-th bit, either 0 or 1.  Index 0 corresponds to
+ * the least significant bit and index (size-1) to the most significant bit.
  *
  * @param size the number of bits comprising the binary decision variable
  * @param values a reference to the int array that is filled with the bit values from the binary decision variable

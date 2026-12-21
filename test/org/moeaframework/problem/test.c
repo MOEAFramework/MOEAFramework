@@ -52,7 +52,7 @@ int main() {
     /* echo variables back for verification */
     MOEA_Debug("%.17g %.17g %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
         doubles[0], doubles[1],
-        binary[0], binary[1], binary[2], binary[3], binary[4],
+        binary[4], binary[3], binary[2], binary[1], binary[0],
         integer,
         permutation[0], permutation[1], permutation[2],
         subset_size, subset_size > 0 ? subset[0] : -1, subset_size > 1 ? subset[1] : -1, subset_size > 2 ? subset[2] : -1);

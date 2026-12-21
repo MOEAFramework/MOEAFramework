@@ -26,8 +26,15 @@ import org.moeaframework.core.PRNG;
 import org.moeaframework.util.validate.Validate;
 
 /**
- * Decision variable for binary strings.  When displayed as a string, the left-most character is the most significant
- * bit (e.g., "0100" is binary for 4).
+ * Decision variable for binary strings.  When represented as a {@link BitSet} or array, index 0 corresponds to t
+ * least significant bit.  When displayed as a string, the least significant bit is on the right.
+ * <pre>
+ *         Index 0        Index 5
+ *           ↓              ↓
+ *          [1, 0, 0, 0, 1, 0]    ⇄    "010001"
+ *           ↑              ↑           ↑    ↑
+ *         Least           Most       Most  Least
+ * </pre>
  */
 public class BinaryVariable extends AbstractVariable {
 

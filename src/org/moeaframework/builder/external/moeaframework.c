@@ -350,9 +350,9 @@ MOEA_Status MOEA_Read_binary(const int size, int* values) {
   while (1) {
     if ((i < size) && (token[i] != '\0')) {
       if (token[i] == '0') {
-        values[i] = 0;
+        values[size - i - 1] = 0;
       } else if (token[i] == '1') {
-        values[i] = 1;
+        values[size - i - 1] = 1;
       } else {
         return MOEA_Error(MOEA_PARSE_BINARY_ERROR);
       }
