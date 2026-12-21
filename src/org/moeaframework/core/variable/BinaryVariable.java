@@ -26,7 +26,8 @@ import org.moeaframework.core.PRNG;
 import org.moeaframework.util.validate.Validate;
 
 /**
- * Decision variable for binary strings.
+ * Decision variable for binary strings.  When displayed as a string, the left-most character is the most significant
+ * bit (e.g., "0100" is binary for 4).
  */
 public class BinaryVariable extends AbstractVariable {
 
@@ -212,7 +213,7 @@ public class BinaryVariable extends AbstractVariable {
 	public String encode() {
 		StringBuilder sb = new StringBuilder();
 		
-		for (int i = 0; i < numberOfBits; i++) {
+		for (int i = numberOfBits - 1; i >= 0; i--) {
 			sb.append(bitSet.get(i) ? "1" : "0");
 		}
 		
@@ -223,8 +224,8 @@ public class BinaryVariable extends AbstractVariable {
 	public void decode(String value) {
 		Validate.that("value.length", value.length()).isEqualTo("numberOfBits", numberOfBits);
 
-		for (int i=0; i<getNumberOfBits(); i++) {
-			char c = value.charAt(i);
+		for (int i = 0; i < getNumberOfBits(); i++) {
+			char c = value.charAt(value.length() - i - 1);
 			
 			if (c == '0') {
 				set(i, false);

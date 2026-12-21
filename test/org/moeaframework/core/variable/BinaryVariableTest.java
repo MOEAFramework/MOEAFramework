@@ -33,8 +33,8 @@ public class BinaryVariableTest {
 
 	@Before
 	public void setUp() {
-		variable = new BinaryVariable(2);
-		variable.set(1, true);
+		variable = new BinaryVariable(3);
+		variable.set(2, true);
 	}
 
 	@After
@@ -44,7 +44,7 @@ public class BinaryVariableTest {
 	
 	@Test
 	public void testToString() {
-		Assert.assertEquals("01", variable.toString());
+		Assert.assertEquals("100", variable.toString());
 	}
 
 	@Test
@@ -55,9 +55,10 @@ public class BinaryVariableTest {
 	
 	@Test
 	public void testGetValue() {
-		Assert.assertEquals(2, variable.getNumberOfBits());
+		Assert.assertEquals(3, variable.getNumberOfBits());
 		Assert.assertFalse(variable.get(0));
-		Assert.assertTrue(variable.get(1));
+		Assert.assertFalse(variable.get(1));
+		Assert.assertTrue(variable.get(2));
 	}
 
 	@Test(expected = IndexOutOfBoundsException.class)
@@ -74,9 +75,11 @@ public class BinaryVariableTest {
 	public void testSetValue() {
 		variable.set(0, true);
 		variable.set(1, false);
+		variable.set(2, false);
 
 		Assert.assertTrue(variable.get(0));
 		Assert.assertFalse(variable.get(1));
+		Assert.assertFalse(variable.get(2));
 	}
 
 	@Test(expected = IndexOutOfBoundsException.class)
@@ -94,16 +97,16 @@ public class BinaryVariableTest {
 		Assert.assertFalse(variable.equals(null));
 		Assert.assertTrue(variable.equals(variable));
 
-		BinaryVariable trueCase = new BinaryVariable(2);
-		trueCase.set(1, true);
+		BinaryVariable trueCase = new BinaryVariable(3);
+		trueCase.set(2, true);
 		Assert.assertTrue(variable.equals(trueCase));
 
-		BinaryVariable falseCase1 = new BinaryVariable(2);
+		BinaryVariable falseCase1 = new BinaryVariable(3);
 		falseCase1.set(0, true);
 		Assert.assertFalse(variable.equals(falseCase1));
 
-		BinaryVariable falseCase2 = new BinaryVariable(3);
-		falseCase2.set(1, true);
+		BinaryVariable falseCase2 = new BinaryVariable(4);
+		falseCase2.set(2, true);
 		Assert.assertFalse(variable.equals(falseCase2));
 	}
 	
@@ -111,8 +114,8 @@ public class BinaryVariableTest {
 	public void testHashCode() {
 		Assert.assertEquals(variable.hashCode(), variable.hashCode());
 		
-		BinaryVariable bv = new BinaryVariable(2);
-		bv.set(1, true);
+		BinaryVariable bv = new BinaryVariable(3);
+		bv.set(2, true);
 		Assert.assertEquals(variable.hashCode(), bv.hashCode());
 	}
 
@@ -122,15 +125,15 @@ public class BinaryVariableTest {
 		Assert.assertNotSame(variable, copy);
 		Assert.assertEquals(variable, copy);
 
-		copy.set(1, false);
-		Assert.assertTrue(variable.get(1));
+		copy.set(2, false);
+		Assert.assertTrue(variable.get(2));
 		Assert.assertNotEquals(variable, copy);
 	}
 	
 	@Test
 	public void testCopyWithName() {
-		variable = new BinaryVariable("foo", 2);
-		variable.set(1, true);
+		variable = new BinaryVariable("foo", 3);
+		variable.set(2, true);
 		
 		BinaryVariable copy = variable.copy();
 		Assert.assertNotSame(variable, copy);
@@ -141,7 +144,7 @@ public class BinaryVariableTest {
 	@Test
 	public void testClear() {
 		variable.clear();
-		Assert.assertEquals(2, variable.getNumberOfBits());
+		Assert.assertEquals(3, variable.getNumberOfBits());
 		Assert.assertEquals(0, variable.cardinality());
 	}
 
@@ -165,9 +168,10 @@ public class BinaryVariableTest {
 	public void testGetBitSet() {
 		BitSet bitSet = variable.getBitSet();
 
-		Assert.assertEquals(2, bitSet.length());
+		Assert.assertEquals(3, bitSet.length());
 		Assert.assertFalse(bitSet.get(0));
-		Assert.assertTrue(bitSet.get(1));
+		Assert.assertFalse(bitSet.get(1));
+		Assert.assertTrue(bitSet.get(2));
 
 		// ensure the returned BitSet is independent of the BinaryVariable
 		bitSet.set(0);
@@ -199,7 +203,9 @@ public class BinaryVariableTest {
 	
 	@Test
 	public void testEncodeDecode() {
-		BinaryVariable newVariable = new BinaryVariable(2);
+		Assert.assertEquals("100", variable.encode());
+		
+		BinaryVariable newVariable = new BinaryVariable(3);
 		newVariable.decode(variable.encode());
 		Assert.assertEquals(variable.getBitSet(), newVariable.getBitSet());
 	}

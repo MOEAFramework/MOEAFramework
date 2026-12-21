@@ -230,7 +230,7 @@ public class ResultFileReaderTest {
 		
 		Solution solution2 = problem.newSolution();
 		((RealVariable)solution2.getVariable(0)).setValue(1.0);
-		((BinaryVariable)solution2.getVariable(1)).set(1, true);
+		((BinaryVariable)solution2.getVariable(1)).set(3, true);
 		((Permutation)solution2.getVariable(2)).swap(0, 1);
 		solution2.setObjectiveValues(new double[] { 1.0, 0.0 });
 		

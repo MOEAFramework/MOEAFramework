@@ -63,7 +63,7 @@ public class BinaryIntegerVariableTest {
 			Assert.assertEquals(i, variable.getValue());
 		}
 	}
-
+	
 	@Test
 	public void testEquals() {
 		Assert.assertFalse(variable.equals(null));
@@ -139,7 +139,9 @@ public class BinaryIntegerVariableTest {
 	}
 	
 	@Test
-	public void testEncodeDecode() {
+	public void testEncodeDecodeWithGrayEncoding() {
+		Assert.assertEquals("011", variable.encode());
+		
 		BinaryIntegerVariable newVariable = new BinaryIntegerVariable(5, 10);
 		newVariable.decode(variable.encode());
 		
@@ -151,8 +153,9 @@ public class BinaryIntegerVariableTest {
 	}
 	
 	@Test
-	public void testEncodeDecodeWithGraySetToFalse() {
+	public void testEncodeDecodeWithBinaryEncoding() {
 		variable = new BinaryIntegerVariable(5, 10, false).withValue(7);
+		Assert.assertEquals("010", variable.encode());
 		
 		BinaryIntegerVariable newVariable = new BinaryIntegerVariable(5, 10, false);
 		newVariable.decode(variable.encode());
@@ -356,6 +359,70 @@ public class BinaryIntegerVariableTest {
 		Assert.assertEquals("BinaryIntegerVariable(\"foo\",0,1)", new BinaryIntegerVariable("foo", 0, 1).getDefinition());
 		Assert.assertEquals("BinaryIntegerVariable(0,1,false)", new BinaryIntegerVariable(0, 1, false).getDefinition());
 		Assert.assertEquals("BinaryIntegerVariable(\"foo\",0,1,false)", new BinaryIntegerVariable("foo", 0, 1, false).getDefinition());
+	}
+	
+	@Test
+	public void testNumberOfBits() {
+		Assert.assertEquals(0, BinaryIntegerVariable.getNumberOfBits(5, 5));
+		Assert.assertEquals(1, BinaryIntegerVariable.getNumberOfBits(0, 1));
+		Assert.assertEquals(2, BinaryIntegerVariable.getNumberOfBits(-1, 1));
+		Assert.assertEquals(3, BinaryIntegerVariable.getNumberOfBits(5, 10));
+		Assert.assertEquals(3, BinaryIntegerVariable.getNumberOfBits(0, 7));
+		Assert.assertEquals(4, BinaryIntegerVariable.getNumberOfBits(0, 8));
+		Assert.assertEquals(31, BinaryIntegerVariable.getNumberOfBits(0, Integer.MAX_VALUE));
+		Assert.assertEquals(31, BinaryIntegerVariable.getNumberOfBits(Integer.MIN_VALUE, -1));
+		Assert.assertEquals(32, BinaryIntegerVariable.getNumberOfBits(Integer.MIN_VALUE, 0));
+		Assert.assertEquals(32, BinaryIntegerVariable.getNumberOfBits(-1, Integer.MAX_VALUE));
+		Assert.assertEquals(32, BinaryIntegerVariable.getNumberOfBits(-1500000000, 1500000000));
+		Assert.assertEquals(32, BinaryIntegerVariable.getNumberOfBits(Integer.MIN_VALUE, Integer.MAX_VALUE));
+	}
+
+	@Test
+	public void testSetValueLargeBounds() {
+		variable = new BinaryIntegerVariable(Integer.MIN_VALUE, Integer.MAX_VALUE, false);
+		
+		variable.setValue(Integer.MIN_VALUE);
+		Assert.assertEquals(Integer.MIN_VALUE, variable.getValue());
+		
+		variable.setValue(0);
+		Assert.assertEquals(0, variable.getValue());
+		
+		variable.setValue(Integer.MAX_VALUE);
+		Assert.assertEquals(Integer.MAX_VALUE, variable.getValue());
+	}
+	
+	@Test
+	public void testEncodeDecodeLargeBoundsWithBinaryEncoding() {
+		variable = new BinaryIntegerVariable(Integer.MIN_VALUE, Integer.MAX_VALUE, false);
+		
+		variable.setValue(Integer.MIN_VALUE);
+		Assert.assertEquals("00000000000000000000000000000000", variable.encode());
+		
+		variable.setValue(Integer.MAX_VALUE);
+		Assert.assertEquals("11111111111111111111111111111111", variable.encode());
+		
+		variable.decode("00000000000000000000000000000000");
+		Assert.assertEquals(Integer.MIN_VALUE, variable.getValue());
+
+		variable.decode("11111111111111111111111111111111");
+		Assert.assertEquals(Integer.MAX_VALUE, variable.getValue());
+	}
+	
+	@Test
+	public void testEncodeDecodeLargeBoundsWithGrayEncoding() {
+		variable = new BinaryIntegerVariable(Integer.MIN_VALUE, Integer.MAX_VALUE);
+		
+		variable.setValue(Integer.MIN_VALUE);
+		Assert.assertEquals("00000000000000000000000000000000", variable.encode());
+		
+		variable.setValue(Integer.MAX_VALUE);
+		Assert.assertEquals("10000000000000000000000000000000", variable.encode());
+		
+		variable.decode("00000000000000000000000000000000");
+		Assert.assertEquals(Integer.MIN_VALUE, variable.getValue());
+
+		variable.decode("10000000000000000000000000000000");
+		Assert.assertEquals(Integer.MAX_VALUE, variable.getValue());
 	}
 
 }

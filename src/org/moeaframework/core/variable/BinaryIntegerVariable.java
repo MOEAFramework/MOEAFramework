@@ -27,8 +27,8 @@ import org.moeaframework.core.Solution;
 import org.moeaframework.util.validate.Validate;
 
 /**
- * Decision variable for integers encoded as a binary string.  Note that if {@code upperBound-lowerBound} is not a
- * power of 2, then some values will occur more frequently after a variation operator.
+ * Decision variable for integers encoded as a binary string.  If the number of integer values in the range is not a
+ * power of two, some values can occur more frequently after variation.
  */
 public class BinaryIntegerVariable extends BinaryVariable {
 
@@ -109,7 +109,7 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * @return the minimum number of bits required to represent an integer within the given bounds
 	 */
 	public static final int getNumberOfBits(int lowerBound, int upperBound) {
-		return Integer.SIZE-Integer.numberOfLeadingZeros(upperBound-lowerBound);
+		return Long.SIZE - Long.numberOfLeadingZeros((long)upperBound - (long)lowerBound);
 	}
 	
 	/**
@@ -124,14 +124,16 @@ public class BinaryIntegerVariable extends BinaryVariable {
 			bits = grayToBinary(bits);
 		}
 		
-		int value = (int)decode(bits);
+		// use long to avoid overflow if range exceeds signed integer
+		long value = decode(bits);
+		long range = (long)upperBound - (long)lowerBound;
 		
 		// if difference is not a power of 2, then the decoded value may be larger than the difference
-		if (value > upperBound - lowerBound) {
-			value -= upperBound - lowerBound;
+		if (value > range) {
+			value -= range;
 		}
 		
-		return lowerBound + value;
+		return (int)(lowerBound + value);
 	}
 	
 	/**
@@ -143,7 +145,7 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 */
 	public void setValue(int value) {
 		Validate.that("value", value).isBetween(lowerBound, upperBound);
-		BitSet bits = encode(value - lowerBound);
+		BitSet bits = encode((long)value - (long)lowerBound);
 
 		if (gray) {
 			bits = binaryToGray(bits);
