@@ -325,13 +325,15 @@ public class Tokenizer {
 		update();
 		
 		StringBuilder sb = new StringBuilder();
+		boolean addDelimiter = false;
 		
 		for (String token : tokens) {
-			if (sb.length() > 0) {
+			if (addDelimiter) {
 				sb.append(delimiter);
 			}
 			
 			sb.append(escapeTranslator.translate(token));
+			addDelimiter = true;
 		}
 		
 		return sb.toString();

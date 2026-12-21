@@ -78,6 +78,7 @@ public class TokenizerTest {
 		Assert.assertEquals(List.of("", "foo", "bar"), tokenizer.decode(",foo,bar"));
 		Assert.assertEquals(List.of("foo", "bar", ""), tokenizer.decode("foo,bar,"));
 		Assert.assertEquals(List.of("foo", "", "bar"), tokenizer.decode("foo,,bar"));
+		Assert.assertEquals(List.of("", "foo", "bar", ""), tokenizer.decode(",foo,bar,"));
 	}
 
 	@Test
@@ -92,6 +93,11 @@ public class TokenizerTest {
 		Assert.assertEquals("foo\\ bar", tokenizer.encode(List.of("foo bar")));
 		Assert.assertEquals("\\ foo\\ ", tokenizer.encode(List.of(" foo ")));
 		Assert.assertEquals("\\ foo\\ ,\\ bar\\ ", tokenizer.encode(List.of(" foo ", " bar ")));
+		
+		Assert.assertEquals(",foo,bar", tokenizer.encode(List.of("", "foo", "bar")));
+		Assert.assertEquals("foo,bar,", tokenizer.encode(List.of("foo", "bar", "")));
+		Assert.assertEquals("foo,,bar", tokenizer.encode(List.of("foo", "", "bar")));
+		Assert.assertEquals(",foo,bar,", tokenizer.encode(List.of("", "foo", "bar", "")));
 	}
 
 }
