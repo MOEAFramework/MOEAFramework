@@ -38,18 +38,33 @@ public class DefinedTest {
 	
 	@Test
 	public void testArguments() {
-		Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "LessThan(2.0)"));
-		Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(2.0)"));
-		Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(2)"));
-		Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(2, 0.000001)"));
+		LessThan constraint = Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "LessThan(2.0)"));
+		Assert.assertNull(constraint.getName());
+		Assert.assertEquals(2.0, constraint.getThreshold(), TestEnvironment.HIGH_PRECISION);
+		Assert.assertEquals(Settings.EPS, constraint.getEpsilon(), TestEnvironment.HIGH_PRECISION);
 		
-		LessThan constraint = (LessThan)Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(\"foo\", 2, 0.000001)");
+		constraint = Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(2.0)"));
+		Assert.assertNull(constraint.getName());
+		Assert.assertEquals(2.0, constraint.getThreshold(), TestEnvironment.HIGH_PRECISION);
+		Assert.assertEquals(Settings.EPS, constraint.getEpsilon(), TestEnvironment.HIGH_PRECISION);
+		
+		constraint = Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(2)"));
+		Assert.assertNull(constraint.getName());
+		Assert.assertEquals(2.0, constraint.getThreshold(), TestEnvironment.HIGH_PRECISION);
+		Assert.assertEquals(Settings.EPS, constraint.getEpsilon(), TestEnvironment.HIGH_PRECISION);
+		
+		constraint = Assert.assertInstanceOf(LessThan.class, Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(2, 0.000001)"));
+		Assert.assertNull(constraint.getName());
+		Assert.assertEquals(2.0, constraint.getThreshold(), TestEnvironment.HIGH_PRECISION);
+		Assert.assertEquals(0.000001, constraint.getEpsilon(), TestEnvironment.HIGH_PRECISION);
+		
+		constraint = (LessThan)Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(\"foo\", 2, 0.000001)");
 		Assert.assertEquals("foo", constraint.getName());
 		Assert.assertEquals(2.0, constraint.getThreshold(), TestEnvironment.HIGH_PRECISION);
 		Assert.assertEquals(0.000001, constraint.getEpsilon(), TestEnvironment.HIGH_PRECISION);
 	}
 	
-	@Test
+	@Test(expected = FrameworkException.class)
 	public void testUnquotedString() {
 		Defined.createInstance(Constraint.class, "org.moeaframework.core.constraint.LessThan(foo, 2, 0.000001)");
 	}

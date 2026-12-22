@@ -33,22 +33,18 @@ import java.util.stream.Stream;
 import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.reflect.MethodUtils;
 import org.moeaframework.core.FrameworkException;
-import org.moeaframework.core.Settings;
 import org.moeaframework.util.validate.Validate;
 
 /**
  * Collection of utility methods using Java's reflection API to provide dynamic type conversion and method invocation.
  * <p>
- * <strong>Caution:</strong> this provides broader type conversions beyond what is defined in the Java Language
- * Specification, which has limited widening and autoboxing rules.  Use the reflection utilities provided by Java or
- * Apache Commons Lang if these stricter rules are required.
+ * <strong>Caution:</strong> this allows numeric widening and {@code valueOf} conversions beyond exact Java
+ * reflection matching.
  * <p>
  * Specifically, this allows:
  * <ol>
  *   <li>Widening numbers (e.g., Integer => Long or Float => Double)
- *   <li>Shortening numbers (e.g., Long => Integer or Double => Float), when the value fits within the type bounds
  *   <li>Floating-point expansion (e.g., Integer => Double)
- *   <li>String conversion for numeric types (e.g., "5.0" => Double)
  *   <li>ValueOf conversion for classes implementing a static {@code valueOf} method
  * </ol>
  * <p>
@@ -376,148 +372,74 @@ public class ReflectionUtils {
 		
 		public static <T, R> MatchedParameter<T, R> of(T originalValue, Class<R> toClass) {
 			if (toClass == null || originalValue == null) {
+				if (toClass != null && originalValue == null && !toClass.isPrimitive()) {
+					return new MatchedParameter<T, R>(null, null, 0);
+				}
+			
 				return null;
 			}
-			
+						
 			Object castValue = originalValue;
 			int distance = 0;
 						
 			try {
 				if (toClass.isInstance(castValue)) {
-					// do nothing
-				} else if (Double.class.equals(toClass)) {
-					if (castValue instanceof String string) {
-						try {
-							castValue = Long.valueOf(string);
-						} catch (NumberFormatException e) {
-							castValue = Double.valueOf(string);
-						}
-						
-						distance += VALUEOF_CONVERSION;
-					}
+					// Exact type match.
+				} else if (Double.class.equals(toClass) && castValue instanceof Number value) {
+					double doubleValue = value.doubleValue();
 					
-					if (castValue instanceof Number value) {
-						double doubleValue = value.doubleValue();
-						
-						if (isWholeNumber(value)) {
-							distance += FLOATING_POINT_EXPANSION;
-						}
-						
-						castValue = doubleValue;
-						distance += getConversionDistance(value, doubleValue);
+					if (isWholeNumber(value)) {
+						distance += FLOATING_POINT_EXPANSION;
 					}
-				} else if (Float.class.equals(toClass)) {
-					if (castValue instanceof String string) {
-						try {
-							castValue = Long.valueOf(string);
-						} catch (NumberFormatException e) {
-							castValue = Float.valueOf(string);
-						}
 						
-						distance += VALUEOF_CONVERSION;
-					}
-					
-					if (castValue instanceof Number value) {
-						float floatValue = value.floatValue();
+					castValue = doubleValue;
+					distance += getConversionDistance(value, doubleValue);
+				} else if (Float.class.equals(toClass) && castValue instanceof Number value &&
+						!(castValue instanceof Double)) {
+					float floatValue = value.floatValue();
 						
-						if (isWholeNumber(value)) {
-							distance += FLOATING_POINT_EXPANSION;
-						}
+					if (isWholeNumber(value)) {
+						distance += FLOATING_POINT_EXPANSION;
+					}
 						
-						if (castValue instanceof Double) {
-							double doubleValue = value.doubleValue();
-							
-							if (Double.isInfinite(doubleValue) || Double.isNaN(doubleValue)) {
-								// allow conversion as-is
-							} else if (doubleValue > Float.MAX_VALUE || doubleValue < -Float.MAX_VALUE) {
-								// exceeds range of float
-								return null;
-							} else if (Math.abs(doubleValue - floatValue) > Settings.EPS && Settings.isVerbose()) {
-								System.err.println("WARNING: Conversion from " + Double.class.getSimpleName() +
-										" to " + Float.class.getSimpleName() + " results in a loss of precision (+/- " +
-										Math.abs(doubleValue - floatValue) + ")");
-							}
-						}
-						
-						castValue = floatValue;
-						distance += getConversionDistance(value, floatValue);
-					}
-				} else if (Long.class.equals(toClass)) {
-					if (castValue instanceof String string) {
-						castValue = Long.valueOf(string);
-						distance += VALUEOF_CONVERSION;
-					} 
-					
-					if (castValue instanceof Number value) {
-						if (isFloatingPoint(value)) {
-							return null;
-						}
-						
-						long longValue = value.longValue();
-						castValue = longValue;
-						distance += getConversionDistance(value, longValue);
-					} 
-				} else if (Integer.class.equals(toClass)) {
-					if (castValue instanceof String string) {
-						castValue = Integer.valueOf(string);
-						distance += VALUEOF_CONVERSION;
-					}
-										
-					if (castValue instanceof Number value) {
-						if (isFloatingPoint(value) || value.longValue() > Integer.MAX_VALUE || 
-								value.longValue() < Integer.MIN_VALUE) {
-							return null;
-						}
-						
-						int intValue = value.intValue();
-						castValue = intValue;
-						distance += getConversionDistance(value, intValue);
-					}
-				} else if (Short.class.equals(toClass)) {
-					if (castValue instanceof String string) {
-						castValue = Short.valueOf(string);
-						distance += VALUEOF_CONVERSION;
-					}
-					
-					if (castValue instanceof Number value) {
-						if (isFloatingPoint(value) || value.longValue() > Short.MAX_VALUE ||
-								value.longValue() < Short.MIN_VALUE) {
-							return null;
-						}
-						
-						short shortValue = value.shortValue();
-						castValue = shortValue;
-						distance += getConversionDistance(value, shortValue);
-					}
-				} else if (Byte.class.equals(toClass)) {
-					if (castValue instanceof String string) {
-						castValue = Byte.valueOf(string);
-						distance += VALUEOF_CONVERSION;
-					}
-					
-					if (castValue instanceof Number value) {
-						if (isFloatingPoint(value) || value.longValue() > Byte.MAX_VALUE ||
-								value.longValue() < Byte.MIN_VALUE) {
-							return null;
-						}
-						
-						byte byteValue = value.byteValue();
-						castValue = byteValue;
-						distance += getConversionDistance(value, byteValue);
-					}
-				} else {
+					castValue = floatValue;
+					distance += getConversionDistance(value, floatValue);
+				} else if (Long.class.equals(toClass) &&
+						(castValue instanceof Byte || castValue instanceof Short ||
+						castValue instanceof Integer)) {
+					Number originalNumber = (Number)castValue;
+					long longValue = originalNumber.longValue();
+					castValue = longValue;
+					distance += getConversionDistance(originalNumber, longValue);
+				} else if (Integer.class.equals(toClass) &&
+						(castValue instanceof Byte || castValue instanceof Short ||
+						castValue instanceof Character)) {
+					int intValue = castValue instanceof Character character ?
+							character.charValue() : ((Number)castValue).intValue();
+					Number originalNumber = castValue instanceof Character ? null : (Number)castValue;
+					castValue = intValue;
+					distance += originalNumber == null ? 0 : getConversionDistance(originalNumber, intValue);
+				} else if (Short.class.equals(toClass) && castValue instanceof Byte value) {
+					short shortValue = value.shortValue();
+					castValue = shortValue;
+					distance += getConversionDistance(value, shortValue);
+				} else if (castValue instanceof String && isPrimitiveWrapperType(toClass)) {
+					return null;
+				} else if (castValue instanceof String string) {
 					try {
-						castValue = MethodUtils.invokeStaticMethod(toClass, "valueOf", castValue);
+						castValue = MethodUtils.invokeStaticMethod(toClass, "valueOf", string);
 						distance += VALUEOF_CONVERSION;
 					} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException |
 							NoSuchMethodException | SecurityException e) {
 						return null;
 					}
+				} else {
+					return null;
 				}
 			} catch (NumberFormatException e) {
 				return null;
 			}
-
+					
 			try {
 				return new MatchedParameter<T, R>(originalValue, toClass.cast(castValue), distance);
 			} catch (ClassCastException e) {
@@ -525,12 +447,14 @@ public class ReflectionUtils {
 			}
 		}
 		
-		private static boolean isFloatingPoint(Number value) {
-			return value instanceof Float || value instanceof Double;
-		}
-		
 		private static boolean isWholeNumber(Number value) {
 			return value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long;
+		}
+						
+		private static boolean isPrimitiveWrapperType(Class<?> type) {
+			return Byte.class.equals(type) || Short.class.equals(type) || Integer.class.equals(type) ||
+					Long.class.equals(type) || Float.class.equals(type) || Double.class.equals(type) ||
+					Boolean.class.equals(type) || Character.class.equals(type);
 		}
 		
 		private static int getConversionDistance(Number originalValue, Number castValue) {
@@ -554,7 +478,7 @@ public class ReflectionUtils {
 				return Validate.that("value", value).fails("Not a supported numeric type");
 			}
 		}
-		
+					
 	}
-
+						
 }
