@@ -26,14 +26,13 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.reflect.MethodUtils;
 import org.moeaframework.core.FrameworkException;
-import org.moeaframework.util.validate.Validate;
 
 /**
  * Collection of utility methods using Java's reflection API to provide dynamic type conversion and method invocation.
@@ -49,8 +48,8 @@ import org.moeaframework.util.validate.Validate;
  * </ol>
  * <p>
  * This can result in ambiguity regarding which method or constructor matches a given set of arguments.  For instance,
- * the string {@code "5"} can be converted into any numeric type.  Therefore, a heuristic in the form of a "conversion
- * distance" is calculated, whereby candidates with smaller distances are preferred.
+ * a custom conversion may match several overloads.  Ambiguous matches are rejected rather than selecting a candidate
+ * based on declaration order or a numeric heuristic.
  */
 public class ReflectionUtils {
 	
@@ -156,8 +155,13 @@ public class ReflectionUtils {
 			return constructor;
 		}
 		
-		public int getDistance() {
-			return Stream.of(parameters).mapToInt(MatchedParameter::getDistance).sum();
+		public MatchedParameter.ConversionPhase getConversionPhase() {
+			return Stream.of(parameters).map(MatchedParameter::getConversionPhase)
+					.max(Comparator.naturalOrder()).orElse(MatchedParameter.ConversionPhase.EXACT_REFERENCE);
+		}
+
+		public int getWideningRank() {
+			return Stream.of(parameters).mapToInt(MatchedParameter::getWideningRank).sum();
 		}
 		
 		public T invoke() throws InstantiationException, InvocationTargetException {
@@ -177,18 +181,34 @@ public class ReflectionUtils {
 		public static <T> MatchedConstructor<T> of(Class<T> cls, Object... args) {
 			// Typing here is a bit odd since getDeclaredConstructors() returns the generic type ? instead of T.  We
 			// thus track the class and perform a cast before returning the new instance.
-			Optional<MatchedConstructor<T>> match = Stream.of(cls.getDeclaredConstructors())
+			List<MatchedConstructor<T>> matches = Stream.of(cls.getDeclaredConstructors())
 					.filter(constructor -> constructor.canAccess(null))
 					.map(constructor -> tryMatch(cls, constructor, args))
 					.filter(Objects::nonNull)
-					.sorted(Comparator.comparing(MatchedConstructor::getDistance))
-					.findFirst();
-			
-			if (match.isEmpty()) {
+					.toList();
+
+			if (matches.isEmpty()) {
 				return null;
 			}
-			
-			return match.get();
+
+			MatchedParameter.ConversionPhase conversionPhase = matches.stream()
+					.map(MatchedConstructor::getConversionPhase)
+					.min(Comparator.naturalOrder())
+					.orElse(MatchedParameter.ConversionPhase.EXACT_REFERENCE);
+			matches = matches.stream()
+					.filter(match -> match.getConversionPhase() == conversionPhase)
+					.toList();
+
+			int wideningRank = matches.stream().mapToInt(MatchedConstructor::getWideningRank).min().orElse(0);
+			matches = matches.stream()
+					.filter(match -> match.getWideningRank() == wideningRank)
+					.toList();
+
+			if (matches.size() != 1) {
+				return null;
+			}
+
+			return matches.get(0);
 		}
 		
 	}
@@ -216,8 +236,13 @@ public class ReflectionUtils {
 			return method;
 		}
 		
-		public int getDistance() {
-			return Stream.of(parameters).mapToInt(MatchedParameter::getDistance).sum();
+		public MatchedParameter.ConversionPhase getConversionPhase() {
+			return Stream.of(parameters).map(MatchedParameter::getConversionPhase)
+					.max(Comparator.naturalOrder()).orElse(MatchedParameter.ConversionPhase.EXACT_REFERENCE);
+		}
+
+		public int getWideningRank() {
+			return Stream.of(parameters).mapToInt(MatchedParameter::getWideningRank).sum();
 		}
 		
 		public Object invoke() throws InvocationTargetException {
@@ -235,56 +260,67 @@ public class ReflectionUtils {
 		}
 		
 		public static <T> MatchedMethod<T> of(Class<?> cls, T instance, String methodName, Object... args) {
-			Optional<MatchedMethod<T>> match = Stream.of(cls.getDeclaredMethods())
+			List<MatchedMethod<T>> matches = Stream.of(cls.getDeclaredMethods())
 					.filter(method -> method.getName().equals(methodName))
 					.filter(method -> instance == null ^ !Modifier.isStatic(method.getModifiers()))
 					.filter(method -> method.canAccess(instance))
 					.map(method -> tryMatch(instance, method, args))
 					.filter(Objects::nonNull)
-					.sorted(Comparator.comparing(MatchedMethod::getDistance))
-					.findFirst();
-			
-			if (match.isEmpty()) {
+					.toList();
+
+			if (matches.isEmpty()) {
 				if (cls.getSuperclass() == null) {
 					return null;
 				} else {
 					return of(cls.getSuperclass(), instance, methodName, args);
 				}
 			}
-			
-			return match.get();
+
+			MatchedParameter.ConversionPhase conversionPhase = matches.stream()
+					.map(MatchedMethod::getConversionPhase)
+					.min(Comparator.naturalOrder())
+					.orElse(MatchedParameter.ConversionPhase.EXACT_REFERENCE);
+			matches = matches.stream()
+					.filter(match -> match.getConversionPhase() == conversionPhase)
+					.toList();
+
+			int wideningRank = matches.stream().mapToInt(MatchedMethod::getWideningRank).min().orElse(0);
+			matches = matches.stream()
+					.filter(match -> match.getWideningRank() == wideningRank)
+					.toList();
+
+			if (matches.size() != 1) {
+				return null;
+			}
+
+			return matches.get(0);
 		}
 		
 	}
 	
 	static class MatchedParameter<T, R> {
-		
-		/**
-		 * Penalty applied when converting a whole number into a floating-point number.
-		 */
-		private static final int FLOATING_POINT_EXPANSION = 5;
-		
-		/**
-		 * Penalty applied when calling the {@code valueOf} method to convert or parse a value.
-		 */
-		private static final int VALUEOF_CONVERSION = 10;
-		
-		/**
-		 * Penalty applied when converting trailing arguments into a varargs array.
-		 */
-		private static final int VARARGS_CONVERSION = 100;
-		
+
+		enum ConversionPhase {
+			EXACT_REFERENCE,
+			EXACT_PRIMITIVE,
+			WIDENING,
+			VALUEOF
+		}
+
 		private final T originalValue;
-		
+
 		private final R castValue;
-		
-		private final int distance;
-		
-		private MatchedParameter(T originalValue, R castValue, int distance) {
+
+		private final ConversionPhase conversionPhase;
+
+		private final int wideningRank;
+
+		private MatchedParameter(T originalValue, R castValue, ConversionPhase conversionPhase, int wideningRank) {
 			super();
 			this.originalValue = originalValue;
 			this.castValue = castValue;
-			this.distance = distance;
+			this.conversionPhase = conversionPhase;
+			this.wideningRank = wideningRank;
 		}
 
 		public T getOriginalValue() {
@@ -295,16 +331,24 @@ public class ReflectionUtils {
 			return castValue;
 		}
 
-		public int getDistance() {
-			return distance;
+		public ConversionPhase getConversionPhase() {
+			return conversionPhase;
 		}
-		
+
+		public int getWideningRank() {
+			return wideningRank;
+		}
+
+		private MatchedParameter<T, R> withConversion(ConversionPhase conversionPhase) {
+			return new MatchedParameter<T, R>(originalValue, castValue, conversionPhase, wideningRank);
+		}
+
 		@Override
 		public String toString() {
 			StringBuilder sb = new StringBuilder();
 			sb.append(getClass().getSimpleName());
 			sb.append("(");
-			
+
 			if (originalValue instanceof String) {
 				sb.append("\"");
 				sb.append(originalValue);
@@ -312,123 +356,118 @@ public class ReflectionUtils {
 			} else {
 				sb.append(originalValue);
 			}
-			
-			if (distance > 0) {
-				sb.append(", ");
-				sb.append(originalValue.getClass().getSimpleName());
-				sb.append(" => ");
-				sb.append(castValue.getClass().getSimpleName());
-				sb.append(" +");
-				sb.append(distance);
-			}
 
 			sb.append(")");
 			return sb.toString();
 		}
-		
+
 		public static MatchedParameter<?, ?>[] tryMatchParameters(Executable executable, Object... args) {
 			Parameter[] parameters = executable.getParameters();
 			MatchedParameter<?, ?>[] matchedParameters = new MatchedParameter<?, ?>[parameters.length];
 			boolean isVarArgs = executable.isVarArgs();
-			
+
 			if ((isVarArgs && args.length < parameters.length - 1) || (!isVarArgs && args.length != parameters.length)) {
 				return null;
 			}
-			
+
 			for (int i = 0; i < parameters.length; i++) {
 				Parameter parameter = parameters[i];
-				
+
+				if (parameter.getType().isPrimitive() && i < args.length &&
+						(i != parameters.length - 1 || !isVarArgs) && args[i] == null) {
+					return null;
+				}
+
 				if (isVarArgs && i == parameters.length - 1) {
 					Object array = Array.newInstance(parameters[i].getType().getComponentType(), args.length - i);
-					int distance = VARARGS_CONVERSION;
-					
+					ConversionPhase conversionPhase = ConversionPhase.EXACT_REFERENCE;
+
 					for (int j = i; j < args.length; j++) {
+						if (parameter.getType().getComponentType().isPrimitive() && args[j] == null) {
+							return null;
+						}
+
 						MatchedParameter<?, ?> matchedVarArgsParameter = of(args[j],
 								ClassUtils.primitiveToWrapper(parameter.getType().getComponentType()));
-						
+
 						if (matchedVarArgsParameter == null) {
 							return null;
 						}
-						
+
+						if (matchedVarArgsParameter.getConversionPhase().compareTo(conversionPhase) > 0) {
+							conversionPhase = matchedVarArgsParameter.getConversionPhase();
+						}
 						Array.set(array, j - i, matchedVarArgsParameter.getCastValue());
-						distance += matchedVarArgsParameter.getDistance();
 					}
-					
-					matchedParameters[i] = new MatchedParameter<>(array, array, distance);
+
+					matchedParameters[i] = new MatchedParameter<>(array, array, conversionPhase, 0);
 				} else {
 					MatchedParameter<?, ?> matchedParameter = of(args[i],
 							ClassUtils.primitiveToWrapper(parameter.getType()));
-							
+
 					if (matchedParameter == null) {
 						return null;
 					}
-							
+
+					if (parameter.getType().isPrimitive() &&
+							matchedParameter.getConversionPhase() == ConversionPhase.EXACT_REFERENCE) {
+						matchedParameter = matchedParameter.withConversion(ConversionPhase.EXACT_PRIMITIVE);
+					}
+
 					matchedParameters[i] = matchedParameter;
 				}
 			}
-			
+
 			return matchedParameters;
 		}
-		
+
 		public static <T, R> MatchedParameter<T, R> of(T originalValue, Class<R> toClass) {
 			if (toClass == null || originalValue == null) {
 				if (toClass != null && originalValue == null && !toClass.isPrimitive()) {
-					return new MatchedParameter<T, R>(null, null, 0);
+					return new MatchedParameter<T, R>(null, null, ConversionPhase.EXACT_REFERENCE, 0);
 				}
-			
+
 				return null;
 			}
-						
+
+			if (originalValue instanceof Byte || originalValue instanceof Short) {
+				return null;
+			}
+
+			if (toClass.equals(Byte.class) || toClass.equals(Short.class) || toClass.equals(Character.class)) {
+				return null;
+			}
+
 			Object castValue = originalValue;
-			int distance = 0;
-						
+			ConversionPhase conversionPhase = ConversionPhase.EXACT_REFERENCE;
+			int wideningRank = 0;
+
 			try {
 				if (toClass.isInstance(castValue)) {
 					// Exact type match.
 				} else if (Double.class.equals(toClass) && castValue instanceof Number value) {
 					double doubleValue = value.doubleValue();
-					
-					if (isWholeNumber(value)) {
-						distance += FLOATING_POINT_EXPANSION;
-					}
-						
+					conversionPhase = ConversionPhase.WIDENING;
 					castValue = doubleValue;
-					distance += getConversionDistance(value, doubleValue);
+					wideningRank = value instanceof Integer ? 3 : value instanceof Long ? 2 : 1;
 				} else if (Float.class.equals(toClass) && castValue instanceof Number value &&
 						!(castValue instanceof Double)) {
 					float floatValue = value.floatValue();
-						
-					if (isWholeNumber(value)) {
-						distance += FLOATING_POINT_EXPANSION;
-					}
-						
+					conversionPhase = ConversionPhase.WIDENING;
 					castValue = floatValue;
-					distance += getConversionDistance(value, floatValue);
+					wideningRank = value instanceof Integer ? 2 : 1;
 				} else if (Long.class.equals(toClass) &&
-						(castValue instanceof Byte || castValue instanceof Short ||
-						castValue instanceof Integer)) {
-					Number originalNumber = (Number)castValue;
-					long longValue = originalNumber.longValue();
+						castValue instanceof Integer value) {
+					long longValue = value.longValue();
 					castValue = longValue;
-					distance += getConversionDistance(originalNumber, longValue);
-				} else if (Integer.class.equals(toClass) &&
-						(castValue instanceof Byte || castValue instanceof Short ||
-						castValue instanceof Character)) {
-					int intValue = castValue instanceof Character character ?
-							character.charValue() : ((Number)castValue).intValue();
-					Number originalNumber = castValue instanceof Character ? null : (Number)castValue;
-					castValue = intValue;
-					distance += originalNumber == null ? 0 : getConversionDistance(originalNumber, intValue);
-				} else if (Short.class.equals(toClass) && castValue instanceof Byte value) {
-					short shortValue = value.shortValue();
-					castValue = shortValue;
-					distance += getConversionDistance(value, shortValue);
+					conversionPhase = ConversionPhase.WIDENING;
+					wideningRank = 1;
 				} else if (castValue instanceof String && isPrimitiveWrapperType(toClass)) {
 					return null;
 				} else if (castValue instanceof String string) {
 					try {
 						castValue = MethodUtils.invokeStaticMethod(toClass, "valueOf", string);
-						distance += VALUEOF_CONVERSION;
+						conversionPhase = ConversionPhase.VALUEOF;
 					} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException |
 							NoSuchMethodException | SecurityException e) {
 						return null;
@@ -439,46 +478,20 @@ public class ReflectionUtils {
 			} catch (NumberFormatException e) {
 				return null;
 			}
-					
+
 			try {
-				return new MatchedParameter<T, R>(originalValue, toClass.cast(castValue), distance);
+				return new MatchedParameter<T, R>(originalValue, toClass.cast(castValue),
+						conversionPhase, wideningRank);
 			} catch (ClassCastException e) {
 				return null;
 			}
 		}
-		
-		private static boolean isWholeNumber(Number value) {
-			return value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long;
-		}
-						
+
 		private static boolean isPrimitiveWrapperType(Class<?> type) {
-			return Byte.class.equals(type) || Short.class.equals(type) || Integer.class.equals(type) ||
-					Long.class.equals(type) || Float.class.equals(type) || Double.class.equals(type) ||
-					Boolean.class.equals(type) || Character.class.equals(type);
+			return Integer.class.equals(type) || Long.class.equals(type) ||
+					Float.class.equals(type) || Double.class.equals(type) ||
+					Boolean.class.equals(type);
 		}
-		
-		private static int getConversionDistance(Number originalValue, Number castValue) {
-			return Math.abs(getByteSize(castValue) - getByteSize(originalValue));
-		}
-		
-		private static int getByteSize(Number value) {
-			if (value instanceof Byte) {
-				return Byte.BYTES;
-			} else if (value instanceof Short) {
-				return Short.BYTES;
-			} else if (value instanceof Integer) {
-				return Integer.BYTES;
-			} else if (value instanceof Long) {
-				return Long.BYTES;
-			} else if (value instanceof Float) {
-				return Float.BYTES;
-			} else if (value instanceof Double) {
-				return Double.BYTES;
-			} else {
-				return Validate.that("value", value).fails("Not a supported numeric type");
-			}
-		}
-					
 	}
 						
 }

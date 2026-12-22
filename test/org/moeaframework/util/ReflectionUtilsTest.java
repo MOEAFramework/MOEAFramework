@@ -74,6 +74,22 @@ public class ReflectionUtilsTest {
 		public double duplicateName(double x) {
 			return x;
 		}
+
+		public double primitiveChoiceFloat(float x) {
+			return x;
+		}
+
+		public double primitiveChoiceFloat(double x) {
+			return x;
+		}
+
+		public long primitiveChoiceLong(long x) {
+			return x;
+		}
+
+		public long primitiveChoiceLong(float x) {
+			return (long)x;
+		}
 		
 		public int varArgs(int... xs) {
 			return IntStream.of(xs).sum();
@@ -140,12 +156,10 @@ public class ReflectionUtilsTest {
 		public void test() throws InstantiationException, InvocationTargetException {
 			MatchedConstructor<ReflectedClass> match = MatchedConstructor.of(ReflectedClass.class);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertInstanceOf(ReflectedClass.class, match.invoke());
 			
 			match = MatchedConstructor.of(ReflectedClass.class, 5);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertInstanceOf(ReflectedClass.class, match.invoke());
 			
 			match = MatchedConstructor.of(ReflectedClass.class, "5");
@@ -160,12 +174,10 @@ public class ReflectionUtilsTest {
 		public void testInstanceMethod() throws InvocationTargetException {
 			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodNoArgs");
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertNull(match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodInt", 5);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals(5, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodInt", "5");
@@ -173,12 +185,10 @@ public class ReflectionUtilsTest {
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodDouble", 5);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(9, match.getDistance());
 			Assert.assertEquals(5.0, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodDouble", 5.0);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals(5.0, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodDouble", "5.0");
@@ -186,7 +196,6 @@ public class ReflectionUtilsTest {
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "publicMethodString", "5");
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals("5", match.invoke());
 		}
 		
@@ -194,7 +203,6 @@ public class ReflectionUtilsTest {
 		public void testProtectedMethod() throws InvocationTargetException {
 			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "protectedMethodInt", 5);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals(5, match.invoke());
 		}
 		
@@ -202,7 +210,6 @@ public class ReflectionUtilsTest {
 		public void testStaticMethod() throws InvocationTargetException {
 			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, null, "staticMethodInt", 5);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals(5, match.invoke());
 		}
 		
@@ -210,7 +217,6 @@ public class ReflectionUtilsTest {
 		public void testMainMethod() throws InvocationTargetException {
 			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, null, "main", (Object)new String[0]);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertNull(match.invoke());
 		}
 		
@@ -239,7 +245,6 @@ public class ReflectionUtilsTest {
 		public void testDuplicateName() throws InvocationTargetException {
 			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "duplicateName", 5);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals(5, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "duplicateName", "5");
@@ -247,33 +252,43 @@ public class ReflectionUtilsTest {
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "duplicateName", 5L);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(5, match.getDistance());
 			Assert.assertEquals(5.0, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "duplicateName", 5.0f);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(4, match.getDistance());
 			Assert.assertEquals(5.0, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "duplicateName", 5.0);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(0, match.getDistance());
 			Assert.assertEquals(5.0, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "duplicateName", "5.0");
 			Assert.assertNull(match);
+		}
+
+		@Test
+		public void testPrimitiveOverloadChoice() throws InvocationTargetException {
+			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(),
+					"primitiveChoiceFloat", 5L);
+			Assert.assertNotNull(match);
+			Assert.assertEquals(float.class, match.getMethod().getParameterTypes()[0]);
+			Assert.assertEquals(5.0, match.invoke());
+
+			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(),
+					"primitiveChoiceLong", 5);
+			Assert.assertNotNull(match);
+			Assert.assertEquals(long.class, match.getMethod().getParameterTypes()[0]);
+			Assert.assertEquals(5L, match.invoke());
 		}
 		
 		@Test
 		public void testVarArgs() throws InvocationTargetException {
 			MatchedMethod<?> match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "varArgs", 1, 2, 3);
 			Assert.assertNotNull(match);
-			Assert.assertEquals(100, match.getDistance());
 			Assert.assertEquals(6, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "varArgs");
 			Assert.assertNotNull(match);
-			Assert.assertEquals(100, match.getDistance());
 			Assert.assertEquals(0, match.invoke());
 			
 			match = MatchedMethod.of(ReflectedClass.class, new ReflectedClass(), "varArgs", "1", "2", "3");
@@ -289,88 +304,55 @@ public class ReflectionUtilsTest {
 		
 		@Test
 		public void testTypeConversion() {
-			test((byte)5, Byte.class, (byte)5, 0);
-			test((short)5, Byte.class, null, -1);
-			test(5, Byte.class, null, -1);
-			test(5L, Byte.class, null, -1);
-			test("5", Byte.class, null, -1);
-			
-			test((byte)5, Short.class, (short)5, 1);
-			test((short)5, Short.class, (short)5, 0);
-			test(5, Short.class, null, -1);
-			test(5L, Short.class, null, -1);
-			test("5", Short.class, null, -1);
-			
-			test((byte)5, Integer.class, 5, 3);
-			test((short)5, Integer.class, 5, 2);
-			test(5, Integer.class, 5, 0);
-			test(5L, Integer.class, null, -1);
-			test("5", Integer.class, null, -1);
-			
-			test((byte)5, Long.class, 5L, 7);
-			test((short)5, Long.class, 5L, 6);
-			test(5, Long.class, 5L, 4);
-			test(5L, Long.class, 5L, 0);
-			test("5", Long.class, null, -1);
-			
-			test((byte)5, Float.class, 5.0f, 8);
-			test((short)5, Float.class, 5.0f, 7);
-			test(5, Float.class, 5.0f, 5);
-			test(5L, Float.class, 5.0f, 9);
-			test(5.0f, Float.class, 5.0f, 0);
-			test(5.0, Float.class, null, -1);
-			test("5", Float.class, null, -1);
-			test("5.0", Float.class, null, -1);
-			
-			test((byte)5, Double.class, 5.0, 12);
-			test((short)5, Double.class, 5.0, 11);
-			test(5, Double.class, 5.0, 9);
-			test(5L, Double.class, 5.0, 5);
-			test(5.0f, Double.class, 5.0, 4);
-			test(5.0, Double.class, 5.0, 0);
-			test("5", Double.class, null, -1);
-			test("5.0", Double.class, null, -1);
+			test(5, Integer.class, 5);
+			test(5L, Integer.class, null);
+			test("5", Integer.class, null);
+
+			test(5, Long.class, 5L);
+			test(5L, Long.class, 5L);
+			test("5", Long.class, null);
+
+			test(5, Float.class, 5.0f);
+			test(5L, Float.class, 5.0f);
+			test(5.0f, Float.class, 5.0f);
+			test(5.0, Float.class, null);
+			test("5", Float.class, null);
+
+			test(5, Double.class, 5.0);
+			test(5L, Double.class, 5.0);
+			test(5.0f, Double.class, 5.0);
+			test(5.0, Double.class, 5.0);
+			test("5", Double.class, null);
 		}
 		
 		@Test
 		public void testInvalidConversions() {
-			test(5.0f, Byte.class, null, -1);
-			test(5.0f, Short.class, null, -1);
-			test(5.0f, Integer.class, null, -1);
-			test(5.0f, Long.class, null, -1);
-			test(5.0, Byte.class, null, -1);
-			test(5.0, Short.class, null, -1);
-			test(5.0, Integer.class, null, -1);
-			test(5.0, Long.class, null, -1);
-			test("5.0", Byte.class, null, -1);
-			test("5.0", Short.class, null, -1);
-			test("5.0", Integer.class, null, -1);
-			test("5.0", Long.class, null, -1);
-			
-			test(Short.MAX_VALUE, Byte.class, null, -1);
-			test(Short.MIN_VALUE, Byte.class, null, -1);
-			test(Integer.MAX_VALUE, Short.class, null, -1);
-			test(Integer.MIN_VALUE, Short.class, null, -1);
-			test(Long.MAX_VALUE, Integer.class, null, -1);
-			test(Long.MIN_VALUE, Integer.class, null, -1);
-			test(Float.MAX_VALUE, Long.class, null, -1);
-			test(-Float.MAX_VALUE, Long.class, null, -1);
-			test(Double.MAX_VALUE, Float.class, null, -1);
-			test(-Double.MAX_VALUE, Float.class, null, -1);
+			test(5.0f, Integer.class, null);
+			test(5.0f, Long.class, null);
+			test(5.0, Integer.class, null);
+			test(5.0, Long.class, null);
+			test("5.0", Integer.class, null);
+			test("5.0", Long.class, null);
+			test((byte)5, Integer.class, null);
+			test((short)5, Integer.class, null);
+			test('A', Integer.class, null);
+			test(5, Byte.class, null);
+			test(5, Short.class, null);
+			test(5, Character.class, null);
 		}
 		
 		@Test
 		public void testSpecialCases() {
-			test(Double.POSITIVE_INFINITY, Float.class, null, -1);
-			test(Double.NEGATIVE_INFINITY, Float.class, null, -1);
-			test(Float.POSITIVE_INFINITY, Double.class, Double.POSITIVE_INFINITY, 4);
-			test(Float.NEGATIVE_INFINITY, Double.class, Double.NEGATIVE_INFINITY, 4);
-			
-			test(Double.NaN, Float.class, null, -1);
-			test(Float.NaN, Double.class, Double.NaN, 4);
+			test(Double.POSITIVE_INFINITY, Float.class, null);
+			test(Double.NEGATIVE_INFINITY, Float.class, null);
+			test(Float.POSITIVE_INFINITY, Double.class, Double.POSITIVE_INFINITY);
+			test(Float.NEGATIVE_INFINITY, Double.class, Double.NEGATIVE_INFINITY);
+
+			test(Double.NaN, Float.class, null);
+			test(Float.NaN, Double.class, Double.NaN);
 		}
 		
-		public <L, R> void test(L originalValue, Class<R> expectedType, R expectedValue, int expectedDistance) {
+		public <L, R> void test(L originalValue, Class<R> expectedType, R expectedValue) {
 			MatchedParameter<L, R> match = MatchedParameter.of(originalValue, expectedType); 
 			
 			if (expectedValue == null) {
@@ -379,7 +361,6 @@ public class ReflectionUtilsTest {
 				Assert.assertNotNull(match);
 				Assert.assertEquals(originalValue, match.getOriginalValue());
 				Assert.assertEquals(expectedValue, match.getCastValue());
-				Assert.assertEquals(expectedDistance, match.getDistance());
 			}
 		}
 		

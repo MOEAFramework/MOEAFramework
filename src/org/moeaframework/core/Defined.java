@@ -136,7 +136,7 @@ public interface Defined {
 					sb.append("null");
 					continue;
 				}
-				
+
 				if (Settings.isVerbose() && !ReflectionUtils.isImplemented(arguments[i].getClass(), "toString")) {
 					System.err.println("WARNING: " + arguments[i].getClass() + " does not implement toString()");
 				}
