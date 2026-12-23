@@ -72,7 +72,7 @@ class MatchedConstructor<T> {
 		// Typing here is a bit odd since getDeclaredConstructors() returns the generic type ? instead of T.  We
 		// thus track the class and perform a cast before returning the new instance.
 		List<MatchedConstructor<T>> matches = Stream.of(cls.getDeclaredConstructors())
-				.filter(constructor -> constructor.canAccess(null))
+				.filter(Constructor::trySetAccessible)
 				.map(constructor -> tryMatch(cls, constructor, args))
 				.filter(Objects::nonNull)
 				.toList();

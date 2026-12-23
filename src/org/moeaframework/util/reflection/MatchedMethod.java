@@ -77,7 +77,7 @@ class MatchedMethod<T> {
 		List<MatchedMethod<T>> matches = Stream.of(cls.getDeclaredMethods())
 				.filter(method -> method.getName().equals(methodName))
 				.filter(method -> instance == null ^ !Modifier.isStatic(method.getModifiers()))
-				.filter(method -> method.canAccess(instance))
+				.filter(Method::trySetAccessible)
 				.map(method -> tryMatch(instance, method, args))
 				.filter(Objects::nonNull)
 				.toList();

@@ -186,6 +186,13 @@ public class MatchedMethodTest {
 	}
 	
 	@Test
+	public void testPrivateMethod() throws NoSuchMethodException, InvocationTargetException {
+		MatchedMethod<?> match = MatchedMethod.of(TestReflectionClass.class, new TestReflectionClass(), "privateMethodInt", 5);
+		assertMethod(match, "privateMethodInt", int.class);
+		Assert.assertEquals(5, match.invoke());
+	}
+	
+	@Test
 	public void testStaticMethod() throws NoSuchMethodException, InvocationTargetException {
 		MatchedMethod<?> match = MatchedMethod.of(TestReflectionClass.class, null, "staticMethodInt", 5);
 		assertMethod(match, "staticMethodInt", int.class);
@@ -197,12 +204,6 @@ public class MatchedMethodTest {
 		MatchedMethod<?> match = MatchedMethod.of(TestReflectionClass.class, null, "main", (Object)new String[0]);
 		assertMethod(match, "main", String[].class);
 		Assert.assertNull(match.invoke());
-	}
-	
-	@Test
-	public void testPrivateMethod() throws InvocationTargetException {
-		MatchedMethod<?> match = MatchedMethod.of(TestReflectionClass.class, new TestReflectionClass(), "privateMethodInt", 5);
-		Assert.assertNull(match);
 	}
 	
 	@Test

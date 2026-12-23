@@ -33,6 +33,8 @@ import org.moeaframework.util.validate.Validate;
 public class Grammar extends AbstractVariable {
 
 	private static final long serialVersionUID = 1701058698946283174L;
+	
+	private static final int DEFAULT_MAXIMUM_VALUE = 256;
 
 	/**
 	 * The integer codon of this grammar.
@@ -43,7 +45,7 @@ public class Grammar extends AbstractVariable {
 	 * The number of values that each codon can represent.  Each index in the codon array can be assigned a value in
 	 * the range {@code [0, maximumValue-1]}.
 	 */
-	private int maximumValue = 256;
+	private int maximumValue;
 
 	/**
 	 * Constructs a grammar variable with the specified initial size.
@@ -61,14 +63,24 @@ public class Grammar extends AbstractVariable {
 	 * @param size the initial size of this grammar
 	 */
 	public Grammar(String name, int size) {
+		this(name, size, DEFAULT_MAXIMUM_VALUE);
+	}
+	
+	/**
+	 * Constructs a grammar variable with the specified initial size and name.
+	 * 
+	 * @param name the name of this decision variable
+	 * @param size the initial size of this grammar
+	 * @param maximumValue the number of values that each codon can represent
+	 */
+	protected Grammar(String name, int size, int maximumValue) {
 		super(name);
-
+		setMaximumValue(maximumValue);
 		fromArray(new int[size]);
 	}
 
 	/**
-	 * Returns the number of values that each codon can represent.  Each index in the codon array can be assigned a
-	 * value in the range {@code [0, maximumValue-1]}
+	 * Returns the number of values that each codon can represent.
 	 * 
 	 * @return the number of values that each codon can represent
 	 */
@@ -79,10 +91,14 @@ public class Grammar extends AbstractVariable {
 	/**
 	 * Sets the number of values that each codon can represent.  Each index in the codon array can be assigned a value
 	 * in the range {@code [0, maximumValue-1]}.
+	 * <p>
+	 * In general, the maximum value should be configured once for the application.  Modifying or mixing grammars with
+	 * different maximum values can produce errors or unexpected behavior.
 	 * 
 	 * @param maximumValue the number of values that each codon can represent
 	 */
 	public void setMaximumValue(int maximumValue) {
+		Validate.that("maximumValue", maximumValue).isGreaterThan(0);
 		this.maximumValue = maximumValue;
 	}
 
@@ -106,7 +122,7 @@ public class Grammar extends AbstractVariable {
 	 */
 	public void fromArray(int[] codon) {
 		for (int i = 0; i < codon.length; i++) {
-			Validate.that("codon[i]", codon[i]).isBetween(0, maximumValue - 1);
+			Validate.that("codon[" + i + "]", codon[i]).isBetween(0, maximumValue - 1);
 		}
 
 		this.codon = codon.clone();
@@ -161,7 +177,7 @@ public class Grammar extends AbstractVariable {
 
 	@Override
 	public Grammar copy() {
-		Grammar copy = new Grammar(name, codon.length);
+		Grammar copy = new Grammar(name, codon.length, maximumValue);
 		copy.fromArray(codon);
 		return copy;
 	}
@@ -238,6 +254,7 @@ public class Grammar extends AbstractVariable {
 		return new HashCodeBuilder()
 				.appendSuper(super.hashCode())
 				.append(codon)
+				.append(maximumValue)
 				.toHashCode();
 	}
 
@@ -253,6 +270,7 @@ public class Grammar extends AbstractVariable {
 			return new EqualsBuilder()
 					.appendSuper(super.equals(obj))
 					.append(codon, rhs.codon)
+					.append(maximumValue, rhs.maximumValue)
 					.isEquals();
 		}
 	}
@@ -266,10 +284,12 @@ public class Grammar extends AbstractVariable {
 	
 	@Override
 	public String getDefinition() {
-		if (name == null) {
-			return Defined.createDefinition(Variable.class, Grammar.class, size());
-		} else {
+		if (maximumValue != DEFAULT_MAXIMUM_VALUE) {
+			return Defined.createDefinition(Variable.class, Grammar.class, name, size(), maximumValue);
+		} else if (name != null) {
 			return Defined.createDefinition(Variable.class, Grammar.class, name, size());
+		} else {
+			return Defined.createDefinition(Variable.class, Grammar.class, size());
 		}
 	}
 	

@@ -26,6 +26,7 @@ import org.moeaframework.Assert;
 import org.moeaframework.CIRunner;
 import org.moeaframework.Retryable;
 import org.moeaframework.TestEnvironment;
+import org.moeaframework.core.Defined;
 
 @RunWith(CIRunner.class)
 public class GrammarTest {
@@ -42,17 +43,23 @@ public class GrammarTest {
 	public void tearDown() {
 		grammar = null;
 	}
-	
-	@Test
-	public void testName() {
-		Assert.assertNull(new Grammar(5).getName());
-		Assert.assertEquals("foo", new Grammar("foo", 5).getName());
-	}
 
 	@Test
 	public void testConstructor() {
 		Grammar grammar = new Grammar(5);
+		Assert.assertNull(grammar.getName());
 		Assert.assertEquals(5, grammar.size());
+		Assert.assertEquals(256, grammar.getMaximumValue());
+		
+		grammar = new Grammar("foo", 5);
+		Assert.assertEquals("foo", grammar.getName());
+		Assert.assertEquals(5, grammar.size());
+		Assert.assertEquals(256, grammar.getMaximumValue());
+
+		grammar = new Grammar("foo", 5, 512);
+		Assert.assertEquals("foo", grammar.getName());
+		Assert.assertEquals(5, grammar.size());
+		Assert.assertEquals(512, grammar.getMaximumValue());
 	}
 
 	@Test
@@ -68,10 +75,14 @@ public class GrammarTest {
 		Assert.assertFalse(grammar.equals(new Grammar(0)));
 		Assert.assertFalse(grammar.equals(new Grammar(4)));
 		Assert.assertFalse(grammar.equals(new Grammar(6)));
-		
-		Grammar other = new Grammar(5);
+
+		Grammar other = grammar.copy();
 		other.fromArray(new int[] { 0, 2, 1, 3, 4 });
 		Assert.assertFalse(grammar.equals(other));
+		
+		Grammar otherMaximumValue = grammar.copy();
+		otherMaximumValue.setMaximumValue(512);
+		Assert.assertFalse(grammar.equals(otherMaximumValue));
 	}
 	
 	@Test
@@ -104,6 +115,11 @@ public class GrammarTest {
 	public void testSetNegativeValue() {
 		grammar.set(1, -1);
 	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testInvalidMaximumValue() {
+		grammar.setMaximumValue(-1);
+	}
 
 	@Test
 	public void testCopy() {
@@ -125,6 +141,18 @@ public class GrammarTest {
 		Assert.assertNotSame(grammar, copy);
 		Assert.assertEquals(grammar, copy);
 		Assert.assertEquals("foo", copy.getName());
+	}
+	
+	@Test
+	public void testCopyWithMaximumValue() {
+		grammar = new Grammar("foo", 5, 512);
+		grammar.fromArray(new int[] { 0, 1, 2, 3, 4 });
+		
+		Grammar copy = grammar.copy();
+		Assert.assertNotSame(grammar, copy);
+		Assert.assertEquals(grammar, copy);
+		Assert.assertEquals("foo", copy.getName());
+		Assert.assertEquals(512, copy.getMaximumValue());
 	}
 
 	@Test
@@ -279,6 +307,16 @@ public class GrammarTest {
 	public void testDefinition() {
 		Assert.assertEquals("Grammar(5)", new Grammar(5).getDefinition());
 		Assert.assertEquals("Grammar(\"foo\",5)", new Grammar("foo", 5).getDefinition());
+		Assert.assertEquals("Grammar(null,5,512)", new Grammar(null, 5, 512).getDefinition());
+		Assert.assertEquals("Grammar(\"foo\",5,512)", new Grammar("foo", 5, 512).getDefinition());
+	}
+	
+	@Test
+	public void testCreateInstance() {
+		Grammar grammar = Defined.createInstance(Grammar.class, "Grammar(null,5,512)");
+		Assert.assertNull(grammar.getName());
+		Assert.assertEquals(5, grammar.size());
+		Assert.assertEquals(512, grammar.getMaximumValue());
 	}
 
 }
