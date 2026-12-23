@@ -36,8 +36,9 @@ import org.moeaframework.util.reflection.ReflectionUtils;
  *   <li>Either the class' simple name or fully-qualified name that includes the package is permitted.  The class
  *       must reside in the same package as the return type in order to use the shorter simple name.
  *   <li>Parenthesis can be omitted if using the no-arg constructor.
- *   <li>Strings must be enclosed in quotes.  Numbers are represented as numeric literals and are widened to match
- *       the constructor parameter type.
+ *   <li>Strings must be enclosed in quotes.
+ *   <li>Numbers are represented as numeric literals and are widened to match the constructor parameter type.
+ *   <li>Non-primitive type parsing is supported using the {@code valueOf} and {@code toString} methods.
  * </ol>
  * While we recommend only using primitive types for the constructor arguments, other types may be specified using
  * a quoted string and a static {@code valueOf(String)} method.  These types should throw
@@ -164,7 +165,7 @@ public interface Defined {
 	}
 			
 	/**
-	 * Parses a constructor or method argument using Java-like literal syntax.
+	 * Parses an argument using Java-like literal syntax.
 	 * 
 	 * @param argument the argument text
 	 * @return the parsed value
