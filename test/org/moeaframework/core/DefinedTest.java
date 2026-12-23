@@ -27,6 +27,39 @@ import org.moeaframework.core.objective.Minimize;
 import org.moeaframework.core.objective.Objective;
 
 public class DefinedTest {
+	
+	@Test
+	public void testParseArgument() {
+		Assert.assertNull(Defined.parseArgument("null"));
+		Assert.assertEquals(false, Defined.parseArgument("false"));
+		Assert.assertEquals(true, Defined.parseArgument("true"));
+		Assert.assertEquals(Double.NaN, Defined.parseArgument("NaN"));
+		Assert.assertEquals(Double.POSITIVE_INFINITY, Defined.parseArgument("Infinity"));
+		Assert.assertEquals(Double.NEGATIVE_INFINITY, Defined.parseArgument("-Infinity"));
+		Assert.assertEquals(5, Defined.parseArgument("5"));
+		Assert.assertEquals(5L, Defined.parseArgument("5l"));
+		Assert.assertEquals(5L, Defined.parseArgument("5L"));
+		Assert.assertEquals(5.0f, Defined.parseArgument("5.0f"));
+		Assert.assertEquals(5.0f, Defined.parseArgument("5.0F"));
+		Assert.assertEquals(5.0, Defined.parseArgument("5.0"));
+		Assert.assertEquals(5.0, Defined.parseArgument("5.0d"));
+		Assert.assertEquals(5.0, Defined.parseArgument("5.0D"));
+		Assert.assertEquals(5.0, Defined.parseArgument("5."));
+		Assert.assertEquals(0.5, Defined.parseArgument("0.5"));
+		Assert.assertEquals(0.5, Defined.parseArgument(".5"));
+		Assert.assertEquals(0.5, Defined.parseArgument("5e-1"));
+		Assert.assertEquals(0.5, Defined.parseArgument("5E-1"));
+		Assert.assertEquals(0.52, Defined.parseArgument("5.2e-1"));
+		Assert.assertEquals(0.52, Defined.parseArgument("5.2E-1"));
+		Assert.assertEquals(5, Defined.parseArgument("0b101"));
+		Assert.assertEquals(5, Defined.parseArgument("0B101"));
+		Assert.assertEquals(5, Defined.parseArgument("0B00101"));
+		Assert.assertEquals(5, Defined.parseArgument("0x5"));
+		Assert.assertEquals(5, Defined.parseArgument("0X5"));
+		Assert.assertEquals(5, Defined.parseArgument("0X05"));
+		Assert.assertEquals("", Defined.parseArgument("\"\""));
+		Assert.assertEquals("5", Defined.parseArgument("\"5\""));
+	}
 
 	@Test
 	public void testNoArguments() {

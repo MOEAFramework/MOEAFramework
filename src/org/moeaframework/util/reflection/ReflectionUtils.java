@@ -26,7 +26,7 @@ import org.apache.commons.lang3.reflect.MethodUtils;
 /**
  * Invokes constructors and methods using Java reflection with expanded type matching, including:
  * <ol>
- *   <li>Widening for boxed numbers (e.g., Integer => Long or Float => Double)
+ *   <li>Widening for boxed numbers (e.g., Integer => Long)
  *   <li>Floating-point expansion for boxed numbers (e.g., Integer => Float)
  *   <li>Automatic string conversion for classes implementing static {@code valueOf} and {@code toString} methods
  * </ol>

@@ -37,7 +37,8 @@ import org.moeaframework.util.reflection.ReflectionUtils;
  *       must reside in the same package as the return type in order to use the shorter simple name.
  *   <li>Parenthesis can be omitted if using the no-arg constructor.
  *   <li>Strings must be enclosed in quotes.
- *   <li>Numbers are represented as numeric literals and are widened to match the constructor parameter type.
+ *   <li>Numbers are represented as numeric literals and are widened to match the constructor parameter type.  Note
+ *       that byte, short, and char are not supported since those types are not common in this library.
  *   <li>Non-primitive type parsing is supported using the {@code valueOf} and {@code toString} methods.
  * </ol>
  * While we recommend only using primitive types for the constructor arguments, other types may be specified using
@@ -171,7 +172,7 @@ public interface Defined {
 	 * @return the parsed value
 	 * @throws IllegalArgumentException if the argument is not a supported literal
 	 */
-	private static Object parseArgument(String argument) {
+	static Object parseArgument(String argument) {
 		if (argument.isEmpty()) {
 			throw new IllegalArgumentException("Empty arguments are not valid literals");
 		}
