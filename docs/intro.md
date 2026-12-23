@@ -36,7 +36,7 @@ $$
 
 We need to be careful when defining optimality for a multi-objective problem.  While in some problem formulations it's
 possible to minimize each objective function independently, more likely than not there exist tradeoffs between the objectives.
-That is, trying to improve the value of one (or more) objectives results in a loss or degredation in other objectives.
+That is, trying to improve the value of one (or more) objectives results in a loss or degradation in other objectives.
 Consequently, there is typically no singular optimal solution.
 
 This concept of tradeoffs is known as **Pareto efficiency** or **Pareto dominance**, named after economist and

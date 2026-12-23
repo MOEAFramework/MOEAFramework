@@ -129,7 +129,7 @@ Igel., C et al. for details.
 DBEA, or I-DBEA, is the Improved Decomposition-Based Evolutionary Algorithm.  DBEA uses the same systematic sampling of
 reference points as NSGA-III,but utilizes distance along each reference vector to measure convergence and the
 perpendicular distance to reference vectors to measure diversity[^asafuddoula15].  DBEA also proposes corner-sort as a
-means to identify exteme points for normalization.
+means to identify extreme points for normalization.
 
 **Algorithm Name:** `"DBEA"`  
 **Supported Types:** Any  

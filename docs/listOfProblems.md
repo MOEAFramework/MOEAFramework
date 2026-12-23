@@ -265,7 +265,7 @@ You can define your own wrapper by extending `ProblemWrapper`, or use one of the
 
 ### Scaling Objectives
 
-The `ScaledProblem` wrapper applies a scaling factor to each objective by multipling the i-th objecive
+The `ScaledProblem` wrapper applies a scaling factor to each objective by multiplying the i-th objective
 value by $b^i$, where $b=2$ in the example below.  This helps avoid any bias caused by assuming all objectives
 have similar ranges.
 
