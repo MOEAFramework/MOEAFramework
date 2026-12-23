@@ -25,13 +25,15 @@ import org.moeaframework.Assert;
 public class MatchedConstructorTest {
 	
 	@Test
-	public void test() throws InstantiationException, InvocationTargetException {
+	public void test() throws NoSuchMethodException, InstantiationException, InvocationTargetException {
 		MatchedConstructor<TestReflectionClass> match = MatchedConstructor.of(TestReflectionClass.class);
 		Assert.assertNotNull(match);
+		Assert.assertEquals(TestReflectionClass.class.getDeclaredConstructor(), match.getConstructor());
 		Assert.assertInstanceOf(TestReflectionClass.class, match.invoke());
 		
 		match = MatchedConstructor.of(TestReflectionClass.class, 5);
 		Assert.assertNotNull(match);
+		Assert.assertEquals(TestReflectionClass.class.getDeclaredConstructor(int.class), match.getConstructor());
 		Assert.assertInstanceOf(TestReflectionClass.class, match.invoke());
 		
 		match = MatchedConstructor.of(TestReflectionClass.class, "5");

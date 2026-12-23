@@ -44,6 +44,7 @@ public class ReflectionUtils {
 	 * 
 	 * @param cls the class
 	 * @param methodName the method name
+	 * @param parameterTypes the parameter types, if any, the method accepts
 	 * @return {@code true} if the method is implemented; {@code false} otherwise
 	 */
 	public static boolean isImplemented(Class<?> cls, String methodName, Class<?>... parameterTypes) {

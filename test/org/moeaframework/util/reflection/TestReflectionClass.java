@@ -58,32 +58,20 @@ public class TestReflectionClass {
 		return x;
 	}
 	
-	public int duplicateName(int x) {
+	public int overloadedMethod(int x) {
 		return x;
 	}
 	
-	public double duplicateName(double x) {
+	public double overloadedMethod(double x) {
 		return x;
 	}
 
-	public double primitiveChoiceFloat(float x) {
-		return x;
-	}
-
-	public double primitiveChoiceFloat(double x) {
-		return x;
-	}
-
-	public long primitiveChoiceLong(long x) {
-		return x;
-	}
-
-	public long primitiveChoiceLong(float x) {
-		return (long)x;
-	}
-	
 	public int varArgs(int... xs) {
 		return IntStream.of(xs).sum();
+	}
+
+	public static void main(String[] args) {
+
 	}
 	
 }
