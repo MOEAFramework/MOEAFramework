@@ -63,6 +63,10 @@ public class GrammarCrossover extends TypeSafeCrossover<Grammar> {
 	 */
 	@Override
 	public void evolve(Grammar g1, Grammar g2) {
+		if (g1.size() < 2 || g2.size() < 2) {
+			return;
+		}
+
 		int pos1 = PRNG.nextInt(g1.size() - 1) + 1;
 		int pos2 = PRNG.nextInt(g2.size() - 1) + 1;
 

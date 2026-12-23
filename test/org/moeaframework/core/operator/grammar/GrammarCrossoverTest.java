@@ -38,6 +38,20 @@ public class GrammarCrossoverTest extends AbstractGrammarOperatorTest<GrammarCro
 		testProbability(1.0);
 	}
 
+	@Test
+	public void testSingletonGrammar() {
+		Grammar g1 = new Grammar(1);
+		g1.fromArray(new int[] { 0 });
+		
+		Grammar g2 = new Grammar(1);
+		g2.fromArray(new int[] { 1 });
+
+		createInstance().evolve(g1, g2);
+
+		Assert.assertArrayEquals(new int[] { 0 }, g1.toArray());
+		Assert.assertArrayEquals(new int[] { 1 }, g2.toArray());
+	}
+
 	/**
 	 * Tests if the {@code GrammarCrossover} operates with the specified probability.
 	 * 
