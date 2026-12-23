@@ -95,7 +95,7 @@ public class Permutation extends AbstractVariable {
 	 * 
 	 * @param i the first index
 	 * @param j the second index
-	 * @throws ArrayIndexOutOfBoundsException if {@code i} or {@code j} is out or range @{code [0, size()-1]}
+	 * @throws ArrayIndexOutOfBoundsException if {@code i} or {@code j} is out of range {@code [0, size()-1]}
 	 */
 	public void swap(int i, int j) {
 		int temp = permutation[i];
@@ -108,7 +108,7 @@ public class Permutation extends AbstractVariable {
 	 * 
 	 * @param i the first index
 	 * @param j the second index
-	 * @throws ArrayIndexOutOfBoundsException if {@code i} or {@code j} is out or range @{code [0, size()-1]}
+	 * @throws ArrayIndexOutOfBoundsException if {@code i} or {@code j} is out of range {@code [0, size()-1]}
 	 */
 	public void insert(int i, int j) {
 		int temp = permutation[i];

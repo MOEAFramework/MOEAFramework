@@ -50,33 +50,33 @@ public class Grammar extends AbstractVariable {
 	/**
 	 * Constructs a grammar variable with the specified initial size.
 	 * 
-	 * @param size the initial size of this grammar
+	 * @param initialSize the initial size of this grammar
 	 */
-	public Grammar(int size) {
-		this(null, size);
+	public Grammar(int initialSize) {
+		this(null, initialSize);
 	}
 
 	/**
 	 * Constructs a grammar variable with the specified initial size and name.
 	 * 
 	 * @param name the name of this decision variable
-	 * @param size the initial size of this grammar
+	 * @param initialSize the initial size of this grammar
 	 */
-	public Grammar(String name, int size) {
-		this(name, size, DEFAULT_MAXIMUM_VALUE);
+	public Grammar(String name, int initialSize) {
+		this(name, initialSize, DEFAULT_MAXIMUM_VALUE);
 	}
 	
 	/**
 	 * Constructs a grammar variable with the specified initial size and name.
 	 * 
 	 * @param name the name of this decision variable
-	 * @param size the initial size of this grammar
+	 * @param initialSize the initial size of this grammar
 	 * @param maximumValue the number of values that each codon can represent
 	 */
-	protected Grammar(String name, int size, int maximumValue) {
+	protected Grammar(String name, int initialSize, int maximumValue) {
 		super(name);
 		setMaximumValue(maximumValue);
-		fromArray(new int[size]);
+		fromArray(new int[initialSize]);
 	}
 
 	/**
@@ -186,10 +186,11 @@ public class Grammar extends AbstractVariable {
 	 * Removes the indices in the range {@code [start, end]} from the integer codon representation, returning array of
 	 * the values removed by this cut operation.  For example,
 	 * <pre>
-	 *   Grammar grammar = new Grammar(new int[] { 0, 1, 2, 3, 4, 5 });
+	 *   Grammar grammar = new Grammar(6);
+	 *   grammar.fromArray(new int[] { 0, 1, 2, 3, 4, 5 });
 	 *   int[] removed = grammar.cut(2, 4);
 	 * </pre>
-	 * results in grammar representing the array {@code [2, 3, 4]} and removed containing {@code [0, 1, 5]}.
+	 * results in grammar representing the array {@code [0, 1, 5]} and removed containing {@code [2, 3, 4]}.
 	 * 
 	 * @param start the start index of the cut operation
 	 * @param end the end index of the cut operation
@@ -222,7 +223,8 @@ public class Grammar extends AbstractVariable {
 	 * Inserts the specified array into this grammar's integer codon representation at the specified insert index.
 	 * For example,
 	 * <pre>
-	 *   Grammar grammar = new Grammar(new int[] { 0, 1, 2, 3, 4, 5 });
+	 *   Grammar grammar = new Grammar(6);
+	 *   grammar.fromArray(new int[] { 0, 1, 2, 3, 4, 5 });
 	 *   grammar.insert(2, new int[] { 6, 7 });
 	 * </pre>
 	 * results in grammar representing the array {@code [0, 1, 6, 7, 2, 3, 4, 5]}.

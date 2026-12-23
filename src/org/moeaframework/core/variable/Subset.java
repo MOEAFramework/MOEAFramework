@@ -34,7 +34,7 @@ import org.moeaframework.util.validate.Validate;
 /**
  * Decision variable for subsets.  Subsets can either be fixed-length, which must contain exactly {@code k} elements,
  * or variable-length, which can contain between {@code l} and {@code u} elements.  Furthermore, the values stored in
- * a subset can range from {@code 0} to {@code n}, where {@code n >= k, u}.
+ * a subset can range from {@code 0} to {@code n-1}, where {@code n >= k, u}.
  */
 public class Subset extends AbstractVariable {
 

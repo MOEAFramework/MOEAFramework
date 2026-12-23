@@ -272,7 +272,7 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * 
 	 * @param variable the decision variable
 	 * @return the value stored in an integer-valued decision variable
-	 * @throws IllegalArgumentException if the decision variable is not convertible to an integer
+	 * @throws IllegalArgumentException if the decision variable is not of type {@link BinaryIntegerVariable}
 	 */
 	public static int getInt(Variable variable) {
 		BinaryIntegerVariable integer = Validate.that("variable", variable).isA(BinaryIntegerVariable.class);
@@ -286,7 +286,7 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * @param solution the solution
 	 * @return the array of integer-valued decision variables stored in a solution
 	 * @throws IllegalArgumentException if any decision variable contained in the solution is not of type
-	 *         {@link RealVariable}
+	 *         {@link BinaryIntegerVariable}
 	 */
 	public static int[] getInt(Solution solution) {
 		return getInt(solution, 0, solution.getNumberOfVariables());
@@ -301,7 +301,7 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * @param endIndex the end index (exclusive)
 	 * @return the array of integer-valued decision variables stored in a solution between the specified indices
 	 * @throws IllegalArgumentException if any decision variable contained in the solution between the start and end
-	 *         index is not of type {@link RealVariable}
+	 *         index is not of type {@link BinaryIntegerVariable}
 	 */
 	public static int[] getInt(Solution solution, int startIndex, int endIndex) {
 		int[] result = new int[endIndex - startIndex];
@@ -318,7 +318,7 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * 
 	 * @param variable the decision variable
 	 * @param value the value to assign the integer-valued decision variable
-	 * @throws IllegalArgumentException if the decision variable is not convertible to an integer
+	 * @throws IllegalArgumentException if the decision variable is not of type {@link BinaryIntegerVariable}
 	 * @throws IllegalArgumentException if the value is out of bounds
 	 *         ({@code value < getLowerBound()) || (value > getUpperBound()})
 	 */
@@ -333,7 +333,8 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * 
 	 * @param solution the solution
 	 * @param values the array of integer values to assign the solution
-	 * @throws IllegalArgumentException if the decision variable is not convertible to an integer
+	 * @throws IllegalArgumentException if any decision variable contained in the solution is not of type
+	 *         {@link BinaryIntegerVariable}
 	 * @throws IllegalArgumentException if any of the values are out of bounds
 	 *         ({@code value < getLowerBound()) || (value > getUpperBound()})
 	 */
@@ -349,7 +350,8 @@ public class BinaryIntegerVariable extends BinaryVariable {
 	 * @param startIndex the start index (inclusive)
 	 * @param endIndex the end index (exclusive)
 	 * @param values the array of floating-point values to assign the decision variables
-	 * @throws IllegalArgumentException if the decision variables are not convertible to an integer
+	 * @throws IllegalArgumentException if any decision variable contained in the solution between the start and end
+	 *         index is not of type {@link BinaryIntegerVariable}
 	 * @throws IllegalArgumentException if an invalid number of values are provided
 	 * @throws IllegalArgumentException if any of the values are out of bounds
 	 *         ({@code value < getLowerBound()) || (value > getUpperBound()})
