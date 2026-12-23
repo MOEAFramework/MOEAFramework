@@ -38,9 +38,9 @@ import org.moeaframework.core.PRNG;
 import org.moeaframework.core.Settings;
 import org.moeaframework.util.DurationUtils;
 import org.moeaframework.util.JavaBuilder;
-import org.moeaframework.util.ReflectionUtils;
 import org.moeaframework.util.Timer;
 import org.moeaframework.util.cli.CommandLineUtility;
+import org.moeaframework.util.reflection.ReflectionUtils;
 
 /**
  * Command line utility that scans the {@code examples/} folder for Java files, compiles them, and runs class

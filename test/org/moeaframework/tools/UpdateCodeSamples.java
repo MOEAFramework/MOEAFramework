@@ -54,9 +54,9 @@ import org.moeaframework.core.PRNG;
 import org.moeaframework.core.Settings;
 import org.moeaframework.core.TypedProperties;
 import org.moeaframework.util.JavaBuilder;
-import org.moeaframework.util.ReflectionUtils;
 import org.moeaframework.util.cli.CommandLineUtility;
 import org.moeaframework.util.format.Displayable;
+import org.moeaframework.util.reflection.ReflectionUtils;
 import org.moeaframework.util.validate.Validate;
 
 /**

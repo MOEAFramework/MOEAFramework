@@ -19,8 +19,8 @@ package org.moeaframework.core;
 
 import java.lang.reflect.InvocationTargetException;
 
-import org.moeaframework.util.ReflectionUtils;
 import org.moeaframework.util.io.Tokenizer;
+import org.moeaframework.util.reflection.ReflectionUtils;
 
 /**
  * Interface for objects that can be defined and reconstructed using a string representation.  The string
