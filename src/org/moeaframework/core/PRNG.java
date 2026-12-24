@@ -24,6 +24,7 @@ import java.util.Random;
 import java.util.Set;
 
 import org.moeaframework.parallel.util.ThreadLocalMersenneTwister;
+import org.moeaframework.util.validate.Validate;
 
 /**
  * Static methods for generating random or pseudo-random numbers.  Any source of randomness implementing the
@@ -75,8 +76,10 @@ public class PRNG {
 	 * {@code Random.from(...)}, do not support setting the seed and throw {@link UnsupportedOperationException}.
 	 * 
 	 * @param random the source of randomness to be used
+	 * @throws IllegalArgumentException if {@code random} is {@code null}
 	 */
 	public static synchronized void setRandom(Random random) {
+		Validate.that("random", random).isNotNull();
 		PRNG.random = random;
 	}
 
@@ -104,9 +107,19 @@ public class PRNG {
 	 * @param min the minimum value (inclusive)
 	 * @param max the maximum value (exclusive)
 	 * @return the next random, uniformly distributed {@code float} value between {@code min} and {@code max}
+	 * @throws IllegalArgumentException if a bound is not finite or {@code min > max}
 	 */
 	public static float nextFloat(float min, float max) {
-		return min + random.nextFloat() * (max - min);
+		Validate.that("min", min).isFinite();
+		Validate.that("max", max).isFinite();
+		Validate.that("min", min).isLessThanOrEqualTo("max", max);
+		
+		if (min == max) {
+			return min;
+		}
+
+		float u = random.nextFloat();
+		return (1.0f - u) * min + u * max;
 	}
 
 	/**
@@ -124,9 +137,19 @@ public class PRNG {
 	 * @param min the minimum value (inclusive)
 	 * @param max the maximum value (exclusive)
 	 * @return the next random, uniformly distributed {@code double} value between {@code min} and {@code max}
+	 * @throws IllegalArgumentException if a bound is not finite or {@code min > max}
 	 */
 	public static double nextDouble(double min, double max) {
-		return min + random.nextDouble() * (max - min);
+		Validate.that("min", min).isFinite();
+		Validate.that("max", max).isFinite();
+		Validate.that("min", min).isLessThanOrEqualTo("max", max);
+
+		if (min == max) {
+			return min;
+		}
+
+		double u = random.nextDouble();
+		return (1.0 - u) * min + u * max;
 	}
 
 	/**
@@ -149,6 +172,7 @@ public class PRNG {
 	 *         (exclusive).
 	 */
 	public static int nextInt(int n) {
+		Validate.that("n", n).isGreaterThan(0);
 		return random.nextInt(n);
 	}
 
@@ -162,10 +186,12 @@ public class PRNG {
 	 *         (both inclusive).
 	 */
 	public static int nextInt(int min, int max) {
+		Validate.that("min", min).isLessThanOrEqualTo("max", max);
+
 		long range = (long)max - min + 1;
 		
-		// for backwards compatibility, since switching from Random#nextInt to Random#nextLong would produce different
-		// sequences for the same seed
+		// for backwards compatibility, since switching from Random#nextInt to Random#nextLong would produce
+		// different sequences for the same seed
 		if (range > 0 && range <= Integer.MAX_VALUE) {
 			return min + random.nextInt(max - min + 1);
 		}
@@ -195,6 +221,8 @@ public class PRNG {
 	 * @throws IllegalArgumentException if {@code min > max}
 	 */
 	public static long nextLong(long min, long max) {
+		Validate.that("min", min).isLessThanOrEqualTo("max", max);
+
 		if (max != Long.MAX_VALUE) {
 			return random.nextLong(min, max + 1);
 		} else if (min == Long.MIN_VALUE) {
@@ -232,9 +260,14 @@ public class PRNG {
 	 * @param stdev the standard deviation
 	 * @return the next random, Gaussian distributed {@code double} value with mean {@code mean} and standard deviation
 	 *         {@code stdev}.
+	 * @throws IllegalArgumentException if {@code mean} or {@code stdev} is not finite, or {@code stdev} is negative
 	 */
 	public static double nextGaussian(double mean, double stdev) {
-		return stdev * random.nextGaussian() + mean;
+		Validate.that("mean", mean).isFinite();
+		Validate.that("stdev", stdev).isFinite();
+		Validate.that("stdev", stdev).isGreaterThanOrEqualTo(0.0);
+
+		return Math.fma(stdev, random.nextGaussian(), mean);
 	}
 
 	/**

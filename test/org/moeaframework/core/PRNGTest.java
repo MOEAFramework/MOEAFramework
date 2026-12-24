@@ -60,6 +60,26 @@ public class PRNGTest {
 	}
 
 	@Test
+	public void testNextFloatValues() {
+		Assert.assertEquals(7.0f, PRNG.nextFloat(7.0f, 7.0f), 0.0f);
+
+		float value = PRNG.nextFloat(-Float.MAX_VALUE, Float.MAX_VALUE);
+		Assert.assertTrue(Float.isFinite(value));
+		Assert.assertGreaterThanOrEqual(value, -Float.MAX_VALUE);
+		Assert.assertLessThanOrEqual(value, Float.MAX_VALUE);
+	}
+
+	@Test
+	public void testNextFloatInvalidRange() {
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextFloat(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextFloat(Float.NaN, 1.0f));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextFloat(8.0f, 7.0f));
+	}
+
+	@Test
 	public void testNextDouble() {
 		DescriptiveStatistics statistics = new DescriptiveStatistics();
 
@@ -79,6 +99,26 @@ public class PRNGTest {
 		}
 
 		Assert.assertUniformDistribution(15.0, 20.0, statistics);
+	}
+
+	@Test
+	public void testNextDoubleValues() {
+		Assert.assertEquals(7.0, PRNG.nextDouble(7.0, 7.0), 0.0);
+
+		double value = PRNG.nextDouble(-Double.MAX_VALUE, Double.MAX_VALUE);
+		Assert.assertTrue(Double.isFinite(value));
+		Assert.assertGreaterThanOrEqual(value, -Double.MAX_VALUE);
+		Assert.assertLessThanOrEqual(value, Double.MAX_VALUE);
+	}
+
+	@Test
+	public void testNextDoubleInvalidRange() {
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextDouble(Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextDouble(Double.NaN, 1.0));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextDouble(8.0, 7.0));
 	}
 
 	@Test
@@ -146,6 +186,8 @@ public class PRNGTest {
 	public void testNextIntInvalidBounds() {
 		Assert.assertThrows(IllegalArgumentException.class, () -> PRNG.nextInt(8, 7));
 		Assert.assertThrows(IllegalArgumentException.class, () -> PRNG.nextInt(Integer.MAX_VALUE, Integer.MIN_VALUE));
+		Assert.assertThrows(IllegalArgumentException.class, () -> PRNG.nextInt(0));
+		Assert.assertThrows(IllegalArgumentException.class, () -> PRNG.nextInt(-1));
 	}
 	
 	@Test
@@ -193,6 +235,18 @@ public class PRNGTest {
 		}
 
 		testGaussianDistribution(5.0, 2.0, statistics);
+	}
+
+	@Test
+	public void testNextGaussianInvalidParameters() {
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextGaussian(Double.NaN, 1.0));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextGaussian(0.0, Double.NaN));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextGaussian(0.0, Double.POSITIVE_INFINITY));
+		Assert.assertThrows(IllegalArgumentException.class,
+				() -> PRNG.nextGaussian(0.0, -1.0));
 	}
 
 	@Test
