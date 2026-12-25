@@ -18,7 +18,6 @@
 package org.moeaframework.algorithm;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -156,10 +155,19 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 
 		private final int numberOfObjectives;
 
+		/**
+		 * Constant used for the origin point after normalization.
+		 */
 		private final double[] zeros;
 		
+		/**
+		 * The ideal point of the first front, using canonical objective values.
+		 */
 		private double[] idealPoint;
 		
+		/**
+		 * The intercepts, relative to the ideal point.
+		 */
 		private double[] intercepts;
 		
 		private double p;
@@ -173,7 +181,8 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 			super();
 			this.numberOfObjectives = numberOfObjectives;
 
-			zeros = Vector.of(numberOfObjectives, 0.0); // constant used for the origin point after normalization
+			zeros = Vector.of(numberOfObjectives, 0.0);
+			idealPoint = Vector.of(numberOfObjectives, 0.0);
 		}
 
 		/**
@@ -239,7 +248,7 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 		protected void computeSurvivalScore(Population front) {
 			// Normalize the front
 			Solution[] extremePoints = getExtremePoints(front);
-			idealPoint = getCanonicalLowerBounds(front);
+			idealPoint = calculateIdealPoint(front);
 			intercepts = calculateIntercepts(extremePoints);
 			normalize(front, idealPoint, intercepts);
 
@@ -311,7 +320,7 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 				Solution minSolution = null;
 
 				for (Solution solution : front) {
-					double distance = Vector.pointLineDistance(solution.getCanonicalObjectiveValues(), weights);
+					double distance = Vector.pointLineDistance(translate(solution), weights);
 
 					if (distance < minDistance) {
 						minDistance = distance;
@@ -324,20 +333,33 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 
 			return result;
 		}
-
-		private double[] getCanonicalLowerBounds(Population population) {
-			double[] result = new double[numberOfObjectives];
-			Arrays.fill(result, Double.POSITIVE_INFINITY);
-
-			for (Solution solution : population) {
-				double[] values = solution.getCanonicalObjectiveValues();
-
+		
+		/**
+		 * Calculates the ideal point of the front using canonical objective values.
+		 * 
+		 * @param front the current front
+		 * @return the ideal point
+		 */
+		protected double[] calculateIdealPoint(Population front) {
+			double[] result = Vector.of(numberOfObjectives, Double.POSITIVE_INFINITY);
+			
+			for (Solution solution : front) {
 				for (int i = 0; i < numberOfObjectives; i++) {
-					result[i] = Math.min(result[i], values[i]);
+					result[i] = Math.min(result[i], solution.getObjective(i).getCanonicalValue());
 				}
 			}
-
+			
 			return result;
+		}
+		
+		/**
+		 * Returns the canonical objective values of the solution relative to the ideal point.
+		 * 
+		 * @param solution the solution
+		 * @return the translated objective values
+		 */
+		private double[] translate(Solution solution) {
+			return Vector.subtract(solution.getCanonicalObjectiveValues(), idealPoint);
 		}
 
 		/**
@@ -359,16 +381,17 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 
 				for (int i = 0; i < numberOfObjectives; i++) {
 					b[i] = 1.0;
-
-					for (int j = 0; j < numberOfObjectives; j++) {
-						A[i][j] = extremePoints[i].getObjective(j).getCanonicalValue();
-					}
+					A[i] = translate(extremePoints[i]);
 				}
 				
 				double[] result = LinearAlgebra.lsolve(A, b);
 				
 				for (int i = 0; i < numberOfObjectives; i++) {
 					intercepts[i] = 1.0 / result[i];
+					
+					if (!Double.isFinite(intercepts[i]) || intercepts[i] < Settings.EPS) {
+						degenerate = true;
+					}
 				}
 			} catch (SingularMatrixException e) {
 				degenerate = true;
@@ -376,7 +399,14 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 
 			if (degenerate) {
 				for (int i = 0; i < numberOfObjectives; i++) {
-					intercepts[i] = extremePoints[i].getObjective(i).getCanonicalValue();
+					// the largest extent of the extreme points, avoiding division by zero if there is none
+					double extent = 0.0;
+					
+					for (Solution extremePoint : extremePoints) {
+						extent = Math.max(extent, translate(extremePoint)[i]);
+					}
+					
+					intercepts[i] = extent < Settings.EPS ? 1.0 : extent;
 				}
 			}
 
@@ -389,18 +419,14 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 		 * 
 		 * @param front the current front
 		 * @param idealPoint the ideal point
-		 * @param intercepts the intercepts
+		 * @param intercepts the intercepts relative to the ideal point
 		 */
 		protected void normalize(Population front, double[] idealPoint, double[] intercepts) {
 			for (Solution solution : front) {
 				double[] objectives = new double[numberOfObjectives];
 
 				for (int i = 0; i < numberOfObjectives; i++) {
-					intercepts[i] = Math.max(idealPoint[i], intercepts[i]);
-
-					double range = intercepts[i] - idealPoint[i];
-					objectives[i] = range < Settings.EPS ? 0.0 :
-							(solution.getObjective(i).getCanonicalValue() - idealPoint[i]) / range;
+					objectives[i] = (solution.getObjective(i).getCanonicalValue() - idealPoint[i]) / intercepts[i];
 				}
 
 				NormalizedObjectives.setAttribute(solution, objectives);

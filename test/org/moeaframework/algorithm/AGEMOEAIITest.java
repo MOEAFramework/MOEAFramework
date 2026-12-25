@@ -28,6 +28,8 @@ import org.moeaframework.TestEnvironment;
 import org.moeaframework.algorithm.AGEMOEAII.AGEMOEAIIPopulation;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.attribute.Fitness;
+import org.moeaframework.core.indicator.DirectionTestUtils;
+import org.moeaframework.core.population.Population;
 import org.moeaframework.mock.MockSolution;
 import org.moeaframework.util.clustering.DistanceMeasure;
 
@@ -188,6 +190,37 @@ public class AGEMOEAIITest extends JMetalAlgorithmTest {
 		Assert.assertFalse(population.contains(solution3));
 		Assert.assertFalse(population.contains(solution4));
 		Assert.assertTrue(population.contains(solution5));
+	}
+	
+	@Test
+	public void testTruncationIndependentOfOffsetAndDirection() {
+		double[][] points = { { 1.0, 0.0 }, { 0.0, 1.0 }, { 0.75, 0.25 }, { 0.25, 0.75 }, { 0.35, 0.35 } };
+		
+		// the same front minimized (f + offset) and maximized (offset - f) must select the same points
+		for (boolean[] maximized : DirectionTestUtils.getDirections(2)) {
+			for (double offset : new double[] { -10.0, 0.0, 10.0 }) {
+				AGEMOEAIIPopulation population = new AGEMOEAIIPopulation(2);
+				Population populationWithDirections = DirectionTestUtils.createPopulation(points, maximized);
+
+				for (Solution solution : populationWithDirections) {
+					for (int i = 0; i < 2; i++) {
+						double canonical = maximized[i] ? -solution.getObjectiveValue(i) :
+								solution.getObjectiveValue(i);
+						solution.setObjectiveValue(i, maximized[i] ? offset - canonical : offset + canonical);
+					}
+
+					population.add(solution);
+				}
+				
+				List<Solution> original = population.asList();
+				population.truncate(3);
+				
+				Assert.assertSize(3, population);
+				Assert.assertTrue(population.contains(original.get(0)));
+				Assert.assertTrue(population.contains(original.get(1)));
+				Assert.assertTrue(population.contains(original.get(4)));
+			}
+		}
 	}
 	
 	@Test
