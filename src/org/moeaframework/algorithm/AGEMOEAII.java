@@ -18,6 +18,7 @@
 package org.moeaframework.algorithm;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -326,7 +327,7 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 
 		private double[] getCanonicalLowerBounds(Population population) {
 			double[] result = new double[numberOfObjectives];
-			java.util.Arrays.fill(result, Double.POSITIVE_INFINITY);
+			Arrays.fill(result, Double.POSITIVE_INFINITY);
 
 			for (Solution solution : population) {
 				double[] values = solution.getCanonicalObjectiveValues();
