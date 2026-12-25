@@ -750,7 +750,7 @@ public class CMAES extends AbstractAlgorithm implements Configurable {
 		if (population.size() > 0) {
 			population.sort(new ObjectiveComparator(0));
 			
-			if (population.get(0).getObjective(0) == population.get(Math.min(lambda-1, lambda/2 + 1) - 1).getObjective(0)) {
+			if (population.get(0).getObjectiveValue(0) == population.get(Math.min(lambda-1, lambda/2 + 1) - 1).getObjectiveValue(0)) {
 				System.err.println("WARNING: Flat fitness landscape, consider reformulation of fitness, step size increased");
 				sigma *= Math.exp(0.2 + cs/damps);
 			}
