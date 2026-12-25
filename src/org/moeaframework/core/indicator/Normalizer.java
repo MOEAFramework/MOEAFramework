@@ -37,7 +37,8 @@ import org.moeaframework.util.validate.Validate;
 public class Normalizer {
 	
 	/**
-	 * A delta added to the maximum value (used when computing the reference point for hypervolume calculations).
+	 * A delta, relative to the range, that moves the worst bound of each objective further from the ideal (used when
+	 * computing the reference point for hypervolume calculations).
 	 */
 	private final double delta;
 	
@@ -76,11 +77,12 @@ public class Normalizer {
 	/**
 	 * Constructs a normalizer for normalizing populations so that all objectives reside in the range {@code [0, 1]}.
 	 * This constructor derives the minimum and maximum bounds from the given population and a given delta.  This
-	 * delta offsets the maximum bounds, typically for hypervolume calculations, to ensure there is a non-zero distance
-	 * between the extremal points and the reference point.
+	 * delta offsets the worst bound, typically for hypervolume calculations, to ensure there is a non-zero distance
+	 * between the extremal points and the reference point.  The worst bound is the maximum for minimized objectives and
+	 * the minimum for maximized objectives.
 	 * 
 	 * @param population the population defining the minimum and maximum bounds
-	 * @param delta a delta added to the maximum value
+	 * @param delta the delta, as a fraction of the range, applied to the worst bound
 	 * @throws IllegalArgumentException if the population contains fewer than two feasible solutions, or if there exists
 	 *         an objective with an empty range
 	 */
@@ -98,6 +100,9 @@ public class Normalizer {
 	 * This constructor derives the minimum and maximum bounds from the given population and a given reference point.
 	 * This is typically used by hypervolume calculations, which measures the volume of spacing between each solution
 	 * and the reference point.
+	 * <p>
+	 * The reference point is given in the same units as the objective values.  It replaces the maximum bound for
+	 * minimized objectives and the minimum bound for maximized objectives.
 	 * 
 	 * @param population the population defining the minimum and maximum bounds
 	 * @param referencePoint the reference point; if {@code null}, the bounds are based on the population
@@ -149,13 +154,20 @@ public class Normalizer {
 		minimum = feasibleSolutions.getLowerBounds();
 		maximum = feasibleSolutions.getUpperBounds();
 		
-		if (referencePoint != null) {
+		if (referencePoint != null || delta > 0.0) {
+			Solution prototype = feasibleSolutions.get(0);
+			
 			for (int j = 0; j < maximum.length; j++) {
-				maximum[j] = referencePoint[j >= referencePoint.length ? referencePoint.length-1 : j];
-			}
-		} else if (delta > 0.0) {
-			for (int j = 0; j < maximum.length; j++) {
-				maximum[j] += delta * (maximum[j] - minimum[j]);
+				// the worst value is the upper bound when minimizing and the lower bound when maximizing
+				boolean maximized = prototype.getObjective(j).getIdealValue() == Double.POSITIVE_INFINITY;
+				double[] worst = maximized ? minimum : maximum;
+				
+				if (referencePoint != null) {
+					worst[j] = referencePoint[j >= referencePoint.length ? referencePoint.length-1 : j];
+				} else {
+					double offset = delta * (maximum[j] - minimum[j]);
+					worst[j] += maximized ? -offset : offset;
+				}
 			}
 		}
 		
