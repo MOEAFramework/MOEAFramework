@@ -17,6 +17,8 @@
  */
 package org.moeaframework.core.objective;
 
+import org.moeaframework.core.Settings;
+
 /**
  * A maximized objective.
  */
@@ -70,7 +72,12 @@ public class Maximize extends AbstractObjective {
 	
 	@Override
 	public NormalizedObjective normalize(double minimum, double maximum) {
-		return new NormalizedObjective(name, 1.0 - (getValue() - minimum) / (maximum - minimum));
+		// use same degenerate value as Minimize so their canonical values match
+		if (maximum - minimum < Settings.EPS) {
+			return new NormalizedObjective(name, 0.0);
+		}
+
+		return new NormalizedObjective(name, 1.0 - Objective.normalize(getValue(), minimum, maximum));
 	}
 	
 	@Override

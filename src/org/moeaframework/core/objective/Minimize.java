@@ -70,7 +70,7 @@ public class Minimize extends AbstractObjective {
 	
 	@Override
 	public NormalizedObjective normalize(double minimum, double maximum) {
-		return new NormalizedObjective(name, (getValue() - minimum) / (maximum - minimum));
+		return new NormalizedObjective(name, Objective.normalize(getValue(), minimum, maximum));
 	}
 	
 	@Override

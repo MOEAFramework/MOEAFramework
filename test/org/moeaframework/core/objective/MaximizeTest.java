@@ -71,6 +71,10 @@ public class MaximizeTest {
 		Assert.assertEquals(new NormalizedObjective(null, 0.0), Maximize.value().withValue(1.0).normalize(0.0, 1.0));
 		Assert.assertEquals(new NormalizedObjective(null, 0.5), Maximize.value().withValue(0.5).normalize(0.0, 1.0));
 		Assert.assertEquals(new NormalizedObjective(null, 0.75), Maximize.value().withValue(0.5).normalize(0.0, 2.0));
+		Assert.assertEquals(new NormalizedObjective(null, 1.0), Maximize.value().withValue(-Double.MAX_VALUE).normalize(-Double.MAX_VALUE, Double.MAX_VALUE));
+		Assert.assertEquals(new NormalizedObjective(null, 0.5), Maximize.value().withValue(0.0).normalize(-Double.MAX_VALUE, Double.MAX_VALUE));
+		Assert.assertEquals(new NormalizedObjective(null, 0.0), Maximize.value().withValue(Double.MAX_VALUE).normalize(-Double.MAX_VALUE, Double.MAX_VALUE));
+		Assert.assertEquals(new NormalizedObjective(null, 0.0), Maximize.value().withValue(5.0).normalize(5.0, 5.0));
 	}
 	
 	@Test

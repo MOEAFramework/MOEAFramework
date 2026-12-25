@@ -22,7 +22,9 @@ import java.io.Serializable;
 import org.moeaframework.core.Copyable;
 import org.moeaframework.core.Defined;
 import org.moeaframework.core.Named;
+import org.moeaframework.core.Settings;
 import org.moeaframework.core.TypeMismatchException;
+import org.moeaframework.util.validate.Validate;
 
 /**
  * Defines an objective for optimization, including the value and the direction.
@@ -80,7 +82,39 @@ public interface Objective extends Comparable<Objective>, Copyable<Objective>, S
 	 * @return the normalized objective
 	 */
 	public NormalizedObjective normalize(double minimum, double maximum);
-	
+
+	/**
+	 * Normalizes a finite value to the range between the specified minimum and maximum bounds.
+	 * This implementation avoids overflow in the difference and range calculations.
+	 *
+	 * @param value the value
+	 * @param minimum the minimum bound
+	 * @param maximum the maximum bound
+	 * @return the normalized value
+	 * @throws IllegalArgumentException if a bound or the value is not finite, or {@code minimum > maximum}
+	 */
+	static double normalize(double value, double minimum, double maximum) {
+		Validate.that("value", value).isFinite();
+		Validate.that("minimum", minimum).isFinite();
+		Validate.that("maximum", maximum).isFinite();
+		Validate.that("minimum", minimum).isLessThanOrEqualTo("maximum", maximum);
+
+		if (maximum - minimum < Settings.EPS) {
+			return 0.0;
+		}
+
+		double difference = value - minimum;
+		double range = maximum - minimum;
+
+		if (Double.isFinite(difference) && Double.isFinite(range)) {
+			return difference / range;
+		}
+
+		// fall back to overflow-safe ratio scaling
+		double scale = Math.max(Math.abs(value), Math.max(Math.abs(minimum), Math.abs(maximum)));
+		return ((value / scale) - (minimum / scale)) / ((maximum / scale) - (minimum / scale));
+	}
+
 	/**
 	 * Updates this objective with the given objective value and returns itself.
 	 * 
