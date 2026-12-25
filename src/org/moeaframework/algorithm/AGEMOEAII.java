@@ -183,6 +183,8 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 
 			zeros = Vector.of(numberOfObjectives, 0.0);
 			idealPoint = Vector.of(numberOfObjectives, 0.0);
+			intercepts = Vector.of(numberOfObjectives, 1.0);
+			p = 1.0;
 		}
 
 		/**
@@ -246,10 +248,14 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 		 * @param front the first Pareto front
 		 */
 		protected void computeSurvivalScore(Population front) {
-			// Normalize the front
-			Solution[] extremePoints = getExtremePoints(front);
+			// Update the ideal point; later calculations use this when translating relative to the ideal point
 			idealPoint = calculateIdealPoint(front);
+						
+			// Compute extreme points and intercepts, relative to the ideal point
+			Solution[] extremePoints = getExtremePoints(front);
 			intercepts = calculateIntercepts(extremePoints);
+			
+			// Normalize the front
 			normalize(front, idealPoint, intercepts);
 
 			// Estimate the front geometry
@@ -284,7 +290,7 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 		 * @param p the estimated curvature of the L_p manifold
 		 * @return the distance measure
 		 */
-		DistanceMeasure<Solution> getDistanceMeasure(double p) {
+		protected DistanceMeasure<Solution> getDistanceMeasure(double p) {
 			return new CachedDistanceMeasure<>((i, j) -> {
 				double proximity = minkowskiDistance(i, zeros, p);
 
