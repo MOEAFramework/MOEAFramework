@@ -81,7 +81,7 @@ along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.
 		</copy>
 
 		<copy todir="${build}/META-INF">
-			<fileset dir="META-INF" excludes="ZHANG-LICENSE" />
+			<fileset dir="META-INF" />
 		</copy>
 		
 		<exec executable="git" outputproperty="impl.version" errorproperty="impl.error" failifexecutionfails="false">
@@ -215,7 +215,7 @@ done < <(git diff --cached --name-only --diff-filter=ACM)
 		<move file="${base}/cli.sh" tofile="${base}/cli" />
 
 		<copy todir="${base}/licenses">
-			<fileset dir="META-INF" includes="*-LICENSE" excludes="ZHANG-LICENSE" />
+			<fileset dir="META-INF" includes="*-LICENSE" />
 		</copy>
 		
 		<copy todir="${base}/docs">
