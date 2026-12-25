@@ -43,7 +43,7 @@ public class NormalizedObjective extends Minimize {
 	 */
 	public NormalizedObjective(String name, double value) {
 		super(name);
-		this.value = value;
+		setValue(value);
 	}
 
 	@Override

@@ -65,9 +65,7 @@ public class Maximize extends AbstractObjective {
 
 	@Override
 	public Maximize copy() {
-		Maximize copy = new Maximize(name);
-		copy.value = value;
-		return copy;
+		return new Maximize(name, value);
 	}
 	
 	@Override

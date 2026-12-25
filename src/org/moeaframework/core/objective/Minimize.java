@@ -63,9 +63,7 @@ public class Minimize extends AbstractObjective {
 
 	@Override
 	public Minimize copy() {
-		Minimize copy = new Minimize(name);
-		copy.value = value;
-		return copy;
+		return new Minimize(name, value);
 	}
 	
 	@Override
