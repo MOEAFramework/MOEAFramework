@@ -21,6 +21,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 
 import org.moeaframework.core.Solution;
+import org.moeaframework.core.objective.Objective;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.problem.Problem;
 
@@ -56,7 +57,7 @@ public class WFGHypervolume implements Indicator {
 	 * @param referenceSet the reference set used to derive the reference point
 	 */
 	public WFGHypervolume(Problem problem, NondominatedPopulation referenceSet) {
-		this(problem, referenceSet.getUpperBounds());
+		this(problem, getWorstBounds(referenceSet));
 	}
 	
 	/**
@@ -71,9 +72,29 @@ public class WFGHypervolume implements Indicator {
 		this.referencePoint = referencePoint;
 	}
 	
+	/**
+	 * Returns the worst value of each objective in the population accounting for the optimization direction.
+	 * 
+	 * @param population the population
+	 * @return the worst value of each objective
+	 */
+	private static double[] getWorstBounds(NondominatedPopulation population) {
+		double[] result = population.getUpperBounds();
+		double[] lower = population.getLowerBounds();
+		
+		for (int i = 0; i < result.length; i++) {
+			if (Normalizer.isMaximized(population.get(0).getObjective(i))) {
+				result[i] = lower[i];
+			}
+		}
+		
+		return result;
+	}
+	
 	@Override
 	public double evaluate(NondominatedPopulation approximationSet) {
-		Iterator<Solution> iterator = approximationSet.iterator();
+		NondominatedPopulation points = approximationSet.copy();
+		Iterator<Solution> iterator = points.iterator();
 		
 		while (iterator.hasNext()) {
 			Solution solution = iterator.next();
@@ -87,7 +108,7 @@ public class WFGHypervolume implements Indicator {
 			}
 		}
 		
-		return wfg(approximationSet, problem.getNumberOfObjectives());
+		return wfg(points, problem.getNumberOfObjectives());
 	}
 	
 	/**
@@ -178,7 +199,7 @@ public class WFGHypervolume implements Indicator {
 			Solution slicedSolution = new Solution(0, slice);
 			
 			for (int j = 0; j < slice; j++) {
-				slicedSolution.setObjectiveValue(j, worse(pointList.get(k), pointList.get(k + i + 1), j));
+				slicedSolution.setObjective(j, worse(pointList.get(k), pointList.get(k + i + 1), j).copy());
 			}
 			
 			result.add(slicedSolution);
@@ -188,17 +209,16 @@ public class WFGHypervolume implements Indicator {
 	}
 	
 	/**
-	 * Returns the worse objective value between the two points.  Since all objectives are minimized, this returns
-	 * the larger value.
+	 * Returns the worse objective between the two points, taking into account the optimization direction.
 	 * 
 	 * @param point1 the first point
 	 * @param point2 the second point
 	 * @param objective the objective to compare
-	 * @return the worse (larger) objective value
+	 * @return the worse objective
 	 */
-	private double worse(Solution point1, Solution point2, int objective) {
+	private Objective worse(Solution point1, Solution point2, int objective) {
 		int flag = point1.getObjective(objective).compareTo(point2.getObjective(objective));
-		return flag > 0 ? point1.getObjectiveValue(objective) : point2.getObjectiveValue(objective);
+		return flag > 0 ? point1.getObjective(objective) : point2.getObjective(objective);
 	}
 	
 	/**

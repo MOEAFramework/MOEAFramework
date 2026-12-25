@@ -159,7 +159,7 @@ public class Normalizer {
 			
 			for (int j = 0; j < maximum.length; j++) {
 				// the worst value is the upper bound when minimizing and the lower bound when maximizing
-				boolean maximized = prototype.getObjective(j).getIdealValue() == Double.POSITIVE_INFINITY;
+				boolean maximized = isMaximized(prototype.getObjective(j));
 				double[] worst = maximized ? minimum : maximum;
 				
 				if (referencePoint != null) {
@@ -175,6 +175,16 @@ public class Normalizer {
 			System.err.println("Normalizer created with bounds " + Arrays.toString(minimum) + " and " +
 					Arrays.toString(maximum));
 		}
+	}
+	
+	/**
+	 * Returns {@code true} if larger values of the objective are better.
+	 * 
+	 * @param objective the objective
+	 * @return {@code true} if the objective is maximized; {@code false} otherwise
+	 */
+	static boolean isMaximized(Objective objective) {
+		return objective.getIdealValue() == Double.POSITIVE_INFINITY;
 	}
 	
 	/**
