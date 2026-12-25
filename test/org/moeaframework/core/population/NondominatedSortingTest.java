@@ -27,6 +27,8 @@ import org.moeaframework.TestEnvironment;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.attribute.CrowdingDistance;
 import org.moeaframework.core.attribute.Rank;
+import org.moeaframework.core.objective.Maximize;
+import org.moeaframework.core.objective.Minimize;
 import org.moeaframework.mock.MockSolution;
 
 public class NondominatedSortingTest {
@@ -79,6 +81,35 @@ public class NondominatedSortingTest {
 		Assert.assertEquals(Double.POSITIVE_INFINITY, CrowdingDistance.getAttribute(solution1), TestEnvironment.HIGH_PRECISION);
 		Assert.assertEquals(2.0, CrowdingDistance.getAttribute(solution2), TestEnvironment.HIGH_PRECISION);
 		Assert.assertEquals(Double.POSITIVE_INFINITY, CrowdingDistance.getAttribute(solution3), TestEnvironment.HIGH_PRECISION);
+	}
+
+	@Test
+	public void testCrowdingAssignmentWithMaximizedObjectives() {
+		double[][] points = { { 0.0, 1.0 }, { 0.1, 0.8 }, { 0.5, 0.5 }, { 0.9, 0.1 }, { 1.0, 0.0 } };
+		double[] expected = { Double.POSITIVE_INFINITY, 1.0, 1.5, 1.0, Double.POSITIVE_INFINITY };
+		
+		for (boolean[] maximized : new boolean[][] { { true, true }, { true, false }, { false, true } }) {
+			population.clear();
+			
+			for (double[] point : points) {
+				Solution solution = new Solution(0, 2);
+				
+				for (int i = 0; i < 2; i++) {
+					solution.setObjective(i, maximized[i] ? new Maximize() : new Minimize());
+					solution.setObjectiveValue(i, maximized[i] ? -point[i] : point[i]);
+				}
+				
+				population.add(solution);
+			}
+			
+			List<Solution> original = population.asList();
+			sorting.evaluate(population);
+			
+			for (int i = 0; i < points.length; i++) {
+				Assert.assertEquals(expected[i], CrowdingDistance.getAttribute(original.get(i)),
+						TestEnvironment.HIGH_PRECISION);
+			}
+		}
 	}
 
 	@Test
