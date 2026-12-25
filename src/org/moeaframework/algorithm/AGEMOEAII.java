@@ -238,7 +238,7 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 		protected void computeSurvivalScore(Population front) {
 			// Normalize the front
 			Solution[] extremePoints = getExtremePoints(front);
-			idealPoint = front.getLowerBounds();
+			idealPoint = getCanonicalLowerBounds(front);
 			intercepts = calculateIntercepts(extremePoints);
 			normalize(front, idealPoint, intercepts);
 
@@ -324,6 +324,21 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 			return result;
 		}
 
+		private double[] getCanonicalLowerBounds(Population population) {
+			double[] result = new double[numberOfObjectives];
+			java.util.Arrays.fill(result, Double.POSITIVE_INFINITY);
+
+			for (Solution solution : population) {
+				double[] values = solution.getCanonicalObjectiveValues();
+
+				for (int i = 0; i < numberOfObjectives; i++) {
+					result[i] = Math.min(result[i], values[i]);
+				}
+			}
+
+			return result;
+		}
+
 		/**
 		 * Calculate the intercepts.  This follows the same procedure as {@link NSGAIII}, where we compute the
 		 * intercepts of a hyperplane fit to the extreme points.  If the extreme points are degenerate, typically due
@@ -380,7 +395,11 @@ public class AGEMOEAII extends AbstractEvolutionaryAlgorithm {
 				double[] objectives = new double[numberOfObjectives];
 
 				for (int i = 0; i < numberOfObjectives; i++) {
-					objectives[i] = solution.getObjective(i).normalize(idealPoint[i], intercepts[i]).getValue();
+					intercepts[i] = Math.max(idealPoint[i], intercepts[i]);
+
+					double range = intercepts[i] - idealPoint[i];
+					objectives[i] = range < Settings.EPS ? 0.0 :
+							(solution.getObjective(i).getCanonicalValue() - idealPoint[i]) / range;
 				}
 
 				NormalizedObjectives.setAttribute(solution, objectives);
