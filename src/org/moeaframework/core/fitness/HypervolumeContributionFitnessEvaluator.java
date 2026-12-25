@@ -112,7 +112,11 @@ public class HypervolumeContributionFitnessEvaluator implements FitnessEvaluator
 			
 			for (int i = 0; i < problem.getNumberOfObjectives(); i++) {
 				NormalizedObjective obj = newSolution.getObjective(i).normalize(min[i], max[i]);
+
+				// invert since the hypervolume calculation expects larger values to be better
 				obj.setValue(1.0 - obj.getValue() + offset);
+
+				newSolution.setObjective(i, obj);
 			}
 
 			result.add(newSolution);

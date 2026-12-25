@@ -20,9 +20,6 @@ package org.moeaframework.core.indicator;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TestEnvironment;
-import org.moeaframework.core.Solution;
-import org.moeaframework.core.objective.Maximize;
-import org.moeaframework.core.objective.Minimize;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.mock.MockRealProblem;
 import org.moeaframework.problem.Problem;
@@ -50,8 +47,8 @@ public class WFGHypervolumeTest {
 	
 	@Test
 	public void testReferencePointFromReferenceSet() {
-		for (boolean[] maximized : directions(2)) {
-			NondominatedPopulation population = createPopulation(POINTS_2D, maximized);
+		for (boolean[] maximized : DirectionTestUtils.getDirections(2)) {
+			NondominatedPopulation population = DirectionTestUtils.createNondominatedPopulation(POINTS_2D, maximized);
 			Problem problem = new MockRealProblem(2);
 			
 			Assert.assertEquals(0.5, new WFGHypervolume(problem, population).evaluate(population),
@@ -61,8 +58,8 @@ public class WFGHypervolumeTest {
 	
 	@Test
 	public void testEvaluateDoesNotModifyApproximationSet() {
-		for (boolean[] maximized : directions(2)) {
-			NondominatedPopulation population = createPopulation(POINTS_2D, maximized);
+		for (boolean[] maximized : DirectionTestUtils.getDirections(2)) {
+			NondominatedPopulation population = DirectionTestUtils.createNondominatedPopulation(POINTS_2D, maximized);
 			NondominatedPopulation original = population.copy();
 			
 			// this reference point excludes the two extreme points
@@ -83,27 +80,12 @@ public class WFGHypervolumeTest {
 		int numberOfObjectives = points[0].length;
 		Problem problem = new MockRealProblem(numberOfObjectives);
 		
-		for (boolean[] maximized : directions(numberOfObjectives)) {
+		for (boolean[] maximized : DirectionTestUtils.getDirections(numberOfObjectives)) {
 			WFGHypervolume hypervolume = new WFGHypervolume(problem, createReferencePoint(reference, maximized));
 			
-			Assert.assertEquals(expected, hypervolume.evaluate(createPopulation(points, maximized)),
+			Assert.assertEquals(expected, hypervolume.evaluate(DirectionTestUtils.createNondominatedPopulation(points, maximized)),
 					TestEnvironment.HIGH_PRECISION);
 		}
-	}
-	
-	/**
-	 * Returns every combination of minimized and maximized objectives.
-	 */
-	private boolean[][] directions(int numberOfObjectives) {
-		boolean[][] result = new boolean[1 << numberOfObjectives][numberOfObjectives];
-		
-		for (int i = 0; i < result.length; i++) {
-			for (int j = 0; j < numberOfObjectives; j++) {
-				result[i][j] = (i & (1 << j)) != 0;
-			}
-		}
-		
-		return result;
 	}
 	
 	private double[] createReferencePoint(double value, boolean[] maximized) {
@@ -116,21 +98,5 @@ public class WFGHypervolumeTest {
 		return result;
 	}
 	
-	private NondominatedPopulation createPopulation(double[][] points, boolean[] maximized) {
-		NondominatedPopulation result = new NondominatedPopulation();
-		
-		for (double[] point : points) {
-			Solution solution = new Solution(0, point.length);
-			
-			for (int i = 0; i < point.length; i++) {
-				solution.setObjective(i, maximized[i] ? new Maximize() : new Minimize());
-				solution.setObjectiveValue(i, maximized[i] ? -point[i] : point[i]);
-			}
-			
-			result.add(solution);
-		}
-		
-		return result;
-	}
 
 }
