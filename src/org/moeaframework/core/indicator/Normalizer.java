@@ -277,7 +277,8 @@ public class Normalizer {
 	}
 	
 	/**
-	 * Constructs a normalizer that does not perform any normalization, instead using the objective values as-is.
+	 * Constructs a normalizer that does not perform any normalization, instead using the canonical objective values
+	 * as-is.
 	 * 
 	 * @return the normalizer
 	 */
@@ -287,7 +288,7 @@ public class Normalizer {
 	
 	/**
 	 * The "null" normalizer, which is used to disable normalization.  It still removes infeasible solutions and
-	 * converts objectives to {@link NormalizedObjective}, but does not scale the values.
+	 * converts objectives to {@link NormalizedObjective} using their canonical values, but does not scale them.
 	 */
 	static class NullNormalizer extends Normalizer {
 

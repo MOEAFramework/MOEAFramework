@@ -342,10 +342,13 @@ public class Population implements Iterable<Solution>, Formattable<Solution>, Co
 	}
 	
 	/**
-	 * Computes the lower bounds of this population.  Since all objectives are minimized, this is equivalent to the
-	 * ideal point.  Also note that all solutions, including those violating constraints, are included.
+	 * Computes the lower bounds of this population using the raw objective values.  For minimized objectives, this
+	 * corresponds to the ideal point, but for maximized objectives this is the worst (Nadir) point.
+	 * <p>
+	 * All solutions, including those violating constraints, are included.
 	 * 
 	 * @return the lower bounds
+	 * @throws UnsupportedOperationException if the population contains fewer than two solutions
 	 */
 	public double[] getLowerBounds() {
 		double[] lower = null;
@@ -368,10 +371,13 @@ public class Population implements Iterable<Solution>, Formattable<Solution>, Co
 	}
 	
 	/**
-	 * Computes the upper bounds of this population.  Since all objectives are minimized, this is equivalent to the
-	 * Nadir point.  Also note that all solutions, including those violating constraints, are included.
+	 * Computes the upper bounds of this population using the raw objective values.  For minimized objectives, this
+	 * corresponds to the worst (Nadir) point, but for maximized objectives this is the ideal point.
+	 * <p>
+	 * All solutions, including those violating constraints, are included.
 	 * 
 	 * @return the upper bounds
+	 * @throws UnsupportedOperationException if the population contains fewer than two solutions
 	 */
 	public double[] getUpperBounds() {
 		double[] upper = null;
