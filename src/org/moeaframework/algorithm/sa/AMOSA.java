@@ -374,12 +374,16 @@ public class AMOSA extends AbstractSimulatedAnnealingAlgorithm {
 	 * @param r the range of each objective
 	 * @return the calculated delta dominance value
 	 */
-	private double calculateDeltaDominance(Solution solutionA, Solution solutionB, double[] r) {
-		double deltaDominance = 0.0;
+	protected double calculateDeltaDominance(Solution solutionA, Solution solutionB, double[] r) {
+		double deltaDominance = 1.0;
 
 		for (int i = 0; i < solutionA.getNumberOfObjectives(); i++) {
-			deltaDominance *= Math.abs(solutionA.getObjective(i).getCanonicalValue() -
-					solutionB.getObjective(i).getCanonicalValue()) / r[i];
+			double delta = Math.abs(solutionA.getObjective(i).getCanonicalValue() -
+					solutionB.getObjective(i).getCanonicalValue());
+			
+			if (delta >= Settings.EPS) { 
+				deltaDominance *= delta / r[i];
+			}
 		}
 
 		return deltaDominance;
