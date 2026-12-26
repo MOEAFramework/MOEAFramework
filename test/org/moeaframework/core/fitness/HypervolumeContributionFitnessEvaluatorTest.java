@@ -20,9 +20,9 @@ package org.moeaframework.core.fitness;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.core.attribute.Fitness;
+import org.moeaframework.core.indicator.DirectionTestUtils;
 import org.moeaframework.core.population.Population;
 import org.moeaframework.mock.MockRealProblem;
-import org.moeaframework.core.indicator.DirectionTestUtils;
 
 /**
  * All points are given in minimized form, with the sign flipped for any maximized objective, so every combination of
