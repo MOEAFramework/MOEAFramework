@@ -24,7 +24,7 @@ import org.moeaframework.core.Settings;
  */
 public class Maximize extends AbstractObjective {
 	
-	private static final long serialVersionUID = -7464482549220819352L;
+	private static final long serialVersionUID = 8513093636138032129L;
 
 	/**
 	 * Constructs a new, anonymous maximized objective.
