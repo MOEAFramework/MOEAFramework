@@ -22,7 +22,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.apache.commons.math3.linear.Array2DRowRealMatrix;
-import org.apache.commons.math3.linear.LUDecomposition;
 import org.apache.commons.math3.linear.MatrixUtils;
 import org.apache.commons.math3.linear.RealMatrix;
 import org.moeaframework.core.PRNG;
@@ -410,23 +409,25 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 						RealMatrix A = new Array2DRowRealMatrix(problem.getNumberOfObjectives(),
 								problem.getNumberOfObjectives());
 						
+						// offset by ideal point so result is not dependent on the absolute location of the front
 						for (int i = 0; i < problem.getNumberOfObjectives(); i++) {
 							b.setEntry(i, 0, 1.0);
 	
 							for (int j = 0; j < problem.getNumberOfObjectives(); j++) {
-								A.setEntry(i, j, extremePoints.get(i).getObjective(j).getCanonicalValue());
+								A.setEntry(i, j, extremePoints.get(i).getObjective(j).getCanonicalValue() -
+										idealPoint[j]);
 							}
 						}
 	
-						double numerator = new LUDecomposition(A).getDeterminant();
-						b.scalarMultiply(numerator);
 						RealMatrix normal = MatrixUtils.inverse(A).multiply(b);
 						
 						for (int i = 0; i < problem.getNumberOfObjectives(); i++) {
-							intercepts[i] = numerator / normal.getEntry(i, 0);
+							double intercept = 1.0 / normal.getEntry(i, 0);
 							
-							if (intercepts[i] <= 0 || Double.isNaN(intercepts[i]) || Double.isInfinite(intercepts[i])) {
+							if (intercept <= 0.0 || !Double.isFinite(intercept)) {
 								intercepts[i] = extremePoints.get(i).getObjective(i).getCanonicalValue();
+							} else {
+								intercepts[i] = idealPoint[i] + intercept;
 							}
 						}
 					} catch (RuntimeException e) {

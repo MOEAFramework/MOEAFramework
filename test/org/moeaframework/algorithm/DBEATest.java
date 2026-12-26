@@ -23,7 +23,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.moeaframework.Assert;
+import org.moeaframework.TestEnvironment;
 import org.moeaframework.core.Solution;
+import org.moeaframework.core.objective.Maximize;
 import org.moeaframework.core.population.Population;
 import org.moeaframework.mock.MockRealProblem;
 import org.moeaframework.mock.MockSolution;
@@ -183,6 +185,54 @@ public class DBEATest {
 		Assert.assertFalse(algorithm.checkDomination(MockSolution.of().withObjectives(0.5, 0.5)));
 		Assert.assertFalse(algorithm.checkDomination(MockSolution.of().withObjectives(1.0, 0.0)));
 		Assert.assertFalse(algorithm.checkDomination(MockSolution.of().withObjectives(0.25, 0.25).withConstraintViolation()));
+	}
+	
+	@Test
+	public void testIntercepts() {
+		algorithm.initialize();
+		algorithm.getPopulation().clear();
+		
+		algorithm.getPopulation().addAll(List.of(
+				MockSolution.of(problem).withObjectives(2.0, 0.0),
+				MockSolution.of(problem).withObjectives(0.0, 3.0)));
+		
+		algorithm.initializeIdealPointAndIntercepts();
+		algorithm.updateIdealPointAndIntercepts(MockSolution.of(problem).withObjectives(1.0, 1.2));
+
+		Assert.assertArrayEquals(new double[] { 0.0, 0.0 }, algorithm.idealPoint, TestEnvironment.HIGH_PRECISION);
+		Assert.assertArrayEquals(new double[] { 2.0, 3.0 }, algorithm.intercepts, TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testInterceptsWithTranslatedFront() {
+		algorithm.initialize();
+		algorithm.getPopulation().clear();
+		
+		algorithm.getPopulation().addAll(List.of(
+				MockSolution.of(problem).withObjectives(7.0, -4.0),
+				MockSolution.of(problem).withObjectives(5.0, -1.0)));
+		
+		algorithm.initializeIdealPointAndIntercepts();
+		algorithm.updateIdealPointAndIntercepts(MockSolution.of(problem).withObjectives(6.0, -2.8));
+
+		Assert.assertArrayEquals(new double[] { 5.0, -4.0 }, algorithm.idealPoint, TestEnvironment.HIGH_PRECISION);
+		Assert.assertArrayEquals(new double[] { 7.0, -1.0 }, algorithm.intercepts, TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testInterceptsWithMaximizedObjectives() {
+		algorithm.initialize();
+		algorithm.getPopulation().clear();
+		
+		algorithm.getPopulation().addAll(List.of(
+				MockSolution.of(problem).withObjectives(Maximize.value().withValue(8.0), Maximize.value().withValue(10.0)),
+				MockSolution.of(problem).withObjectives(Maximize.value().withValue(10.0), Maximize.value().withValue(7.0))));
+		
+		algorithm.initializeIdealPointAndIntercepts();
+		algorithm.updateIdealPointAndIntercepts(MockSolution.of(problem).withObjectives(Maximize.value().withValue(9.0), Maximize.value().withValue(8.8)));
+
+		Assert.assertArrayEquals(new double[] { -10.0, -10.0 }, algorithm.idealPoint, TestEnvironment.HIGH_PRECISION);
+		Assert.assertArrayEquals(new double[] { -8.0, -7.0 }, algorithm.intercepts, TestEnvironment.HIGH_PRECISION);
 	}
 
 }
