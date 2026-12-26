@@ -88,6 +88,11 @@ public class MaximizeTest {
 		Assert.assertEquals(new NormalizedObjective(null, 0.0), Maximize.value().withValue(5.0).normalize(5.0, 5.0));
 	}
 	
+	@Test(expected = IllegalArgumentException.class)
+	public void testNormalizeInvalidBounds() {
+		Maximize.value().withValue(0.5).normalize(1.0, 0.0);
+	}
+	
 	@Test
 	public void testApplyWeight() {
 		Assert.assertEquals(0.5, Maximize.value().withValue(-1.0).applyWeight(0.5));

@@ -70,12 +70,14 @@ public class Maximize extends AbstractObjective {
 	
 	@Override
 	public NormalizedObjective normalize(double minimum, double maximum) {
+		double normalizedValue = Objective.normalize(getValue(), minimum, maximum);
+		
 		// use same degenerate value as Minimize so their canonical values match
 		if (maximum - minimum < Settings.EPS) {
 			return new NormalizedObjective(name, 0.0);
 		}
 
-		return new NormalizedObjective(name, 1.0 - Objective.normalize(getValue(), minimum, maximum));
+		return new NormalizedObjective(name, 1.0 - normalizedValue);
 	}
 	
 	@Override
