@@ -149,7 +149,7 @@ public class DBEATest {
 		Population population = new Population(List.of(solution1, solution2, solution3, solution4, solution5,
 				solution6, solution7));
 		
-		Population result = algorithm.corner_sort(population);
+		Population result = algorithm.cornerSort(population);
 		
 		Assert.assertEquals(4, result.size());
 		Assert.assertTrue(result.containsAll(List.of(solution1, solution5, solution6, solution7)));
@@ -168,7 +168,7 @@ public class DBEATest {
 		Population population = new Population(List.of(solution1, solution2, solution3, solution4, solution5,
 				solution6, solution7));
 		
-		Population result = algorithm.corner_sort(population);
+		Population result = algorithm.cornerSort(population);
 		
 		Assert.assertEquals(4, result.size());
 		Assert.assertTrue(result.containsAll(List.of(solution1, solution2, solution4, solution5)));

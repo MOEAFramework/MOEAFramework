@@ -184,7 +184,7 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 		Population feasibleSolutions = getFeasibleSolutions(getPopulation());
 		
 		if (feasibleSolutions.size() >= 2*problem.getNumberOfObjectives()) {
-			corner = corner_sort(feasibleSolutions);
+			corner = cornerSort(feasibleSolutions);
 		}
 	}
 	
@@ -476,7 +476,7 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 		// update the corners if necessary
 		if (corner != null && child.isFeasible()) {
 			corner.add(child);
-			corner = corner_sort(corner);
+			corner = cornerSort(corner);
 		}
 
 		double[] f2 = normalizedObjectives(child);
@@ -519,7 +519,7 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 	 * @param population the population
 	 * @return the 2*M corner solutions
 	 */
-	Population corner_sort(Population population) {
+	Population cornerSort(Population population) {
 		Population unique = new Population();
 		Population duplicates = new Population();
 		
