@@ -25,10 +25,21 @@ public class MaximizeTest {
 	
 	@Test
 	public void testCopy() {
-		Maximize expected = Maximize.value();
+		Maximize expected = new Maximize(null, 0.25);
 		Maximize actual = expected.copy();
 		
 		Assert.assertNotSame(expected, actual);
+		Assert.assertNull(actual.getName());
+		Assert.assertEquals(expected.getValue(), actual.getValue(), TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testCopyWithName() {
+		Maximize expected = new Maximize("foo", 0.25);
+		Maximize actual = expected.copy();
+		
+		Assert.assertNotSame(expected, actual);
+		Assert.assertEquals(expected.getName(), actual.getName());
 		Assert.assertEquals(expected.getValue(), actual.getValue(), TestEnvironment.HIGH_PRECISION);
 	}
 	
@@ -62,7 +73,7 @@ public class MaximizeTest {
 	
 	@Test(expected = IllegalArgumentException.class)
 	public void testCompareToDifferentType() {
-		Assert.assertEquals(-1, Maximize.value().withValue(1.0).compareTo(Minimize.value().withValue(2.0)));
+		Maximize.value().withValue(1.0).compareTo(Minimize.value().withValue(2.0));
 	}
 	
 	@Test

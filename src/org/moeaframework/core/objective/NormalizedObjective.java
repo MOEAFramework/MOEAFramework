@@ -27,6 +27,13 @@ public class NormalizedObjective extends Minimize {
 	private static final long serialVersionUID = 1030777861399215909L;
 	
 	/**
+	 * Constructs a new, anonymous normalized objective.
+	 */
+	public NormalizedObjective() {
+		super();
+	}
+	
+	/**
 	 * Constructs a new normalized objective.
 	 * 
 	 * @param name the objective name

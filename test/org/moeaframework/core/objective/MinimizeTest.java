@@ -25,10 +25,21 @@ public class MinimizeTest {
 	
 	@Test
 	public void testCopy() {
-		Minimize expected = Minimize.value();
+		Minimize expected = new Minimize(null, 0.25);
 		Minimize actual = expected.copy();
 		
 		Assert.assertNotSame(expected, actual);
+		Assert.assertNull(actual.getName());
+		Assert.assertEquals(expected.getValue(), actual.getValue(), TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testCopyWithName() {
+		Minimize expected = new Minimize("foo", 0.25);
+		Minimize actual = expected.copy();
+		
+		Assert.assertNotSame(expected, actual);
+		Assert.assertEquals(expected.getName(), actual.getName());
 		Assert.assertEquals(expected.getValue(), actual.getValue(), TestEnvironment.HIGH_PRECISION);
 	}
 	
@@ -62,7 +73,7 @@ public class MinimizeTest {
 	
 	@Test(expected = IllegalArgumentException.class)
 	public void testCompareToDifferentType() {
-		Assert.assertEquals(-1, Minimize.value().withValue(1.0).compareTo(Maximize.value().withValue(2.0)));
+		Minimize.value().withValue(1.0).compareTo(Maximize.value().withValue(2.0));
 	}
 	
 	@Test
