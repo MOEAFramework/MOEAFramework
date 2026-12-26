@@ -335,10 +335,10 @@ public class ReferencePointNondominatedSortingPopulation extends NondominatedSor
 			Arrays.fill(intercepts, Double.NEGATIVE_INFINITY);
 			
 			for (Solution solution : this) {
+				double[] objectives = NormalizedObjectives.getAttribute(solution);
+				
 				for (int i = 0; i < numberOfObjectives; i++) {
-					intercepts[i] = Math.max(
-							Math.max(intercepts[i], Settings.EPS),
-							solution.getObjective(i).getCanonicalValue());
+					intercepts[i] = Math.max(Math.max(intercepts[i], Settings.EPS), objectives[i]);
 				}
 			}
 		}

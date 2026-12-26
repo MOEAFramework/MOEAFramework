@@ -26,6 +26,7 @@ import org.moeaframework.core.Solution;
 import org.moeaframework.core.attribute.Niche;
 import org.moeaframework.core.attribute.NicheDistance;
 import org.moeaframework.core.attribute.NormalizedObjectives;
+import org.moeaframework.core.objective.Maximize;
 import org.moeaframework.mock.MockSolution;
 import org.moeaframework.util.weights.NormalBoundaryDivisions;
 
@@ -140,6 +141,27 @@ public class ReferencePointNondominatedSortingPopulationTest {
 		
 		Assert.assertEquals(0.5, intercepts[0], TestEnvironment.HIGH_PRECISION);
 		Assert.assertEquals(0.5, intercepts[1], TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testCalculateInterceptsWhenDegenerate() {
+		ReferencePointNondominatedSortingPopulation population = new ReferencePointNondominatedSortingPopulation(2,
+				new NormalBoundaryDivisions(4));
+		
+		// collinear points produce a singular matrix
+		population.add(MockSolution.of().withObjectives(Maximize.value().withValue(5.0), Maximize.value().withValue(5.0)));
+		population.add(MockSolution.of().withObjectives(Maximize.value().withValue(5.0), Maximize.value().withValue(5.0)));
+		population.add(MockSolution.of().withObjectives(Maximize.value().withValue(4.0), Maximize.value().withValue(4.0)));
+		population.add(MockSolution.of().withObjectives(Maximize.value().withValue(3.0), Maximize.value().withValue(3.0)));
+		
+		population.updateIdealPoint();
+		population.translateByIdealPoint();
+		
+		// the translated nadir point is (2.0, 2.0)
+		double[] intercepts = population.calculateIntercepts();
+		
+		Assert.assertEquals(2.0, intercepts[0], TestEnvironment.HIGH_PRECISION);
+		Assert.assertEquals(2.0, intercepts[1], TestEnvironment.HIGH_PRECISION);
 	}
 	
 	@Test
