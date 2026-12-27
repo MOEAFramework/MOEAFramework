@@ -209,6 +209,24 @@ public class SolveTest extends AbstractToolTest {
 	}
 	
 	@Test
+	public void testParseObjectivesWithNames() throws ParseException {
+		CommandLine commandLine = createCommandLine(
+				"--objectives", "Min(\"cost\");Max(total profit)");
+		
+		List<Objective> objectives = solve.parseObjectives(commandLine);
+		Assert.assertEquals(2, objectives.size());
+		Assert.assertInstanceOf(Minimize.class, objectives.get(0));
+		Assert.assertEquals("cost", objectives.get(0).getName());
+		Assert.assertInstanceOf(Maximize.class, objectives.get(1));
+		Assert.assertEquals("total profit", objectives.get(1).getName());
+	}
+	
+	@Test(expected = FrameworkException.class)
+	public void testParseObjectiveWithInvalidName() throws ParseException {
+		solve.parseObjectives(createCommandLine("--objectives", "Max(1x)"));
+	}
+	
+	@Test
 	public void testParseConstraintsWithMissingOption() throws ParseException {
 		CommandLine commandLine = createCommandLine();
 		
@@ -269,6 +287,26 @@ public class SolveTest extends AbstractToolTest {
 		Assert.assertInstanceOf(Outside.class, constraints.get(7));
 		Assert.assertEquals(9.0, ((Outside)constraints.get(7)).getLower());
 		Assert.assertEquals(10.0, ((Outside)constraints.get(7)).getUpper());
+	}
+	
+	@Test
+	public void testParseConstraintsWithNames() throws ParseException {
+		CommandLine commandLine = createCommandLine(
+				"--constraints", "LEQ(\"cost\",1000);GEQ(overall score,6.0)");
+		
+		List<Constraint> constraints = solve.parseConstraints(commandLine);
+		Assert.assertEquals(2, constraints.size());
+		Assert.assertInstanceOf(LessThanOrEqual.class, constraints.get(0));
+		Assert.assertEquals("cost", constraints.get(0).getName());
+		Assert.assertEquals(1000, ((LessThanOrEqual)constraints.get(0)).getThreshold());
+		Assert.assertInstanceOf(GreaterThanOrEqual.class, constraints.get(1));
+		Assert.assertEquals("overall score", constraints.get(1).getName());
+		Assert.assertEquals(6.0, ((GreaterThanOrEqual)constraints.get(1)).getThreshold());
+	}
+	
+	@Test(expected = FrameworkException.class)
+	public void testParseConstraintWithInvalidName() throws ParseException {
+		solve.parseConstraints(createCommandLine("--constraints", "LEQ(1x)"));
 	}
 
 	@Test

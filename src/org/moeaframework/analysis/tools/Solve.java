@@ -65,6 +65,7 @@ import org.moeaframework.problem.ExternalProblem;
 import org.moeaframework.problem.ExternalProblem.Builder;
 import org.moeaframework.problem.Problem;
 import org.moeaframework.util.cli.CommandLineUtility;
+import org.moeaframework.util.io.Tokenizer;
 
 /**
  * Command line utility for solving an optimization problem using any of the supported optimization algorithms.  This
@@ -229,7 +230,7 @@ public class Solve extends CommandLineUtility {
 			identifier = aliases.get(identifier).getName();
 		}
 		
-		T result = Defined.createInstance(returnType, identifier + (args == null ? "" : "(" + args + ")"));
+		T result = Defined.createInstance(returnType, identifier + (args == null ? "" : "(" + quoteNames(args) + ")"));
 		
 		if (result == null) {
 			throw new ParseException("Invalid definition for " + returnType.getSimpleName() +
@@ -237,6 +238,31 @@ public class Solve extends CommandLineUtility {
 		}
 		
 		return result;
+	}
+	
+	private String quoteNames(String args) {
+		Tokenizer tokenizer = new Tokenizer();
+		tokenizer.setDelimiter(',');
+		
+		Pattern pattern = Pattern.compile("[a-zA-Z_][a-zA-Z0-9_ .\\-]*");
+		
+		String[] tokens = tokenizer.decodeToArray(args);
+		
+		for (int i = 0; i < tokens.length; i++) {
+			String token = tokens[i].trim();
+			
+			try {
+				Defined.parseArgument(token);
+			} catch (IllegalArgumentException e) {
+				if (pattern.matcher(token).matches()) {
+					token = '"' + token + '"';
+				}
+			}
+			
+			tokens[i] = token;
+		}
+		
+		return String.join(",", tokens);
 	}
 	
 	private <T> List<T> parseSpecifications(CommandLine commandLine, String option, Class<? extends T> returnType,
