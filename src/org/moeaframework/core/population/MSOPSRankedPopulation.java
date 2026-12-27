@@ -327,8 +327,10 @@ public class MSOPSRankedPopulation extends Population {
 			Solution solution = get(i);
 			
 			if (solution.violatesConstraints()) {
-				for (int j = 0; j < T; j++) {
-					scores[i][j] += penaltyFunction.calculate(solution);
+				double penalty = penaltyFunction.calculate(solution);
+				
+				for (int j = 0; j < 2*T; j++) {
+					scores[i][j] += penalty;
 				}
 			}
 		}

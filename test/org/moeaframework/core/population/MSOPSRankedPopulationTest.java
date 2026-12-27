@@ -248,5 +248,26 @@ public class MSOPSRankedPopulationTest {
 			Assert.assertArrayEquals(population.ranks[i], loaded.ranks[i]);
 		}
 	}
+	
+	@Test
+	public void testInfeasibleSolutionsAreRankedWorst() {
+		MSOPSRankedPopulation population = new MSOPSRankedPopulation(weights);
+
+		for (double[] point : points) {
+			population.add(MockSolution.of().withObjectives(point));
+		}
+		
+		Solution infeasible = MockSolution.of().withObjectives(-0.5, -0.5).withConstraintViolation();
+		population.add(infeasible);
+		population.update();
+		
+		for (Solution solution : population) {
+			if (solution == infeasible) {
+				Assert.assertEquals(points.size(), Rank.getAttribute(infeasible));
+			} else {
+				Assert.assertLessThan(Rank.getAttribute(solution), Rank.getAttribute(infeasible));
+			}
+		}
+	}
 
 }
