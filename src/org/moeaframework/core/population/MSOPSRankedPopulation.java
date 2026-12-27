@@ -265,6 +265,29 @@ public class MSOPSRankedPopulation extends Population {
 		
 		return result;
 	}
+	
+	/**
+	 * Calculates the ideal point of this population using the canonical objective values.
+	 * 
+	 * @return the ideal point, or {@code null} if the population is empty
+	 */
+	private double[] calculateIdealPoint() {
+		double[] idealPoint = null;
+		
+		for (int i = 0; i < size(); i++) {
+			double[] objectives = get(i).getCanonicalObjectiveValues();
+			
+			if (idealPoint == null) {
+				idealPoint = objectives;
+			} else {
+				for (int j = 0; j < idealPoint.length; j++) {
+					idealPoint[j] = Math.min(idealPoint[j], objectives[j]);
+				}
+			}
+		}
+		
+		return idealPoint;
+	}
 
 	/**
 	 * Updates the rank attribute of all solutions in this population using the MSOPS ranking method.  This method will
@@ -283,13 +306,16 @@ public class MSOPSRankedPopulation extends Population {
 		ranks = new int[P][2*T];
 		sortedRanks = new int[P][];
 		
+		// scores are relative to the ideal point (canonical)
+		double[] idealPoint = calculateIdealPoint();
+		
 		// first compute the raw score
 		for (int i = 0; i < P; i++) {
 			Solution solution = get(i);
 			
 			for (int j = 0; j < T; j++) {
-				scores[i][j] = MinMaxObjectiveComparator.calculate(solution, weights[j]);
-				scores[i][j+T] = VectorAngleDistanceScalingComparator.calculate(solution, weights[j], 100.0);
+				scores[i][j] = MinMaxObjectiveComparator.calculate(solution, weights[j], idealPoint);
+				scores[i][j+T] = VectorAngleDistanceScalingComparator.calculate(solution, weights[j], 100.0, idealPoint);
 				maxScore = Math.max(maxScore, Math.max(scores[i][j], scores[i][j+T]));
 			}
 		}
