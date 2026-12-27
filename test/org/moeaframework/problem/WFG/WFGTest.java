@@ -21,6 +21,7 @@ import org.junit.Ignore;
 import org.moeaframework.Assert;
 import org.moeaframework.Assume;
 import org.moeaframework.TestEnvironment;
+import org.moeaframework.core.Solution;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.core.population.NondominatedPopulation.DuplicateMode;
 import org.moeaframework.core.spi.ProblemFactory;
@@ -28,7 +29,7 @@ import org.moeaframework.problem.ProblemTest;
 
 @Ignore("Abstract test class")
 public abstract class WFGTest extends ProblemTest {
-	
+
 	protected void testGenerate(String problemName) {
 		WFG problem = (WFG)ProblemFactory.getInstance().getProblem(problemName);
 		NondominatedPopulation result = new NondominatedPopulation(DuplicateMode.ALLOW_DUPLICATES);
@@ -36,7 +37,7 @@ public abstract class WFGTest extends ProblemTest {
 		for (int i = 0; i < TestEnvironment.SAMPLES; i++) {
 			result.add(problem.generate());
 		}
-		
+
 		if (problem instanceof WFG2) {
 			Assume.skip("WFG2 is disjoint and can generate dominated solutions");
 		} else if (problem instanceof WFG4) {
@@ -53,6 +54,24 @@ public abstract class WFGTest extends ProblemTest {
 			Assert.assertGreaterThanOrEqual(result.size(), TestEnvironment.SAMPLES - 1);
 		} else {
 			Assert.assertEquals(result.size(), TestEnvironment.SAMPLES);
+		}
+
+		// WFG4 - 9 are all ellipsoids
+		if (problem instanceof WFG4 ||
+				problem instanceof WFG5 ||
+				problem instanceof WFG6 ||
+				problem instanceof WFG7 ||
+				problem instanceof WFG8 ||
+				problem instanceof WFG9) {
+			for (Solution solution : result) {
+				double radius = 0.0;
+
+				for (int j = 0; j < solution.getNumberOfObjectives(); j++) {
+					radius += Math.pow(solution.getObjectiveValue(j) / (2.0 * (j + 1)), 2.0);
+				}
+
+				Assert.assertEquals(1.0, radius, TestEnvironment.HIGH_PRECISION);
+			}
 		}
 	}
 
