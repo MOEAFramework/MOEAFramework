@@ -31,6 +31,7 @@ import org.moeaframework.core.fitness.HypervolumeContributionFitnessEvaluator;
 import org.moeaframework.core.fitness.HypervolumeFitnessEvaluator;
 import org.moeaframework.mock.MockRealProblem;
 import org.moeaframework.problem.Problem;
+import org.moeaframework.problem.DTLZ.DTLZ2;
 
 @RunWith(CIRunner.class)
 public class SMSEMOATest extends AlgorithmTest {
@@ -88,6 +89,17 @@ public class SMSEMOATest extends AlgorithmTest {
 		SMSEMOA algorithm = new SMSEMOA(problem);
 		
 		algorithm.applyConfiguration(TypedProperties.of("indicator", "foo"));
+	}
+	
+	@Test
+	public void testHandlesDegenerateFronts() {
+		Problem problem = new DTLZ2(2);
+		SMSEMOA algorithm = new SMSEMOA(problem);
+		algorithm.applyConfiguration(TypedProperties.of("indicator", "hypervolume"));
+		algorithm.setInitialPopulationSize(20);
+		algorithm.run(500);
+		
+		Assert.assertFalse(algorithm.getResult().isEmpty());
 	}
 
 }

@@ -17,10 +17,12 @@
  */
 package org.moeaframework.core.fitness;
 
+import java.util.List;
+
 import org.moeaframework.core.FrameworkException;
+import org.moeaframework.core.Settings;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.attribute.Fitness;
-import org.moeaframework.core.indicator.Normalizer;
 import org.moeaframework.core.population.Population;
 import org.moeaframework.problem.Problem;
 
@@ -97,8 +99,7 @@ public abstract class IndicatorFitnessEvaluator implements FitnessEvaluator {
 	
 	@Override
 	public void evaluate(Population population) {
-		Normalizer normalizer = new Normalizer(population);
-		Population normalizedPopulation = normalizer.normalize(population);
+		List<Solution> normalizedPopulation = FitnessNormalization.normalize(population);
 
 		// compute fitness components
 		fitcomp = new double[population.size()][population.size()];
@@ -112,6 +113,11 @@ public abstract class IndicatorFitnessEvaluator implements FitnessEvaluator {
 					maxAbsIndicatorValue = Math.abs(fitcomp[i][j]);
 				}
 			}
+		}
+		
+		// guard against division by 0
+		if (maxAbsIndicatorValue < Settings.EPS) {
+			maxAbsIndicatorValue = 1.0;
 		}
 
 		// calculate fitness from fitness components

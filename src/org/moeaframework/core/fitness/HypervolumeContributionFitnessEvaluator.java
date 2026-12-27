@@ -23,10 +23,9 @@ import java.util.List;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.attribute.Fitness;
 import org.moeaframework.core.indicator.PISAHypervolume;
-import org.moeaframework.core.objective.NormalizedObjective;
+import org.moeaframework.core.objective.Objective;
 import org.moeaframework.core.population.Population;
 import org.moeaframework.problem.Problem;
-import org.moeaframework.util.validate.Validate;
 
 /**
  * Assigns the fitness of solutions based on their contribution to the overall hypervolume.
@@ -98,28 +97,14 @@ public class HypervolumeContributionFitnessEvaluator implements FitnessEvaluator
 	 * @return the normalized solutions
 	 */
 	private List<Solution> normalize(Population population) {
-		if (population.size() < 2) {
-			Validate.that("population", population)
-				.fails("Requires at least two solutions to compute bounds for normalization");
-		}
+		List<Solution> result = FitnessNormalization.normalize(population);
 		
-		double[] min = population.getLowerBounds();
-		double[] max = population.getUpperBounds();
-		List<Solution> result = new ArrayList<>();
-		
-		for (Solution solution : population) {
-			Solution newSolution = solution.copy();
-			
-			for (int i = 0; i < problem.getNumberOfObjectives(); i++) {
-				NormalizedObjective obj = newSolution.getObjective(i).normalize(min[i], max[i]);
-
+		for (Solution solution : result) {
+			for (int i = 0; i < solution.getNumberOfObjectives(); i++) {
 				// invert since the hypervolume calculation expects larger values to be better
-				obj.setValue(1.0 - obj.getValue() + offset);
-
-				newSolution.setObjective(i, obj);
+				Objective objective = solution.getObjective(i);
+				objective.setValue(1.0 - objective.getValue() + offset);
 			}
-
-			result.add(newSolution);
 		}
 		
 		return result;
