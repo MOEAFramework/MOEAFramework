@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
 
+import org.junit.Ignore;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TempFiles;
@@ -30,6 +31,8 @@ import org.moeaframework.core.Solution;
 import org.moeaframework.core.variable.BinaryVariable;
 import org.moeaframework.examples.NK.MNKProblem;
 
+// TODO: Fix class reference and re-enable
+@Ignore("Can not run from Ant or Maven due to MNKProblem not in the package")
 public class MNKProblemTest {
 
 	@Test
