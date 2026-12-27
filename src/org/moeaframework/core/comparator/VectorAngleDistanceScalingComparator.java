@@ -17,6 +17,7 @@
  */
 package org.moeaframework.core.comparator;
 
+import org.moeaframework.core.Settings;
 import org.moeaframework.core.Solution;
 import org.moeaframework.util.Vector;
 
@@ -74,6 +75,10 @@ public class VectorAngleDistanceScalingComparator extends AbstractAggregateObjec
 	/**
 	 * Computes the vector angle distance scaling aggregate value of the solution.  One weight should be given for
 	 * each objective.
+	 * <p>
+	 * This version assumes the ideal point is at the origin (0, ..., 0).  If the objectives can be negative, such as
+	 * when maximizing objectives with positive values (negative canonical values), the angle is not meaningful.  Use
+	 * {@link #calculate(Solution, double[], double, double[])} instead to translate the ideal point to the origin.
 	 * 
 	 * @param solution the solution
 	 * @param weights the weight vector
@@ -81,16 +86,36 @@ public class VectorAngleDistanceScalingComparator extends AbstractAggregateObjec
 	 * @return the fitness, where smaller values are preferred
 	 */
 	public static final double calculate(Solution solution, double[] weights, double q) {
-		double[] objectives = solution.getCanonicalObjectiveValues();
+		return calculate(solution, weights, q, Vector.of(weights.length, 0.0));
+	}
+	
+	/**
+	 * Computes the vector angle distance scaling aggregate value of the solution, measured relative to the given ideal
+	 * point.
+	 * 
+	 * @param solution the solution
+	 * @param weights the weight vector
+	 * @param q factor for scaling the effects of the angle
+	 * @param idealPoint the ideal point (canonical) that is translated to the origin
+	 * @return the fitness, where smaller values are preferred
+	 */
+	public static final double calculate(Solution solution, double[] weights, double q, double[] idealPoint) {
+		double[] objectives = Vector.subtract(solution.getCanonicalObjectiveValues(), idealPoint);
 		double magnitude = Vector.magnitude(objectives);
+		
+		// return if solution is at the ideal point, since the angle is undefined
+		if (magnitude < Settings.EPS) {
+			return 0.0;
+		}
+		
 		double cosine = Vector.dot(weights, Vector.divide(objectives, magnitude));
 		
 		// prevent numerical error
 		if (cosine > 1.0) {
 			cosine = 1.0;
 		}
-		
-		return magnitude / (Math.pow(cosine, q)+0.01);
+				
+		return magnitude / (Math.pow(cosine, q) + 0.01);
 	}
 
 	
