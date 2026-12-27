@@ -454,7 +454,7 @@ public class MOEAD extends AbstractAlgorithm implements Configurable {
 		}
 
 		for (int i = 0; i < initialSolutions.length; i++) {
-			population.get(i).setFitness(fitness(population.get(i).getSolution(), population.get(i).getWeights()));
+			population.get(i).setPreviousSolution(population.get(i).getSolution());
 		}
 	}
 
@@ -661,8 +661,8 @@ public class MOEAD extends AbstractAlgorithm implements Configurable {
 	 */
 	protected void updateUtility() {
 		for (Individual individual : population) {
-			double oldFitness = individual.getFitness();
-			double newFitness = fitness(individual.getSolution(), idealPoint);
+			double oldFitness = fitness(individual.getPreviousSolution(), individual.getWeights());
+			double newFitness = fitness(individual.getSolution(), individual.getWeights());
 			double relativeDecrease = (oldFitness - newFitness) / oldFitness;
 
 			if (relativeDecrease > 0.001) {
@@ -672,7 +672,7 @@ public class MOEAD extends AbstractAlgorithm implements Configurable {
 				individual.setUtility(utility);
 			}
 
-			individual.setFitness(newFitness);
+			individual.setPreviousSolution(individual.getSolution());
 		}
 	}
 
@@ -745,9 +745,10 @@ public class MOEAD extends AbstractAlgorithm implements Configurable {
 		private double utility;
 
 		/**
-		 * The cached fitness of the solution currently occupying this individual when the utility was last updated.
+		 * The solution that previously occupied this individual at the last utility update.  This is needed to
+		 * re-evaluate the fitness with updated ideal points.
 		 */
-		private double fitness;
+		private Solution previousSolution;
 
 		/**
 		 * Constructs an individual with the specified Chebyshev weights.
@@ -825,24 +826,21 @@ public class MOEAD extends AbstractAlgorithm implements Configurable {
 		}
 
 		/**
-		 * Returns the cached fitness of the solution currently occupying this individual when the utility was last
-		 * updated.
+		 * Returns the solution that previously occupied this individual at the last utility update.
 		 * 
-		 * @return the cached fitness of the solution currently occupying this individual when the utility was last
-		 *         updated
+		 * @return the solution that previously occupied this individual at the last utility update
 		 */
-		public double getFitness() {
-			return fitness;
+		public Solution getPreviousSolution() {
+			return previousSolution;
 		}
 
 		/**
-		 * Sets the cached fitness of the solution currently occupying this individual when the utility is updated.
+		 * Sets the solution that previously occupied this individual at the last utility update.
 		 * 
-		 * @param fitness the new fitness of the solution currently occupying this individual when the utility is
-		 *        updated
+		 * @param previousSolution the solution that previously occupied this individual at the last utility update
 		 */
-		public void setFitness(double fitness) {
-			this.fitness = fitness;
+		public void setPreviousSolution(Solution previousSolution) {
+			this.previousSolution = previousSolution;
 		}
 
 	}
