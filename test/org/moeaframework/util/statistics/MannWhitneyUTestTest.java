@@ -101,4 +101,34 @@ public class MannWhitneyUTestTest {
 		Assert.assertFalse(test.test(0.01));
 	}
 
+	/**
+	 * With more than 20 samples, the normal approximation must be two-tailed, the same as the tables used for smaller
+	 * samples.  The two-tailed critical value for alpha=0.05 is 1.96 and for alpha=0.10 is 1.645.
+	 */
+	@Test
+	public void testNormalApproximationIsTwoTailed() {
+		// U = 325, z = -1.85, p = 0.065
+		MannWhitneyUTest test1 = createShiftedSamples(30, 4.5);
+		Assert.assertFalse(test1.test(0.05));
+		Assert.assertEquals(325, test1.lastU, TestEnvironment.HIGH_PRECISION);
+		Assert.assertTrue(test1.test(0.10));
+
+		// U = 300, z = -2.22, p = 0.027
+		MannWhitneyUTest test2 = createShiftedSamples(30, 5.5);
+		Assert.assertTrue(test2.test(0.05));
+		Assert.assertEquals(300, test2.lastU, TestEnvironment.HIGH_PRECISION);
+		Assert.assertFalse(test2.test(0.01));
+	}
+
+	private MannWhitneyUTest createShiftedSamples(int n, double shift) {
+		MannWhitneyUTest test = new MannWhitneyUTest();
+
+		for (int i = 0; i < n; i++) {
+			test.add(i, 0);
+			test.add(i + shift, 1);
+		}
+
+		return test;
+	}
+
 }

@@ -68,4 +68,33 @@ public class WilcoxonSignedRanksTestTest {
 		Assert.assertFalse(test.test(0.05));
 	}
 
+	/**
+	 * With more than 50 samples, the normal approximation must be two-tailed, the same as the tables used for smaller
+	 * samples.  The two-tailed critical value for alpha=0.05 is 1.96 and for alpha=0.10 is 1.645.
+	 */
+	@Test
+	public void testNormalApproximationIsTwoTailed() {
+		// T = 666, z = -1.83, p = 0.067
+		WilcoxonSignedRanksTest test1 = createSignedSamples(60, 36);
+		Assert.assertFalse(test1.test(0.05));
+		Assert.assertEquals(666, test1.lastT, 0.001);
+		Assert.assertTrue(test1.test(0.10));
+
+		// T = 630, z = -2.10, p = 0.036
+		WilcoxonSignedRanksTest test2 = createSignedSamples(60, 35);
+		Assert.assertTrue(test2.test(0.05));
+		Assert.assertEquals(630, test2.lastT, 0.001);
+		Assert.assertFalse(test2.test(0.01));
+	}
+
+	private WilcoxonSignedRanksTest createSignedSamples(int n, int numberOfNegatives) {
+		WilcoxonSignedRanksTest test = new WilcoxonSignedRanksTest(0.0);
+
+		for (int i = 1; i <= n; i++) {
+			test.add(i <= numberOfNegatives ? -i : i);
+		}
+
+		return test;
+	}
+
 }
