@@ -371,7 +371,8 @@ public class Indicators implements Function<NondominatedPopulation, Indicators.I
 	
 	/**
 	 * Configures the hypervolume metric using the given reference point.  The hypervolume is then measured
-	 * between the Pareto front and this reference point.
+	 * between the Pareto front and this reference point.  The reference point is the worst value in each objective
+	 * (i.e., the upper bound for minimized objectives and the lower bound for maximized objectives).
 	 * 
 	 * @param referencePoint the reference point
 	 * @return a reference to this object so calls can be chained together
@@ -383,7 +384,8 @@ public class Indicators implements Function<NondominatedPopulation, Indicators.I
 	}
 	
 	/**
-	 * Configures the hypervolume metric using the given minimum and maximum bounds of the Pareto set.
+	 * Configures the hypervolume metric using the given minimum and maximum bounds of the Pareto set.  These are the
+	 * numerically smallest and largest values of each objective, respectively, regardless of optimization direction.
 	 * 
 	 * @param minimum the minimum bounds
 	 * @param maximum the maximum bounds

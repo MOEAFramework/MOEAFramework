@@ -42,6 +42,8 @@ public class Hypervolume implements Indicator {
 	
 	/**
 	 * Constructs a hypervolume evaluator for the specified problem using the given reference set and reference point.
+	 * The reference point is the worst value in each objective.  That is, it replaces the upper bound of the reference
+	 * set for minimized objectives and the lower bound for maximized objectives.
 	 * 
 	 * @param problem the problem
 	 * @param referenceSet the reference set
@@ -52,7 +54,9 @@ public class Hypervolume implements Indicator {
 	}
 
 	/**
-	 * Constructs a hypervolume evaluator for the specified problem using the given minimum and maximum bounds.
+	 * Constructs a hypervolume evaluator for the specified problem using the given minimum and maximum bounds.  These
+	 * are the numerically smallest and largest values of each objective, respectively, regardless of the optimization
+	 * direction.
 	 * 
 	 * @param problem the problem
 	 * @param minimum the minimum bounds of the set

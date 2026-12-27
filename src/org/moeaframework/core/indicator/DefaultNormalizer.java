@@ -45,13 +45,13 @@ import org.moeaframework.util.validate.Validate;
  * <pre>
  *   org.moeaframework.problem.NAME.normalization.disabled = true
  * </pre>
- * In previous versions, hypervolume supported configuring an ideal and and reference point, which are analogous to the
- * new minimum and maximum settings.  These older settings are still supported.  Additionally, hypervolume can also be
- * configured using either a problem-specific or a global delta:
+ * Additionally, hypervolume can also be configured using either a problem-specific or a global delta:
  * <pre>
  *   org.moeaframework.problem.NAME.normalization.delta = 0.2
  *   org.moeaframework.core.indicator.hypervolume.delta = 0.2
  * </pre>
+ * <strong>Caution:</strong> Previous versions supported setting the ideal and reference point, back when only
+ * minimization was supported.  Avoid using these old settings as their meaning is not correct on maximized problems.
  */
 public class DefaultNormalizer {
 	

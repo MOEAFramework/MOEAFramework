@@ -173,3 +173,8 @@ System.out.println("Disabled normalization: " + disabledHypervolume.evaluate(app
 Regardless of the approach taken, the key is being consistent and documenting the process, as that ensures your results
 can be reproduced by others.
 
+Lastly, the lower and upper bounds do not depend on the optimization direction (minimized or maximized).  The lower
+bound is always the numerically smallest whereas the upper bound is the numerically largest value.  However, the
+hypervolume "reference point" is the worst value of each objective, which defaults to the upper bound for minimized
+objectives and the lower bound for maximized objectives.
+

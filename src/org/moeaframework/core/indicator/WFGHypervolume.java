@@ -61,7 +61,8 @@ public class WFGHypervolume implements Indicator {
 	}
 	
 	/**
-	 * Constructs a new WFG hypervolume instance with the given reference point.
+	 * Constructs a new WFG hypervolume instance with the given reference point.  The reference point is the worst
+	 * value in each objective.  Solutions that are worse than the reference point in any objective are ignored.
 	 * 
 	 * @param problem the problem
 	 * @param referencePoint the reference point

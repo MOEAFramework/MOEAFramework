@@ -398,8 +398,9 @@ public class Settings {
 	}
 	
 	/**
-	 * Returns the delta applied to the nadir point of the reference set when calculating the hypervolume.  Having a
-	 * non-zero delta is necessary to  ensure extremal solutions contribute to the hypervolume.
+	 * Returns the delta applied to the nadir (worst) point of the reference set when calculating the hypervolume.  The
+	 * delta is applied based on the optimization direction, moving the worst bound further from the ideal value.
+	 * Having a non-zero delta is necessary to ensure extremal solutions contribute to the hypervolume.
 	 * 
 	 * @return the delta applied to the nadir point of the reference set when calculating the hypervolume
 	 */
@@ -442,7 +443,9 @@ public class Settings {
 	}
 	
 	/**
-	 * Returns the configured minimum bounds (ideal point) used for normalization, or {@code null} if not configured.
+	 * Returns the configured minimum bounds used for normalization, or {@code null} if not configured.  These are the
+	 * numerically smallest values of each objective.  The value is then interpreted either as the ideal point for
+	 * minimization or the nadir (worst) point for maximization.
 	 * 
 	 * @param problem the problem name
 	 * @return the minimum bounds or {@code null}
@@ -460,8 +463,9 @@ public class Settings {
 	}
 	
 	/**
-	 * Returns the configured maximum bounds (reference point) used for normalization, or {@code null} if not
-	 * configured.
+	 * Returns the configured maximum bounds used for normalization, or {@code null} if not configured.  These are the
+	 * numerically largest values of each objective.  The value is then interpreted either as the ideal point for
+	 * maximization or the nadir (worst) point for minimization.
 	 * 
 	 * @param problem the problem name
 	 * @return the maximum bounds or {@code null}

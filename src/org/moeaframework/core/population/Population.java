@@ -348,7 +348,7 @@ public class Population implements Iterable<Solution>, Formattable<Solution>, Co
 	 * All solutions, including those violating constraints, are included.
 	 * 
 	 * @return the lower bounds
-	 * @throws UnsupportedOperationException if the population contains fewer than two solutions
+	 * @throws UnsupportedOperationException if the population is empty
 	 */
 	public double[] getLowerBounds() {
 		double[] lower = null;
@@ -377,7 +377,7 @@ public class Population implements Iterable<Solution>, Formattable<Solution>, Co
 	 * All solutions, including those violating constraints, are included.
 	 * 
 	 * @return the upper bounds
-	 * @throws UnsupportedOperationException if the population contains fewer than two solutions
+	 * @throws UnsupportedOperationException if the population is empty
 	 */
 	public double[] getUpperBounds() {
 		double[] upper = null;
