@@ -117,7 +117,8 @@ public class MannWhitneyUTest extends OrdinalStatisticalTest {
 				z = (U - n[0] * n[1] / 2.0) / Math.sqrt(n[0] * n[1] * (n[0] + n[1] + 1.0) / 12.0);
 			}
 
-			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha));
+			// two-tailed test, so alpha is split between both tails
+			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha / 2.0));
 		}
 	}
 

@@ -161,7 +161,8 @@ public class WilcoxonSignedRanksTest extends OrdinalStatisticalTest {
 				z = (T - n * (n + 1) / 4.0) / Math.sqrt(n * (n + 1) * (n + n + 1) / 24.0);
 			}
 
-			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha));
+			// two-tailed test, so alpha is split between both tails
+			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha / 2.0));
 		}
 	}
 
