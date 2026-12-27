@@ -129,9 +129,10 @@ public class MNKProblem implements Problem {
 	@Override
 	public void evaluate(Solution solution) {
 		boolean[] bits = BinaryVariable.getBinary(solution.getVariable(0));
-		double result = 0.0;
 		
 		for (int i = 0; i < M; i++) {
+			double result = 0.0;
+			
 			for (int j = 0; j < N; j++) {
 				int index = 0;
 				
