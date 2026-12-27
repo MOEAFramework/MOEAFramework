@@ -427,7 +427,7 @@ public class AMOSA extends AbstractSimulatedAnnealingAlgorithm {
 		MinimumDeltaDominance minimumDeltaDominance = new MinimumDeltaDominance();
 
 		for (int i = 0; i < archive.size(); i++) {
-			if (comparator.compare(newPoint, archive.get(i)) < 0) {
+			if (comparator.compare(archive.get(i), newPoint) < 0) {
 				double deltaDominance = calculateDeltaDominance(newPoint, archive.get(i), r);
 				minimumDeltaDominance.update(deltaDominance, i);
 			}
