@@ -27,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.apache.commons.lang3.SerializationUtils;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TestEnvironment;
