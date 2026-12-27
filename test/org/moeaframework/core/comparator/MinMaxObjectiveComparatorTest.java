@@ -20,52 +20,56 @@ package org.moeaframework.core.comparator;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TestEnvironment;
-import org.moeaframework.core.Solution;
 import org.moeaframework.mock.MockSolution;
 
 public class MinMaxObjectiveComparatorTest {
-	
-	private double calculate(Solution solution, double[] weights) {
-		return MinMaxObjectiveComparator.calculate(solution, weights);
-	}
 	
 	@Test
 	public void testCalculate() {
 		double[] weights = new double[] { 1.0, 1.0 };
 		
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(0.0, 1.0), weights), 1.0, TestEnvironment.LOW_PRECISION);
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(1.0, 0.0), weights), 1.0, TestEnvironment.LOW_PRECISION);
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(-1.0, 0.0), weights), 0.0, TestEnvironment.LOW_PRECISION);
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(0.0, -1.0), weights), 0.0, TestEnvironment.LOW_PRECISION);
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(1.0, 1.0), weights), 1.0, TestEnvironment.LOW_PRECISION);
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(1.0, -1.0), weights), 1.0, TestEnvironment.LOW_PRECISION);
-		Assert.assertEquals(calculate(MockSolution.of().withObjectives(0.0, 0.0), weights), 0.0, TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(1.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(0.0, 1.0), weights), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(1.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(1.0, 0.0), weights), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(0.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(-1.0, 0.0), weights), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(0.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(0.0, -1.0), weights), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(1.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(1.0, 1.0), weights), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(1.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(1.0, -1.0), weights), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(0.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(0.0, 0.0), weights), TestEnvironment.LOW_PRECISION);
+	}
+	
+	@Test
+	public void testCalculateWithIdealPoint() {
+		double[] weights = new double[] { 1.0, 1.0 };
+		double[] idealPoint = new double[] { -10.0, -5.0 };
+		
+		Assert.assertEquals(3.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(-7.0, -5.0), weights, idealPoint), TestEnvironment.LOW_PRECISION);
+		Assert.assertEquals(0.0, MinMaxObjectiveComparator.calculate(MockSolution.of().withObjectives(-10.0, -5.0), weights, idealPoint), TestEnvironment.LOW_PRECISION);
 	}
 	
 	@Test
 	public void testNoWeights() {
 		MinMaxObjectiveComparator comparator = new MinMaxObjectiveComparator();
 		
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(1.0, 0.0)), 0);
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(0.5, 0.5)), 1);
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(1.5, 1.0)), -1);
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(1.0, 1.0)), 0);
+		Assert.assertEquals(0,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(1.0, 0.0)));
+		Assert.assertEquals(1,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(0.5, 0.5)));
+		Assert.assertEquals(-1,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(1.5, 1.0)));
+		Assert.assertEquals(0,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(1.0, 1.0)));
 	}
 	
 	@Test
 	public void testGivenWeights() {
 		MinMaxObjectiveComparator comparator = new MinMaxObjectiveComparator(new double[] { 0.5, 0.25 });
 
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(1.0, 0.0)), -1);
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(0.5, 0.0)), 0);
-		Assert.assertEquals(comparator.compare(MockSolution.of().withObjectives(0.0, 1.0),
-				MockSolution.of().withObjectives(0.25, 0.0)), 1);
+		Assert.assertEquals(-1,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(1.0, 0.0)));
+		Assert.assertEquals(0,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(0.5, 0.0)));
+		Assert.assertEquals(1,
+				comparator.compare(MockSolution.of().withObjectives(0.0, 1.0), MockSolution.of().withObjectives(0.25, 0.0)));
 	}
 
 }

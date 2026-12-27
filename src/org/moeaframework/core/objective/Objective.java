@@ -164,7 +164,7 @@ public interface Objective extends Comparable<Objective>, Copyable<Objective>, S
 	public default double applyWeight(double weight) {
 		return weight * getCanonicalValue();
 	}
-	
+		
 	/**
 	 * Returns the ideal or best possible value for this objective.
 	 * 
