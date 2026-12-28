@@ -30,6 +30,7 @@ import org.moeaframework.core.TypedProperties;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.core.population.Population;
 import org.moeaframework.mock.MockSolution;
+import org.moeaframework.util.mvc.UI;
 
 /**
  * GUI tests have limited scope and, in general, do not validate the content being displayed.
@@ -66,6 +67,9 @@ public class RuntimeViewerTest {
 		RuntimeViewer viewer = RuntimeViewer.show("Test", referenceSet, series);
 		Assert.assertNotNull(viewer);
 		Assert.assertTrue(viewer.isVisible());
+		
+		// wait for the queue to clear
+		UI.clearEventQueue();
 		
 		Assert.assertEquals(indexType, viewer.getController().getIndexType());
 		Assert.assertEquals(0, viewer.getController().getCurrentIndex());
