@@ -68,12 +68,12 @@ public class AdaptiveGridArchive extends NondominatedPopulation {
 	protected final int numberOfDivisions;
 
 	/**
-	 * The minimum objective value for each dimension.
+	 * The minimum canonical objective value for each dimension.
 	 */
 	protected double[] minimum;
 
 	/**
-	 * The maximum objective value for each dimension.
+	 * The maximum canonical objective value for each dimension.
 	 */
 	protected double[] maximum;
 
@@ -287,13 +287,16 @@ public class AdaptiveGridArchive extends NondominatedPopulation {
 	 * Computes new lower and upper bounds and recalculates the densities of each grid cell.
 	 */
 	protected void adaptGrid() {
-		if (isEmpty()) {
-			// these values make findIndex return -1
-			minimum = Vector.of(problem.getNumberOfObjectives(), Double.POSITIVE_INFINITY);
-			maximum = Vector.of(problem.getNumberOfObjectives(), Double.NEGATIVE_INFINITY);
-		} else {
-			minimum = getLowerBounds();
-			maximum = getUpperBounds();
+		// when empty, these initial values make findIndex return -1
+		minimum = Vector.of(problem.getNumberOfObjectives(), Double.POSITIVE_INFINITY);
+		maximum = Vector.of(problem.getNumberOfObjectives(), Double.NEGATIVE_INFINITY);
+
+		for (Solution solution : this) {
+			for (int i = 0; i < problem.getNumberOfObjectives(); i++) {
+				double value = solution.getObjective(i).getCanonicalValue();
+				minimum[i] = Math.min(minimum[i], value);
+				maximum[i] = Math.max(maximum[i], value);
+			}
 		}
 
 		density.clear();
@@ -315,7 +318,7 @@ public class AdaptiveGridArchive extends NondominatedPopulation {
 		int index = 0;
 
 		for (int i = 0; i < problem.getNumberOfObjectives(); i++) {
-			double value = solution.getObjectiveValue(i);
+			double value = solution.getObjective(i).getCanonicalValue();
 
 			if ((value < minimum[i]) || (value > maximum[i])) {
 				return -1;

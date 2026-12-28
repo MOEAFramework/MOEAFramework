@@ -26,6 +26,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TempFiles;
+import org.moeaframework.TestEnvironment;
 import org.moeaframework.algorithm.continuation.EpsilonProgressContinuationExtension;
 import org.moeaframework.algorithm.extension.CheckpointExtension;
 import org.moeaframework.algorithm.extension.Frequency;
@@ -42,6 +43,9 @@ import org.moeaframework.core.comparator.CrowdingComparator;
 import org.moeaframework.core.comparator.ParetoDominanceComparator;
 import org.moeaframework.core.configuration.Configurable;
 import org.moeaframework.core.indicator.Hypervolume;
+import org.moeaframework.core.indicator.Indicators;
+import org.moeaframework.core.indicator.Indicators.IndicatorValues;
+import org.moeaframework.core.indicator.StandardIndicator;
 import org.moeaframework.core.initialization.Initialization;
 import org.moeaframework.core.initialization.RandomInitialization;
 import org.moeaframework.core.operator.Variation;
@@ -63,6 +67,7 @@ import org.moeaframework.mock.MockProgramProblem;
 import org.moeaframework.mock.MockRealProblem;
 import org.moeaframework.mock.MockSubsetProblem;
 import org.moeaframework.problem.DTLZ.DTLZ2;
+import org.moeaframework.problem.MaximizedProblem;
 import org.moeaframework.problem.Problem;
 
 /**
@@ -70,8 +75,10 @@ import org.moeaframework.problem.Problem;
  * <ol>
  *   <li>Validates the algorithm can be constructed and run on each problem type;
  *   <li>Validates that the configuration can be saved and reloaded;
- *   <li>Validates the algorithm is resumable; and
- *   <li>Validates that the algorithm produces identical results if given the same seed;
+ *   <li>Validates the algorithm is resumable;
+ *   <li>Validates that the algorithm produces identical results if given the same seed; and
+ *   <li>Validates that the algorithm handles maximized objectives, producing results equivalent to their minimization
+ *       counterpart.
  * </ol>
  * Note that this does not test for correctness of results.  Additional tests should be added to test specific
  * features.
@@ -346,7 +353,17 @@ public class DefaultAlgorithmsTest {
 			System.out.println("passed!");
 		} catch (AssertionError e) {
 			System.out.println("failed!");
-			throw new AssertionError(name + " failed reproducibility test on DTLZ2");
+			throw new AssertionError(name + " failed reproducibility test on DTLZ2", e);
+		}
+		
+		// test if the algorithm handles maximized objectives equivalently to minimized objectives
+		try {
+			System.out.print("  Test maximization on DTLZ2...");
+			testMaximization(name, new DTLZ2(2), ProblemFactory.getInstance().getReferenceSet("DTLZ2_2"));
+			System.out.println("passed!");
+		} catch (AssertionError e) {
+			System.out.println("failed!");
+			throw new AssertionError(name + " failed maximization test on DTLZ2", e);
 		}
 	}
 
@@ -394,6 +411,40 @@ public class DefaultAlgorithmsTest {
 		
 		// comparison
 		Assert.assertEquals(firstResult, secondResult);
+	}
+	
+	private void testMaximization(String name, Problem problem, NondominatedPopulation referenceSet) {
+		Problem maximizedProblem = new MaximizedProblem(problem);
+		NondominatedPopulation maximizedReferenceSet = MaximizedProblem.maximize(referenceSet);
+		
+		long seed = PRNG.nextLong();
+		
+		// first, run on the minimization problem
+		PRNG.setSeed(seed);
+		Algorithm algorithm = AlgorithmFactory.getInstance().getAlgorithm(name, properties, problem);
+		algorithm.run(NFE);
+		NondominatedPopulation minimizedResult = algorithm.getResult();
+		
+		// second, run on the maximization problem
+		PRNG.setSeed(seed);
+		algorithm = AlgorithmFactory.getInstance().getAlgorithm(name, properties, maximizedProblem);
+		algorithm.run(NFE);
+		NondominatedPopulation maximizedResult = algorithm.getResult();
+		
+		// assert objectives are the correct form
+		MaximizedProblem.assertMaximized(maximizedResult);
+		
+		// compare using performance indicators
+		Indicators minimizedIndicators = new Indicators(problem, referenceSet).includeStandardMetrics();
+		Indicators maximizedIndicators = new Indicators(maximizedProblem, maximizedReferenceSet).includeStandardMetrics();
+		
+		IndicatorValues minimizedValues = minimizedIndicators.apply(minimizedResult);
+		IndicatorValues maximizedValues = maximizedIndicators.apply(maximizedResult);
+		
+		for (StandardIndicator indicator : minimizedIndicators.getSelectedIndicators()) {
+			Assert.assertEquals("Indicator " + indicator + " differs between minimized and maximized problem",
+					minimizedValues.get(indicator), maximizedValues.get(indicator), TestEnvironment.HIGH_PRECISION);
+		}
 	}
 	
 	private void testResumable(String name, Problem problem) throws IOException {
