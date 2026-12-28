@@ -31,8 +31,8 @@ public class LinearAlgebra {
 	}
 	
 	/**
-	 * Solves a system of linear equations in the form {@code A*x = b} using Guassian Elimination with Partial
-	 * Pivioting.  {@code A} must be a square matrix of size {@code N * N}, and {@code b} a vector of length {@code N}.
+	 * Solves a system of linear equations in the form {@code A*x = b} using Gaussian Elimination with Partial
+	 * Pivoting.  {@code A} must be a square matrix of size {@code N * N}, and {@code b} a vector of length {@code N}.
 	 * <p>
 	 * <strong>This method modifies the arguments!</strong>  Pass in copies if you need to retain the original values.
 	 * <p>
