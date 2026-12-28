@@ -52,7 +52,7 @@ public abstract class AbstractHypervolumeTest<T extends Indicator> extends Abstr
 	}
 	
 	@Test
-	public void testDefaultBounds_IdealAndReferencePoint() {
+	public void testDefaultBounds_MinimumAndMaximumBounds() {
 		Problem problem = new MockRealProblem(2);
 		
 		testDefaultBounds(createInstance(problem,
@@ -60,7 +60,7 @@ public abstract class AbstractHypervolumeTest<T extends Indicator> extends Abstr
 	}
 	
 	@Test
-	public void testExpandedBounds_ReferencePointOnly() {
+	public void testExpandedBounds_ReferencePoint() {
 		Problem problem = new MockRealProblem(2);
 		
 		testExpandedBounds(createInstance(problem,
@@ -68,7 +68,7 @@ public abstract class AbstractHypervolumeTest<T extends Indicator> extends Abstr
 	}
 	
 	@Test
-	public void testExpandedBounds_IdealAndReferencePoint() {
+	public void testExpandedBounds_MinimumAndMaximumBounds() {
 		Problem problem = new MockRealProblem(2);
 		
 		testExpandedBounds(createInstance(problem,
@@ -76,16 +76,7 @@ public abstract class AbstractHypervolumeTest<T extends Indicator> extends Abstr
 	}
 	
 	@Test
-	public void testExpandedBounds_FromIdealRefPointProperties() {
-		try (PropertyScope scope = Settings.createScope()
-				.with(Settings.createKey("org", "moeaframework", "core", "indicator", "hypervolume", "idealpt", "MockRealProblem"), 0.0)
-				.with(Settings.createKey("org", "moeaframework", "core", "indicator", "hypervolume", "refpt", "MockRealProblem"), 2.0)) {
-			testExpandedBounds(createInstance(new MockRealProblem(2), new NondominatedPopulation()));
-		}
-	}
-	
-	@Test
-	public void testExpandedBounds_FromMinMaxProperties() {
+	public void testExpandedBounds_FromProperties() {
 		try (PropertyScope scope = Settings.createScope()
 				.with(Settings.createKey("org", "moeaframework", "problem", "MockRealProblem", "normalization", "minimum"), 0.0)
 				.with(Settings.createKey("org", "moeaframework", "problem", "MockRealProblem", "normalization", "maximum"), 2.0)) {
