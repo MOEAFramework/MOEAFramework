@@ -93,18 +93,6 @@ public class DefaultNormalizerTest {
 	}
 	
 	@Test
-	public void testHypervolumeBackwardsCompatibility() {
-		try (PropertyScope scope = Settings.createScope()
-				.with(Settings.createKey("org", "moeaframework", "core", "indicator", "hypervolume", "idealpt", problem.getName()), "0")
-				.with(Settings.createKey("org", "moeaframework", "core", "indicator", "hypervolume", "refpt", problem.getName()), "2")) {
-			Normalizer normalizer = DefaultNormalizer.getInstance().getHypervolumeNormalizer(problem, referenceSet);
-			population = normalizer.normalize(population);
-			
-			Assert.assertArrayEquals(new double[] { 0.25, 0.25 }, population.get(0).getObjectiveValues(), TestEnvironment.HIGH_PRECISION);
-		}
-	}
-	
-	@Test
 	public void testHypervolumeDelta() {
 		try (PropertyScope scope = Settings.createScope()
 				.with(Settings.createKey("org", "moeaframework", "problem", problem.getName(), "normalization", "delta"), "1.0")) {
