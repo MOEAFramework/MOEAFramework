@@ -451,12 +451,15 @@ public class Settings {
 	 * @return the minimum bounds or {@code null}
 	 */
 	public static double[] getProblemSpecificMinimumBounds(String problem) {
-		double[] result = PROPERTIES.getDoubleArray(
-				createKey(Settings.KEY_PROBLEM_PREFIX, problem, "normalization", "minimum"), null);
+		String key = createKey(Settings.KEY_PROBLEM_PREFIX, problem, "normalization", "minimum");
+		double[] result = PROPERTIES.getDoubleArray(key, null);
 		
 		if (result == null) {
-			result = PROPERTIES.getDoubleArray(
-					createKey(KEY_PREFIX, "core", "indicator", "hypervolume", "idealpt", problem), null);
+			String fallbackKey = createKey(KEY_PREFIX, "core", "indicator", "hypervolume", "idealpt", problem);
+			
+			if (PROPERTIES.contains(fallbackKey)) {
+				throw new FrameworkException(fallbackKey + " is no longer supported, switch to " + key);
+			}
 		}
 		
 		return result;
@@ -471,12 +474,15 @@ public class Settings {
 	 * @return the maximum bounds or {@code null}
 	 */
 	public static double[] getProblemSpecificMaximumBounds(String problem) {
-		double[] result = PROPERTIES.getDoubleArray(
-				createKey(Settings.KEY_PROBLEM_PREFIX, problem, "normalization", "maximum"), null);
+		String key = createKey(Settings.KEY_PROBLEM_PREFIX, problem, "normalization", "maximum");
+		double[] result = PROPERTIES.getDoubleArray(key, null);
 		
 		if (result == null) {
-			result = PROPERTIES.getDoubleArray(
-					createKey(KEY_PREFIX, "core", "indicator", "hypervolume", "refpt", problem), null);
+			String fallbackKey = createKey(KEY_PREFIX, "core", "indicator", "hypervolume", "refpt", problem);
+		
+			if (PROPERTIES.contains(fallbackKey)) {
+				throw new FrameworkException(fallbackKey + " is no longer supported, switch to " + key);
+			}
 		}
 		
 		return result;

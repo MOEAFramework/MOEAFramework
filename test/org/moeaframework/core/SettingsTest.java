@@ -23,6 +23,7 @@ import java.io.IOException;
 import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TempFiles;
+import org.moeaframework.TestEnvironment;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.core.population.NondominatedPopulation.DuplicateMode;
 
@@ -144,6 +145,28 @@ public class SettingsTest {
 		
 		Assert.assertFalse(Settings.PROPERTIES.contains("foo"));
 		Assert.assertFalse(Settings.PROPERTIES.contains("number"));
+	}
+	
+	@Test
+	public void testGetProblemSpecificMinimumBounds() {
+		try (PropertyScope scope = Settings.createScope().with("org.moeaframework.problem.DTLZ2_2.normalization.minimum", "-.5,-.5")) {
+			Assert.assertArrayEquals(new double[] { -0.5, -0.5 }, Settings.getProblemSpecificMinimumBounds("DTLZ2_2"), TestEnvironment.HIGH_PRECISION);
+		}
+		
+		try (PropertyScope scope = Settings.createScope().with("org.moeaframework.core.indicator.hypervolume.idealpt.DTLZ2_2", "-.5,-.5")) {
+			Assert.assertThrows(FrameworkException.class, () -> Settings.getProblemSpecificMinimumBounds("DTLZ2_2"));
+		}
+	}
+	
+	@Test
+	public void testGetProblemSpecificMaximumBounds() {
+		try (PropertyScope scope = Settings.createScope().with("org.moeaframework.problem.DTLZ2_2.normalization.maximum", "1.5,1.5")) {
+			Assert.assertArrayEquals(new double[] { 1.5, 1.5 }, Settings.getProblemSpecificMaximumBounds("DTLZ2_2"), TestEnvironment.HIGH_PRECISION);
+		}
+		
+		try (PropertyScope scope = Settings.createScope().with("org.moeaframework.core.indicator.hypervolume.refpt.DTLZ2_2", "1.5,1.5")) {
+			Assert.assertThrows(FrameworkException.class, () -> Settings.getProblemSpecificMaximumBounds("DTLZ2_2"));
+		}
 	}
 
 }

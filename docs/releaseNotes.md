@@ -14,6 +14,18 @@ This page documents notable changes introduced in each chronological release of 
   * Guard against overflow when calling `ResultSeries#next()`.
   
   * Binary variables, when displayed as a string, are now ordered with the most significant bit on the left.
+  
+  * BREAKING: The `.properties` file no longer permits problem-specific idealpt or refpt settings because their meaning
+    changes depending on the optimization direction.  Use minimum and maximum instead:
+    ```
+    // old (throws exception)
+    org.moeaframework.core.indicator.hypervolume.idealpt.DTLZ2_2
+    org.moeaframework.core.indicator.hypervolume.refpt.DTLZ2_2
+    
+    // new
+    org.moeaframework.problem.DTLZ2_2.normalization.minimum
+    org.moeaframework.problem.DTLZ2_2.normalization.maximum
+    ```
 
 
 ## Version 5.2 (15 Dec 2026)

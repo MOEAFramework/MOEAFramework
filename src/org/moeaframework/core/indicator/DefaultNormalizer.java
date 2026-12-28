@@ -50,8 +50,6 @@ import org.moeaframework.util.validate.Validate;
  *   org.moeaframework.problem.NAME.normalization.delta = 0.2
  *   org.moeaframework.core.indicator.hypervolume.delta = 0.2
  * </pre>
- * <strong>Caution:</strong> Previous versions supported setting the ideal and reference point, back when only
- * minimization was supported.  Avoid using these old settings as their meaning is not correct on maximized problems.
  */
 public class DefaultNormalizer {
 	
