@@ -50,6 +50,8 @@ import org.moeaframework.util.validate.Validate;
  *   org.moeaframework.problem.NAME.normalization.delta = 0.2
  *   org.moeaframework.core.indicator.hypervolume.delta = 0.2
  * </pre>
+ * <strong>Caution: </strong> Disabling normalization can affect some calculations that assume values are normalized.
+ * Use at your own risk!
  */
 public class DefaultNormalizer {
 	
