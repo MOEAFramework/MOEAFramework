@@ -59,9 +59,15 @@ public class LinearAlgebra {
 			throw new DimensionMismatchException(A.length, N);
 		}
 		
+		double scale = 0.0;
+		
 		for (int i = 0; i < N; i++) {
 			if (A[i].length != N) {
 				throw new DimensionMismatchException(A[i].length, N);
+			}
+			
+			for (int j = 0; j < N; j++) {
+				scale = Math.max(scale, Math.abs(A[i][j]));
 			}
 		}
 
@@ -84,7 +90,7 @@ public class LinearAlgebra {
 			b[max] = t;
 
 			// singular or nearly singular
-			if (Math.abs(A[p][p]) <= Settings.EPS) {
+			if (Math.abs(A[p][p]) <= Settings.EPS * scale) {
 				throw new SingularMatrixException();
 			}
 

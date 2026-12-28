@@ -49,6 +49,26 @@ public class LinearAlgebraTest {
 		LinearAlgebra.lsolve(A, b);
 	}
 	
+	@Test(expected = SingularMatrixException.class)
+	public void testLSolveNearlySingular() {
+		double[][] A = new double[][] {
+			{ 1e12, 1e12 },
+			{ 1e12, 1e12 + 1e-3 }};
+			
+		double[] b = new double[] { 1, 1 };
+		LinearAlgebra.lsolve(A, b);
+	}
+	
+	@Test(expected = SingularMatrixException.class)
+	public void testLSolveZeroMatrix() {
+		double[][] A = new double[][] {
+			{ 0, 0 },
+			{ 0, 0 }};
+			
+		double[] b = new double[] { 1, 1 };
+		LinearAlgebra.lsolve(A, b);
+	}
+	
 	@Test(expected = DimensionMismatchException.class)
 	public void testLSolveNotSquare() {
 		double[][] A = new double[][] {
@@ -58,6 +78,32 @@ public class LinearAlgebraTest {
 
 		double[] b = new double[] { 9, 0, -1 };
 		LinearAlgebra.lsolve(A, b);
+	}
+	
+	@Test
+	public void testLSolveSmallScale() {
+		double[][] A = new double[][] {
+			{ 2e-12, -1e-12, 3e-12 },
+			{ 1e-12, -3e-12, -2e-12 },
+			{ 3e-12, 2e-12, -1e-12 }};
+			
+		double[] b = new double[] { 9e-12, 0, -1e-12 };
+		double[] x = LinearAlgebra.lsolve(A, b);
+		
+		Assert.assertArrayEquals(new double[] { 1.0, -1.0, 2.0 }, x, TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testLSolveLargeScale() {
+		double[][] A = new double[][] {
+			{ 2e12, -1e12, 3e12 },
+			{ 1e12, -3e12, -2e12 },
+			{ 3e12, 2e12, -1e12 }};
+			
+		double[] b = new double[] { 9e12, 0, -1e12 };
+		double[] x = LinearAlgebra.lsolve(A, b);
+		
+		Assert.assertArrayEquals(new double[] { 1.0, -1.0, 2.0 }, x, TestEnvironment.HIGH_PRECISION);
 	}
 
 }
