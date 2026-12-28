@@ -17,6 +17,9 @@
  */
 package org.moeaframework.algorithm;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -80,7 +83,8 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 	double[][] weights;
 	
 	/**
-	 * The solutions that define the corners.
+	 * The solutions that define the corners.  This is empty until the population contains enough feasible solutions
+	 * to identify the corner.
 	 */
 	Population corner;
 	
@@ -122,6 +126,8 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 	private DBEA(Problem problem, Initialization initialization, Variation variation, NormalBoundaryDivisions divisions) {
 		super(problem, 100 /* overwritten by setDivisions */, new Population(), null, initialization, variation);
 		setDivisions(divisions);
+		
+		corner = new Population();
 	}
 	
 	@Override
@@ -182,7 +188,7 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 	 */
 	void preserveCorner() {
 		Population feasibleSolutions = getFeasibleSolutions(getPopulation());
-		
+				
 		if (feasibleSolutions.size() >= 2*problem.getNumberOfObjectives()) {
 			corner = cornerSort(feasibleSolutions);
 		}
@@ -473,8 +479,8 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 		double eps_con = constraintApproach(population);
 		boolean success = false;
 		
-		// update the corners if necessary
-		if (corner != null && child.isFeasible()) {
+		// update the corners, skipping if empty since no corners identified yet
+		if (!corner.isEmpty() && child.isFeasible()) {
 			corner.add(child);
 			corner = cornerSort(corner);
 		}
@@ -601,10 +607,7 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 		// include the corner solutions
 		Population combinedPopulation = new Population();
 		combinedPopulation.addAll(getPopulation());
-		
-		if (corner != null) {
-			combinedPopulation.addAll(corner);
-		}
+		combinedPopulation.addAll(corner);
 		
 		// check for dominance
 		for (Solution otherSolution : getFeasibleSolutions(combinedPopulation)) {
@@ -747,6 +750,24 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 		TypedProperties properties = super.getConfiguration();
 		properties.addAll(divisions.toProperties());
 		return properties;
+	}
+	
+	@Override
+	public void saveState(ObjectOutputStream stream) throws IOException {
+		super.saveState(stream);
+		stream.writeObject(idealPoint);
+		stream.writeObject(intercepts);
+		stream.writeObject(weights);
+		corner.saveState(stream);
+	}
+	
+	@Override
+	public void loadState(ObjectInputStream stream) throws IOException, ClassNotFoundException {
+		super.loadState(stream);
+		idealPoint = (double[])stream.readObject();
+		intercepts = (double[])stream.readObject();
+		weights = (double[][])stream.readObject();
+		corner.loadState(stream);
 	}
 
 }

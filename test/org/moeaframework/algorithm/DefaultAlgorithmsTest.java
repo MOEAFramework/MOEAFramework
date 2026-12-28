@@ -88,7 +88,7 @@ public class DefaultAlgorithmsTest {
 	/**
 	 * The number of NFE to run each test.
 	 */
-	private final int NFE = 1000;
+	private final int NFE = 10000;
 	
 	/**
 	 * The number of steps to perform during resumability and instrumenter tests.
@@ -143,8 +143,38 @@ public class DefaultAlgorithmsTest {
 	}
 	
 	@Test
+	public void testCMAES() {
+		test("CMA-ES", real);
+	}
+	
+	@Test
+	public void testDBEA() {
+		test("DBEA", real, binary, permutation, subset, grammar, program);
+	}
+	
+	@Test
 	public void testEpsilonMOEA() {
 		test("eMOEA", real, binary, permutation, subset, grammar, program);
+	}
+	
+	@Test
+	public void testEpsilonNSGAII() {
+		test("eNSGAII", real, binary, permutation, subset, grammar, program);
+	}
+	
+	@Test
+	public void testGDE3() {
+		test("GDE3", real);
+	}
+	
+	@Test
+	public void testIBEA() {
+		test("IBEA", real, binary, permutation, subset, grammar, program);
+	}
+	
+	@Test
+	public void testMOEAD() {
+		test("MOEAD", real, binary, permutation, subset, grammar, program);
 	}
 	
 	@Test
@@ -156,32 +186,12 @@ public class DefaultAlgorithmsTest {
 	public void testNSGAIII() {
 		test("NSGAIII", real, binary, permutation, subset, grammar, program);
 	}
-
-	@Test
-	public void testMOEAD() {
-		test("MOEAD", real, binary, permutation, subset, grammar, program);
-	}
 	
 	@Test
-	public void testGDE3() {
-		test("GDE3", real);
+	public void testOMOPSO() {
+		test("OMOPSO", real);
 	}
 	
-	@Test
-	public void testEpsilonNSGAII() {
-		test("eNSGAII", real, binary, permutation, subset, grammar, program);
-	}
-	
-	@Test
-	public void testCMAES() {
-		test("CMA-ES", real);
-	}
-	
-	@Test
-	public void testSPEA2() {
-		test("SPEA2", real, binary, permutation, subset, grammar, program);
-	}
-
 	@Test
 	public void testPAES() {
 		test("PAES", real, binary, permutation, subset, grammar, program);
@@ -193,8 +203,8 @@ public class DefaultAlgorithmsTest {
 	}
 	
 	@Test
-	public void testOMOPSO() {
-		test("OMOPSO", real);
+	public void testRVEA() {
+		test("RVEA", real, binary, permutation, subset, grammar, program);
 	}
 	
 	@Test
@@ -203,13 +213,13 @@ public class DefaultAlgorithmsTest {
 	}
 	
 	@Test
-	public void testIBEA() {
-		test("IBEA", real, binary, permutation, subset, grammar, program);
-	}
-
-	@Test
 	public void testSMSEMOA() {
 		test("SMS-EMOA", real, binary, permutation, subset, grammar, program);
+	}
+	
+	@Test
+	public void testSPEA2() {
+		test("SPEA2", real, binary, permutation, subset, grammar, program);
 	}
 	
 	@Test
@@ -220,11 +230,6 @@ public class DefaultAlgorithmsTest {
 	@Test
 	public void testVEGA() {
 		test("VEGA", real, binary, permutation, subset, grammar, program);
-	}
-	
-	@Test
-	public void testRVEA() {
-		test("RVEA", real, binary, permutation, subset, grammar, program);
 	}
 	
 	@Test
