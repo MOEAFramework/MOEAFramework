@@ -30,6 +30,7 @@ import org.moeaframework.TestEnvironment;
 import org.moeaframework.analysis.series.ResultEntry;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.TypedProperties;
+import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.core.population.Population;
 import org.moeaframework.core.variable.BinaryVariable;
 import org.moeaframework.core.variable.Permutation;
@@ -188,16 +189,16 @@ public class ResultFileReaderTest {
 			""";
 
 	public static final String INCOMPLETE_UNPARSEABLE = """
-		# Problem = Test
-		# Variables = 3
-		# Objectives = 2
-		0.0 00100 2,1,0 0.0 1.0
-		1.0 01000 1,0,2 1.0 0.0
-		#
-		0.0 00100 2,1,0 0.0foo 1.0
-		1.0 01000 1,0,2 1.0 0.0
-		#
-		""";
+			# Problem = Test
+			# Variables = 3
+			# Objectives = 2
+			0.0 00100 2,1,0 0.0 1.0
+			1.0 01000 1,0,2 1.0 0.0
+			#
+			0.0 00100 2,1,0 0.0foo 1.0
+			1.0 01000 1,0,2 1.0 0.0
+			#
+			""";
 	
 	private Problem problem;
 	private Population population;
@@ -249,6 +250,25 @@ public class ResultFileReaderTest {
 	public void testReaderComplete() throws IOException {
 		try (ResultFileReader reader = new ResultFileReader(problem, TempFiles.createFile().withContent(COMPLETE))) {
 			validateComplete(reader);
+		}
+	}
+	
+	@Test
+	public void testReaderCompleteNoProblemWarns() throws IOException {
+		try (ResultFileReader reader = new ResultFileReader(TempFiles.createFile().withContent(COMPLETE))) {
+			// verify warning was displayed
+			boolean warningDisplayed = false;
+			
+			for (String message : reader.getErrorHandler().getEmittedMessages()) {
+				if (message.contains("does not define the objective direction")) {
+					warningDisplayed = true;
+				}
+			}
+			
+			Assert.assertTrue(warningDisplayed);
+			
+			// verify operations fail
+			Assert.assertThrows(UnsupportedOperationException.class, () -> new NondominatedPopulation(reader.next().getPopulation()));
 		}
 	}
 	

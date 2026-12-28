@@ -236,6 +236,7 @@ public class ResultFileReader implements Closeable, Iterator<ResultEntry>, Itera
 		
 		if (problem == null) {
 			ProblemStub stub = new ProblemStub(problemName, numberOfVariables, numberOfObjectives, numberOfConstraints);
+			boolean missingObjectiveDefinition = false;
 			
 			for (int i = 0; i < numberOfVariables; i++) {
 				if (header.contains("Variable." + (i+1) + ".Definition")) {
@@ -248,6 +249,8 @@ public class ResultFileReader implements Closeable, Iterator<ResultEntry>, Itera
 				if (header.contains("Objective." + (i+1) + ".Definition")) {
 					stub.setObjectiveDefinition(i, Defined.createInstance(Objective.class,
 							header.getString("Objective." + (i+1) + ".Definition")));
+				} else {
+					missingObjectiveDefinition = true;
 				}
 			}
 			
@@ -256,6 +259,16 @@ public class ResultFileReader implements Closeable, Iterator<ResultEntry>, Itera
 					stub.setConstraintDefinition(i, Defined.createInstance(Constraint.class,
 							header.getString("Constraint." + (i+1) + ".Definition")));
 				}
+			}
+			
+			if (legacyFormat) {
+				errorHandler.warn("Result file uses legacy format that does not specify the objective direction " +
+						"(Minimize / Maximize), will assume all objectives are minimized. Specify the problem when " +
+						"reading the file to avoid this warning.");
+			} else if (missingObjectiveDefinition) {
+				errorHandler.warn("Result file does not define the objective direction (Minimize / Maximize) for " +
+						"one or more objectives. Operations depending on the direction will fail unless the problem " +
+						"is provided when reading the file.");
 			}
 			
 			problem = stub;

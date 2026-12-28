@@ -190,5 +190,14 @@ public class ErrorHandler {
 			error(throwable.getMessage());
 		}
 	}
+	
+	/**
+	 * Returns all error and warning messages emitted.  Primarily intended for testing purposes.
+	 * 
+	 * @return all error and warning messages
+	 */
+	public Set<String> getEmittedMessages() {
+		return emittedMessages;
+	}
 
 }

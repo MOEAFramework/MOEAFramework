@@ -15,10 +15,13 @@ This page documents notable changes introduced in each chronological release of 
   
   * Binary variables, when displayed as a string, are now ordered with the most significant bit on the left.
   
+  * Fixed several bugs related to maximized objectives and normalization.  Added end-to-end testing to verify
+    minimized problems and their mirrored (negated) maximized variant produce similar results.
+  
   * BREAKING: The `.properties` file no longer permits problem-specific idealpt or refpt settings because their meaning
     changes depending on the optimization direction.  Use minimum and maximum instead:
     ```
-    // old (throws exception)
+    // old (throws exception starting in 5.3)
     org.moeaframework.core.indicator.hypervolume.idealpt.DTLZ2_2
     org.moeaframework.core.indicator.hypervolume.refpt.DTLZ2_2
     
