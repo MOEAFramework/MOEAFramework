@@ -18,6 +18,7 @@
 package org.moeaframework.core.operator.real;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.moeaframework.core.PRNG;
@@ -186,36 +187,37 @@ public class UNDX extends MultiParentVariation {
 			}
 		}
 
+		// this deviates from the paper saying to use k-1 parents, as that produces a distribution not on the centroid
 		double[] g = Vector.mean(x);
 
-		List<double[]> e_zeta = new ArrayList<>();
-		List<double[]> e_eta = new ArrayList<>();
-
 		// basis vectors defined by parents
+		List<double[]> basis = new ArrayList<>();
+
 		for (int i = 0; i < k - 1; i++) {
 			double[] d = Vector.subtract(x[i], g);
 
 			if (!Vector.isZero(d)) {
 				double dbar = Vector.magnitude(d);
-				double[] e = Vector.orthogonalize(d, e_zeta);
+				double[] e = Vector.orthogonalize(d, basis);
 
 				if (!Vector.isZero(e)) {
-					e_zeta.add(Vector.multiply(dbar, Vector.normalize(e)));
+					basis.add(Vector.multiply(dbar, Vector.normalize(e)));
 				}
 			}
 		}
 
-		double D = Vector.magnitude(Vector.subtract(x[k - 1], g));
+		int n_zeta = basis.size();
+		double D = Vector.magnitude(Vector.orthogonalize(Vector.subtract(x[k - 1], g), basis));
 
 		// create the remaining basis vectors
-		for (int i = 0; i < n - e_zeta.size(); i++) {
+		for (int i = n_zeta; i < n; i++) {
 			double[] d = randomVector(n);
 
 			if (!Vector.isZero(d)) {
-				double[] e = Vector.orthogonalize(d, e_eta);
+				double[] e = Vector.orthogonalize(d, basis);
 
 				if (!Vector.isZero(e)) {
-					e_eta.add(Vector.multiply(D, Vector.normalize(e)));
+					basis.add(Vector.multiply(D, Vector.normalize(e)));
 				}
 			}
 		}
@@ -223,12 +225,12 @@ public class UNDX extends MultiParentVariation {
 		// construct the offspring
 		double[] variables = g;
 
-		for (int i = 0; i < e_zeta.size(); i++) {
-			variables = Vector.add(variables, Vector.multiply(PRNG.nextGaussian(0.0, zeta), e_zeta.get(i)));
+		for (int i = 0; i < n_zeta; i++) {
+			variables = Vector.add(variables, Vector.multiply(PRNG.nextGaussian(0.0, zeta), basis.get(i)));
 		}
 
-		for (int i = 0; i < e_eta.size(); i++) {
-			variables = Vector.add(variables, Vector.multiply(PRNG.nextGaussian(0.0, eta / Math.sqrt(n)), e_eta.get(i)));
+		for (int i = n_zeta; i < basis.size(); i++) {
+			variables = Vector.add(variables, Vector.multiply(PRNG.nextGaussian(0.0, eta / Math.sqrt(n)), basis.get(i)));
 		}
 
 		Solution result = parents[k - 1].copy();

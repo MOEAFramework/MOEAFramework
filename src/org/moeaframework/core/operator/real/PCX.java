@@ -182,8 +182,8 @@ public class PCX extends MultiParentVariation {
 
 		double[] g = Vector.mean(x);
 
-		List<double[]> e_eta = new ArrayList<>();
-		e_eta.add(Vector.subtract(x[k - 1], g));
+		List<double[]> basis = new ArrayList<>();
+		basis.add(Vector.subtract(x[k - 1], g));
 
 		double D = 0.0;
 
@@ -192,11 +192,11 @@ public class PCX extends MultiParentVariation {
 			double[] d = Vector.subtract(x[i], g);
 
 			if (!Vector.isZero(d)) {
-				double[] e = Vector.orthogonalize(d, e_eta);
+				D += Vector.magnitude(Vector.orthogonalize(d, List.of(basis.get(0))));
+				double[] e = Vector.orthogonalize(d, basis);
 
 				if (!Vector.isZero(e)) {
-					D += Vector.magnitude(e);
-					e_eta.add(Vector.normalize(e));
+					basis.add(Vector.normalize(e));
 				}
 			}
 		}
@@ -206,11 +206,11 @@ public class PCX extends MultiParentVariation {
 		// construct the offspring
 		double[] variables = x[k - 1];
 
-		variables = Vector.add(variables, Vector.multiply(PRNG.nextGaussian(0.0, zeta), e_eta.get(0)));
+		variables = Vector.add(variables, Vector.multiply(PRNG.nextGaussian(0.0, zeta), basis.get(0)));
 
 		double eta = PRNG.nextGaussian(0.0, this.eta);
-		for (int i = 1; i < e_eta.size(); i++) {
-			variables = Vector.add(variables, Vector.multiply(eta * D, e_eta.get(i)));
+		for (int i = 1; i < basis.size(); i++) {
+			variables = Vector.add(variables, Vector.multiply(eta * D, basis.get(i)));
 		}
 
 		Solution result = parents[k - 1].copy();
