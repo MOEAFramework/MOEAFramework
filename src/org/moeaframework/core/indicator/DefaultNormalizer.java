@@ -145,7 +145,7 @@ public class DefaultNormalizer {
 
 		if (maximum != null) {
 			if (Settings.isVerbose()) {
-				System.err.println("Using custom normalizer based on reference / maximum point for " +
+				System.err.println("Using custom normalizer based on maximum bounds for " +
 						problem.getName());
 			}
 			
