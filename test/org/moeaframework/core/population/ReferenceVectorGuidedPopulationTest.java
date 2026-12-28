@@ -163,6 +163,46 @@ public class ReferenceVectorGuidedPopulationTest {
 		Assert.assertContains(population, s3);
 	}
 	
+	@Test
+	public void testTruncateRetainsSolutionDominatingAllOthers() {
+		ReferenceVectorGuidedPopulation population = new ReferenceVectorGuidedPopulation(
+				2, new NormalBoundaryDivisions(4), 2.0);
+		
+		Solution s1 = MockSolution.of().withObjectives(1.0, 1.0);
+		Solution s2 = MockSolution.of().withObjectives(1.5, 3.0);
+		Solution s3 = MockSolution.of().withObjectives(1.2, 6.0);
+		Solution s4 = MockSolution.of().withObjectives(3.0, 1.5);
+		Solution s5 = MockSolution.of().withObjectives(2.0, 2.0);
+		Solution[] solutions = new Solution[] { s1, s2, s3, s4, s5 };
+		
+		PRNG.shuffle(solutions);
+		
+		population.addAll(solutions);
+		population.setScalingFactor(0.5);
+		population.truncate();
+		
+		Assert.assertContains(population, s1);
+		Assert.assertNotContains(population, s3);
+	}
+	
+	@Test
+	public void testTruncatePrefersFeasibleOverInfeasibleAtIdealPoint() {
+		ReferenceVectorGuidedPopulation population = new ReferenceVectorGuidedPopulation(
+				2, new NormalBoundaryDivisions(1), 2.0);
+		
+		Solution s1 = MockSolution.of().withObjectives(1.0, 1.0).withConstraintViolation();
+		Solution s2 = MockSolution.of().withObjectives(1.2, 6.0);
+		Solution[] solutions = new Solution[] { s1, s2 };
+		
+		PRNG.shuffle(solutions);
+		
+		population.addAll(solutions);
+		population.truncate();
+		
+		Assert.assertSize(1, population);
+		Assert.assertContains(population, s2);
+	}
+	
 	/**
 	 * Tests if the {@code adapt} method works correctly by ensuring that (a) the boundary weights remain on the
 	 * primary axis (e.g., (0, 1) or (1, 0)) and (b) intermediate weights appear to be scaled correctly.

@@ -323,8 +323,8 @@ public class ReferenceVectorGuidedPopulation extends Population {
 				}
 			}
 			
-			// if there is only a single solution, then the normalized objectives will be 0 (since the ideal
-			// point == the solution); in this case, the solution could be associated with any reference vector
+			// if the solution is located at the ideal point, such as a single solution or a solution dominating all
+			// others, then the normalized objectives will be 0 and can be associated with any reference vector
 			if (maxIndex < 0) {
 				maxIndex = 0;
 			}
@@ -368,6 +368,11 @@ public class ReferenceVectorGuidedPopulation extends Population {
 		for (Solution solution : solutions) {
 			if (solution.isFeasible()) {
 				double[] objectives = NormalizedObjectives.getAttribute(solution);
+				
+				// a solution at the ideal point is normalized to all 0's and is preferred over other solutions
+				if (Vector.isZero(objectives)) {
+					return solution;
+				}
 				
 				double penalty = numberOfObjectives * Math.pow(scalingFactor, alpha) *
 						acosine(weight, objectives) / minAngles[index];
