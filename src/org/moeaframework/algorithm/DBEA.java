@@ -188,7 +188,7 @@ public class DBEA extends AbstractEvolutionaryAlgorithm {
 	 */
 	void preserveCorner() {
 		Population feasibleSolutions = getFeasibleSolutions(getPopulation());
-				
+		
 		if (feasibleSolutions.size() >= 2*problem.getNumberOfObjectives()) {
 			corner = cornerSort(feasibleSolutions);
 		}

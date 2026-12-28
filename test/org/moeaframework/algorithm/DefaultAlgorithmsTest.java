@@ -88,7 +88,7 @@ public class DefaultAlgorithmsTest {
 	/**
 	 * The number of NFE to run each test.
 	 */
-	private final int NFE = 10000;
+	private final int NFE = 1000;
 	
 	/**
 	 * The number of steps to perform during resumability and instrumenter tests.

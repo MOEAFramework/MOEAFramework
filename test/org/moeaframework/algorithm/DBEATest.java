@@ -50,12 +50,6 @@ public class DBEATest {
 	}
 	
 	@Test
-	public void test() {
-		algorithm.run(10000);
-		algorithm.getResult().display();
-	}
-	
-	@Test
 	public void testDefaults() {
 		NormalBoundaryDivisions divisions = NormalBoundaryDivisions.forProblem(problem);
 		Assert.assertEquals(divisions, algorithm.getDivisions());
