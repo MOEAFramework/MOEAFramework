@@ -225,7 +225,7 @@ public class Vector {
 	 * @return the orthogonal basis
 	 */
 	public static double[][] orthogonalize(double[][] vs) {
-		vs = vs.clone();
+		vs = clone(vs);
 
 		for (int i = 1; i < vs.length; i++) {
 			for (int j = 0; j < i; j++) {
@@ -314,6 +314,22 @@ public class Vector {
 	public static double pointLineDistance(double[] point, double[] line) {
 		return Vector.magnitude(
 				Vector.subtract(Vector.multiply(Vector.dot(line, point) / Vector.dot(line, line), line), point));
+	}
+	
+	/**
+	 * Returns a deep clone of the 2D array / matrix.
+	 * 
+	 * @param matrix the 2D array / matrix
+	 * @return a deep clone of the 2D array / matrix
+	 */
+	static double[][] clone(double[][] matrix) {
+		double[][] copy = new double[matrix.length][];
+		
+		for (int i = 0; i < matrix.length; i++) {
+			copy[i] = matrix[i].clone();
+		}
+		
+		return copy;
 	}
 
 }

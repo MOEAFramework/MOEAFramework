@@ -205,5 +205,18 @@ public class VectorTest {
 	public void testPointLineDistanceWithMalformedLine() {
 		Assert.assertEquals(Double.NaN, Vector.pointLineDistance(new double[] { 0.0, 2.0 }, new double[] { 0.0, 0.0 }));
 	}
+	
+	@Test
+	public void testClone() {
+		double[][] original = new double[][] { { 0.0, 1.0 }, { 2.0, 3.0 } };
+		double[][] clone = Vector.clone(original);
+		
+		Assert.assertEquals(original, clone);
+		Assert.assertNotSame(original, clone);
+		
+		for (int i = 0; i < original.length; i++) {
+			Assert.assertNotSame(original[i], clone[i]);
+		}
+	}
 
 }
