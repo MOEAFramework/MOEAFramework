@@ -202,14 +202,19 @@ public class Vector {
 	}
 
 	/**
-	 * Returns the projection of {@code u} onto {@code v}.  The two vectors must be the same length.
+	 * Returns the projection of {@code u} onto {@code v}.  The two vectors must be the same length and {@code v}
+	 * must contain at least one non-zero component; otherwise an exception is thrown.
 	 * 
 	 * @param u the vector being projected
 	 * @param v the vector onto which {@code u} is being projected
 	 * @return the projection of {@code u} onto {@code v}
-	 * @throws IllegalArgumentException if the two vectors are not the same length
+	 * @throws IllegalArgumentException if the two vectors are not the same length or {@code v} contains all zeros
 	 */
 	public static double[] project(double[] u, double[] v) {
+		if (isZero(v)) {
+			Validate.that("v", v).fails("Can not project onto a vector of zeros");
+		}
+		
 		return multiply(dot(u, v) / dot(v, v), v);
 	}
 
@@ -224,7 +229,9 @@ public class Vector {
 
 		for (int i = 1; i < vs.length; i++) {
 			for (int j = 0; j < i; j++) {
-				vs[i] = subtract(vs[i], project(vs[i], vs[j]));
+				if (!isZero(vs[j])) {
+					vs[i] = subtract(vs[i], project(vs[i], vs[j]));
+				}
 			}
 		}
 
@@ -248,7 +255,9 @@ public class Vector {
 	 */
 	public static double[] orthogonalize(double[] u, Iterable<double[]> vs) {
 		for (double[] v : vs) {
-			u = subtract(u, project(u, v));
+			if (!isZero(v)) {
+				u = subtract(u, project(u, v));
+			}
 		}
 
 		return u;

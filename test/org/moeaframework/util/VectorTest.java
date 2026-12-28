@@ -120,6 +120,25 @@ public class VectorTest {
 			Assert.assertArrayEquals(expected[i], output[i], TestEnvironment.HIGH_PRECISION);
 		}
 	}
+	
+	@Test
+	public void testOrthogonalizeLinearlyDependent() {
+		double[][] input = new double[][] { { 1.0, 0.0, 0.0 }, { 2.0, 0.0, 0.0 }, { 1.0, 1.0, 0.0 }, { 0.0, 0.0, 1.0 } };
+		double[][] expected = new double[][] { { 1.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0 }, { 0.0, 1.0, 0.0 }, { 0.0, 0.0, 1.0 } };
+		double[][] output = Vector.orthogonalize(input);
+
+		for (int i = 0; i < expected.length; i++) {
+			Assert.assertArrayEquals(expected[i], output[i], TestEnvironment.HIGH_PRECISION);
+		}
+	}
+	
+	@Test
+	public void testOrthogonalizeSkipsZeroVectorsInBasis() {
+		List<double[]> basis = List.of(new double[] { 1.0, 0.0 }, new double[] { 0.0, 0.0 });
+		
+		Assert.assertArrayEquals(new double[] { 0.0, 2.0 }, Vector.orthogonalize(new double[] { 1.0, 2.0 }, basis), TestEnvironment.HIGH_PRECISION);
+		Assert.assertArrayEquals(new double[] { 0.0, 0.0 }, Vector.orthogonalize(new double[] { 3.0, 0.0 }, basis), TestEnvironment.HIGH_PRECISION);
+	}
 
 	@Test
 	public void testOrthogonalizeConstructedPiecewise() {
@@ -133,6 +152,17 @@ public class VectorTest {
 		basis.add(input[0]);
 
 		Assert.assertArrayEquals(expected[1], Vector.orthogonalize(input[1], basis), TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test
+	public void testProject() {
+		Assert.assertArrayEquals(new double[] { 2.0, 0.0 }, Vector.project(new double[] { 2.0, 3.0 }, new double[] { 1.0, 0.0 }), TestEnvironment.HIGH_PRECISION);
+		Assert.assertArrayEquals(new double[] { 2.5, 2.5 }, Vector.project(new double[] { 2.0, 3.0 }, new double[] { 2.0, 2.0 }), TestEnvironment.HIGH_PRECISION);
+	}
+	
+	@Test(expected = IllegalArgumentException.class)
+	public void testProjectOntoZeroVector() {
+		Vector.project(new double[] { 1.0, 1.0 }, new double[] { 0.0, 0.0 });
 	}
 	
 	@Test
