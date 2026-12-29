@@ -19,6 +19,7 @@ package org.moeaframework.util.statistics;
 
 import org.junit.Test;
 import org.moeaframework.Assert;
+import org.moeaframework.TestEnvironment;
 
 public class WilcoxonSignedRanksTestTest {
 
@@ -29,7 +30,7 @@ public class WilcoxonSignedRanksTestTest {
 	public void testExample1() {
 		WilcoxonSignedRanksTest test = new WilcoxonSignedRanksTest(5.0);
 		test.addAll(new double[] { 9, 10, 8, 4, 8, 3, 0, 10, 15, 9 });
-		
+
 		Assert.assertFalse(test.test(0.05));
 	}
 
@@ -56,7 +57,7 @@ public class WilcoxonSignedRanksTestTest {
 		Assert.assertTrue(test.test(0.05));
 		Assert.assertEquals(19, test.lastT, 0.001);
 	}
-	
+
 	/**
 	 * At least six observations not equal to the median are required.
 	 */
@@ -66,6 +67,45 @@ public class WilcoxonSignedRanksTestTest {
 		test.addAll(new double[] { 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 });
 
 		Assert.assertFalse(test.test(0.05));
+	}
+
+
+	@Test
+	public void testTwoSidedLargeSampleSize() {
+		WilcoxonSignedRanksTest test = new WilcoxonSignedRanksTest(0.0);
+
+		for (int i = 0; i < 75; i++) {
+			test.add(i - 31.75);
+		}
+
+		// p = 0.05135
+		Assert.assertFalse(test.test(0.05));
+		Assert.assertTrue(test.test(0.1));
+		Assert.assertEquals(1056, test.lastT, TestEnvironment.HIGH_PRECISION);
+	}
+
+	@Test
+	public void testTwoSidedSmallSampleSize() {
+		WilcoxonSignedRanksTest test = new WilcoxonSignedRanksTest(0.0);
+
+		for (int i = 0; i < 15; i++) {
+			test.add(i - 4.75);
+		}
+
+		// p = 0.09460
+		Assert.assertFalse(test.test(0.05));
+		Assert.assertEquals(30, test.lastT, TestEnvironment.HIGH_PRECISION);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInvalidAlphaForSmallSampleSize() {
+		WilcoxonSignedRanksTest test = new WilcoxonSignedRanksTest(0.0);
+
+		for (int i = 0; i < 15; i++) {
+			test.add(i - 4.75);
+		}
+
+		test.test(0.1);	
 	}
 
 }

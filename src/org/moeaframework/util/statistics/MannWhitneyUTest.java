@@ -23,7 +23,7 @@ import org.moeaframework.core.Settings;
 import org.moeaframework.util.validate.Validate;
 
 /**
- * The Mann-Whitney U test determines if two populations have different medians.
+ * The two-sided Mann-Whitney U test determines if two populations have different medians.
  * <ul>
  *   <li>Null Hypothesis: The two populations have the same medians.
  *   <li>Alternative Hypothesis: The two populations have different medians.
@@ -117,7 +117,7 @@ public class MannWhitneyUTest extends OrdinalStatisticalTest {
 				z = (U - n[0] * n[1] / 2.0) / Math.sqrt(n[0] * n[1] * (n[0] + n[1] + 1.0) / 12.0);
 			}
 
-			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha));
+			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha / 2.0));
 		}
 	}
 

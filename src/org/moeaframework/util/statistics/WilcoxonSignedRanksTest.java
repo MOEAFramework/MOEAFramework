@@ -25,7 +25,7 @@ import org.moeaframework.core.Settings;
 import org.moeaframework.util.validate.Validate;
 
 /**
- * The Wilcoxon Signed-Ranks test determines if the population median is equal to a specified value.
+ * The two-sided Wilcoxon Signed-Ranks test determines if the population median is equal to a specified value.
  * <ul>
  *   <li>Null Hypothesis: The population median equals X.</li>
  *   <li>Alternative Hypothesis: The population median does not equal X.</li>
@@ -161,7 +161,7 @@ public class WilcoxonSignedRanksTest extends OrdinalStatisticalTest {
 				z = (T - n * (n + 1) / 4.0) / Math.sqrt(n * (n + 1) * (n + n + 1) / 24.0);
 			}
 
-			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha));
+			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha / 2.0));
 		}
 	}
 

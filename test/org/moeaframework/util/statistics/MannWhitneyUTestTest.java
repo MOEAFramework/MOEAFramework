@@ -37,8 +37,7 @@ public class MannWhitneyUTestTest {
 	}
 
 	/**
-	 * This is the Tortoise vs. Hare example from
-	 * <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U"> Wikipedia</a>
+	 * This is the Tortoise vs. Hare example from <a href="http://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U"> Wikipedia</a>
 	 */
 	@Test
 	public void testExample2() {
@@ -63,7 +62,7 @@ public class MannWhitneyUTestTest {
 		Assert.assertTrue(test.test(0.05));
 		Assert.assertEquals(100, test.lastU, TestEnvironment.LOW_PRECISION);
 	}
-	
+
 	/**
 	 * Commons Math 3.0 introduced their own MannWhitneyUTest class.  The Commons Math implementation only supports the
 	 * normal approximation for the U statistic, and will be inaccurate with small sample sizes.
@@ -72,25 +71,25 @@ public class MannWhitneyUTestTest {
 	public void testCommonsMath() {
 		double[] d1 = new double[100];
 		double[] d2 = new double[100];
-		
+
 		for (int i = 0; i < 100; i++) {
 			d1[i] = PRNG.nextGaussian(10.0, 5.0);
 			d2[i] = PRNG.nextGaussian(11.0, 6.0);
 		}
-		
+
 		MannWhitneyUTest test1 = new MannWhitneyUTest();
 		test1.addAll(d1, 0);
 		test1.addAll(d2, 1);
 		test1.test(0.05);
 		double u1 = test1.lastU;
-		
+
 		org.apache.commons.math3.stat.inference.MannWhitneyUTest test2 =
 				new org.apache.commons.math3.stat.inference.MannWhitneyUTest();
 		double u2 = test2.mannWhitneyU(d1, d2);
-		
+
 		Assert.assertEquals(100*100 - u2, u1, TestEnvironment.HIGH_PRECISION);
 	}
-	
+
 	@Test
 	public void testAllEqual() {
 		MannWhitneyUTest test = new MannWhitneyUTest();
@@ -99,6 +98,47 @@ public class MannWhitneyUTestTest {
 
 		Assert.assertFalse(test.test(0.05));
 		Assert.assertFalse(test.test(0.01));
+	}
+
+	@Test
+	public void testTwoSidedLargeSampleSize() {
+		MannWhitneyUTest test = new MannWhitneyUTest();
+
+		for (int i = 0; i < 30; i++) {
+			test.add(i, 0);
+			test.add(i + 4.5, 1);
+		}
+
+		// p = 0.06459
+		Assert.assertFalse(test.test(0.05));
+		Assert.assertTrue(test.test(0.1));
+		Assert.assertEquals(325, test.lastU, TestEnvironment.HIGH_PRECISION);
+	}
+
+	@Test
+	public void testTwoSidedSmallSampleSize() {
+		MannWhitneyUTest test = new MannWhitneyUTest();
+
+		for (int i = 0; i < 15; i++) {
+			test.add(i, 0);
+			test.add(i + 3.5, 1);
+		}
+
+		// p = 0.05553
+		Assert.assertFalse(test.test(0.05));
+		Assert.assertEquals(66, test.lastU, TestEnvironment.HIGH_PRECISION);
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void testInvalidAlphaForSmallSampleSize() {
+		MannWhitneyUTest test = new MannWhitneyUTest();
+
+		for (int i = 0; i < 15; i++) {
+			test.add(i, 0);
+			test.add(i + 3.5, 1);
+		}
+
+		test.test(0.1);	
 	}
 
 }

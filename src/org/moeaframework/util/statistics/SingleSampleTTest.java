@@ -21,7 +21,7 @@ import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
 import org.apache.commons.math3.stat.inference.TestUtils;
 
 /**
- * The Single-Sample t test determines if the population's mean equals some specified value.
+ * The two-sided Single-Sample t test determines if the population's mean equals some specified value.
  * <ul>
  *   <li>Null Hypothesis: The population's mean equals X.
  *   <li>Alternative Hypothesis: The population's mean does not equal X.
