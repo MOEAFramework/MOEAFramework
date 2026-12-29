@@ -95,7 +95,7 @@ public class KruskalWallisTest extends OrdinalStatisticalTest {
 			H += Math.pow(rbar[i], 2.0) / n[i];
 		}
 
-		int N = data.size();
+		double N = data.size();
 		return 12.0 / (N * (N + 1)) * H - 3.0 * (N + 1);
 	}
 

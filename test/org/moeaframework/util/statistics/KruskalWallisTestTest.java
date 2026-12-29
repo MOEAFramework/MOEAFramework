@@ -22,7 +22,7 @@ import org.moeaframework.Assert;
 import org.moeaframework.TestEnvironment;
 
 public class KruskalWallisTestTest {
-	
+
 	@Test(expected = IllegalArgumentException.class)
 	public void testOneGroup() {
 		new KruskalWallisTest(1);
@@ -77,11 +77,11 @@ public class KruskalWallisTestTest {
 		Assert.assertEquals(18.464, kw.H(), 0.001);
 		Assert.assertEquals(0.9945, kw.C(), 0.0001);
 	}
-	
+
 	@Test
 	public void testAllEqual() {
 		KruskalWallisTest kw = new KruskalWallisTest(2);
-		
+
 		// a number around 20 is sufficient to cause the convergence
 		// exception if not guarded against
 		for (int i=0; i<20; i++) {
@@ -91,6 +91,19 @@ public class KruskalWallisTestTest {
 
 		Assert.assertFalse(kw.test(0.05));
 		Assert.assertFalse(kw.test(0.01));
+	}
+
+	@Test
+	public void testLargeSampleSizesDoNotOverflow() {
+		KruskalWallisTest test = new KruskalWallisTest(2);
+		
+		for (int i = 0; i < 25000; i++) {
+			test.add(i, 0);
+			test.add(i + 100000, 1);
+		}
+		
+		Assert.assertTrue(test.test(0.05));
+		Assert.assertEquals(3.0 * 25000 * 25000 / 50001, test.H(), TestEnvironment.HIGH_PRECISION);
 	}
 
 }
