@@ -137,9 +137,6 @@ public class SMPSO extends AbstractPSOAlgorithm {
 
 	/**
 	 * Returns the velocity constriction coefficient.
-	 * <p>
-	 * Note that Clerc and Kennedy use abs on the denominator for the rho > 4 case, but the SMPSO paper and JMetal
-	 * implementation do not.  Testing shows better peformance without abs.
 	 * 
 	 * @param c1 the velocity coefficient for the local best
 	 * @param c2 the velocity coefficient for the leader
@@ -151,6 +148,8 @@ public class SMPSO extends AbstractPSOAlgorithm {
 		if (rho <= 4) {
 			return 1.0;
 		} else {
+			// Note that Clerc and Kennedy use abs on the denominator for the rho > 4 case, but the SMPSO paper and
+			// JMetal implementation do not.  Testing shows better performance without abs.
 			return 2.0 / (2.0 - rho - Math.sqrt(Math.pow(rho, 2.0) - 4.0 * rho));
 		}
 	}
