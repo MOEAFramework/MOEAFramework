@@ -349,6 +349,10 @@ Streamable<IndexedResult> {
 			series.add(result);
 		}
 		
+		if (series == null) {
+			series = new ResultSeries(IndexType.NFE);
+		}
+		
 		return series;
 	}
 	
