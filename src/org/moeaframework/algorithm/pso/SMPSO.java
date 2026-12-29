@@ -39,6 +39,8 @@ import org.moeaframework.problem.Problem;
  *   <li>Durillo, J. J., J. Garc�a-Nieto, A. J. Nebro, C. A. Coello Coello, F. Luna, and E. Alba (2009).
  *       Multi-Objective Particle Swarm Optimizers: An Experimental Comparison.  Evolutionary Multi-Criterion
  *       Optimization, pp. 495-509.
+ *   <li>Clerc, M. and J. Kennedy (2002).  The particle swarm - explosion, stability, and convergence in a
+ *       multidimensional complex space.  IEEE Transactions on Evolutionary Computation, 6(1):58-73.
  * </ol>
  */
 public class SMPSO extends AbstractPSOAlgorithm {
@@ -132,9 +134,12 @@ public class SMPSO extends AbstractPSOAlgorithm {
 	public String getName() {
 		return "SMPSO";
 	}
-	
+
 	/**
 	 * Returns the velocity constriction coefficient.
+	 * <p>
+	 * Note that Clerc and Kennedy use abs on the denominator for the rho > 4 case, but the SMPSO paper and JMetal
+	 * implementation do not.  Testing shows better peformance without abs.
 	 * 
 	 * @param c1 the velocity coefficient for the local best
 	 * @param c2 the velocity coefficient for the leader
