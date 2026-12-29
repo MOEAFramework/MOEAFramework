@@ -90,6 +90,9 @@ along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.
 		<javac destdir="${build}" debug="${java.debug}" release="${java.major}" includeantruntime="false"
 				encoding="UTF-8">
 			<src path="test" />
+			<sourcepath>
+				<pathelement path="examples"/>
+			</sourcepath>
 			<classpath>
 				<path refid="classpath" />
 				<pathelement location="${dist}/${shortname}-${version}.jar" />
