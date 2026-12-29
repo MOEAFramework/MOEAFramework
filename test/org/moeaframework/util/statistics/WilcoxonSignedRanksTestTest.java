@@ -108,4 +108,17 @@ public class WilcoxonSignedRanksTestTest {
 		test.test(0.1);	
 	}
 
+	@Test
+	public void testLargeSampleSizesDoNotOverflow() {
+		WilcoxonSignedRanksTest test = new WilcoxonSignedRanksTest(0.0);
+
+		for (int i = 1; i <= 1100; i++) {
+			test.add(i);
+		}
+		
+		// p = 1.6414 x 10^-181
+		Assert.assertTrue(test.test(0.05));
+		Assert.assertEquals(0.0, test.lastT, 0.0);
+	}
+
 }

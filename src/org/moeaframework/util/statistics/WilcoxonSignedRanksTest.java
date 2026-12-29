@@ -143,18 +143,18 @@ public class WilcoxonSignedRanksTest extends OrdinalStatisticalTest {
 			}
 		}
 
-		int n = data.size();
 		double T = Math.min(Rpos, Rneg);
 
 		// expose T for testing
 		lastT = T;
 
-		if (n <= 50) {
-			return T <= getCriticalTValueFromTable(n, alpha);
+		if (data.size() <= 50) {
+			return T <= getCriticalTValueFromTable(data.size(), alpha);
 		} else {
+			double n = data.size();
 			double z = 0.0;
 			NormalDistribution dist = new NormalDistribution();
-
+			
 			if (Settings.isContinuityCorrection()) {
 				z = (Math.abs(T - n * (n + 1) / 4.0) - 0.5) / Math.sqrt(n * (n + 1) * (n + n + 1) / 24.0);
 			} else {
