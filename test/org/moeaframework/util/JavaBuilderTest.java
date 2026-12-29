@@ -29,7 +29,6 @@ import org.junit.Test;
 import org.moeaframework.Assert;
 import org.moeaframework.TempFiles;
 import org.moeaframework.Wait;
-import org.moeaframework.util.JavaBuilder;
 
 public class JavaBuilderTest {
 	
