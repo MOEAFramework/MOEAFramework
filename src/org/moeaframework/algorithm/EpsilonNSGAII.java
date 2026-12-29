@@ -28,12 +28,10 @@ import org.moeaframework.core.configuration.Configurable;
 import org.moeaframework.core.initialization.Initialization;
 import org.moeaframework.core.initialization.RandomInitialization;
 import org.moeaframework.core.operator.Variation;
-import org.moeaframework.core.operator.real.UM;
 import org.moeaframework.core.population.EpsilonBoxDominanceArchive;
 import org.moeaframework.core.population.NondominatedSortingPopulation;
 import org.moeaframework.core.selection.Selection;
 import org.moeaframework.core.selection.TournamentSelection;
-import org.moeaframework.core.selection.UniformSelection;
 import org.moeaframework.core.spi.OperatorFactory;
 import org.moeaframework.problem.Problem;
 
@@ -92,7 +90,7 @@ public class EpsilonNSGAII extends NSGAII implements Configurable {
 		super(problem, initialPopulationSize, population, archive, selection, variation, initialization);
 		
 		addExtension(new AdaptiveTimeContinuationExtension(windowSize, maxWindowSize, injectionRate,
-				minimumPopulationSize, maximumPopulationSize, new UniformSelection(), new UM(1.0)));
+				minimumPopulationSize, maximumPopulationSize));
 	}
 	
 	@Override

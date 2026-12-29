@@ -20,8 +20,11 @@ package org.moeaframework.mock;
 import org.moeaframework.algorithm.EpsilonBoxEvolutionaryAlgorithm;
 import org.moeaframework.core.population.EpsilonBoxDominanceArchive;
 import org.moeaframework.core.population.Population;
+import org.moeaframework.problem.Problem;
 
 public class MockEpsilonBoxEvolutionaryAlgorithm extends MockAlgorithmWithExtensions implements EpsilonBoxEvolutionaryAlgorithm {
+	
+	private final Problem problem;
 	
 	private final Population population;
 	
@@ -31,6 +34,13 @@ public class MockEpsilonBoxEvolutionaryAlgorithm extends MockAlgorithmWithExtens
 		super();
 		this.population = population;
 		this.archive = archive;
+		
+		problem = new MockRealProblem(2);
+	}
+	
+	@Override
+	public Problem getProblem() {
+		return problem;
 	}
 
 	@Override

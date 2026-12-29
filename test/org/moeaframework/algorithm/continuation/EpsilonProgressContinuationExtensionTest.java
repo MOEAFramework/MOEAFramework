@@ -21,11 +21,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.moeaframework.Assert;
-import org.moeaframework.core.PRNG;
-import org.moeaframework.core.operator.real.UM;
 import org.moeaframework.core.population.EpsilonBoxDominanceArchive;
 import org.moeaframework.core.population.Population;
-import org.moeaframework.core.selection.UniformSelection;
 import org.moeaframework.mock.MockEpsilonBoxEvolutionaryAlgorithm;
 import org.moeaframework.mock.MockSolution;
 
@@ -44,17 +41,10 @@ public class EpsilonProgressContinuationExtensionTest {
 	@Before
 	public void setUp() {
 		population = new Population();
-		archive = new EpsilonBoxDominanceArchive(0.5);
+		archive = new EpsilonBoxDominanceArchive(0.1);
 		algorithm = new MockEpsilonBoxEvolutionaryAlgorithm(population, archive);
-		epsilonProgressContinuation = new EpsilonProgressContinuationExtension(
-				10,
-				100,
-				4.0,
-				1,
-				20,
-				new UniformSelection(),
-				new UM(1.0));
 		
+		epsilonProgressContinuation = new EpsilonProgressContinuationExtension(10, 1000, 0.25, 4, 20);
 		epsilonProgressContinuation.addRestartListener(event -> numberOfRestarts++);
 		
 		algorithm.addExtension(epsilonProgressContinuation);
@@ -68,61 +58,35 @@ public class EpsilonProgressContinuationExtensionTest {
 		algorithm = null;
 		epsilonProgressContinuation = null;
 	}
-
-	@Test
-	public void testNoProgress() {
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(0.75, 0.25));
-		archive.add(MockSolution.of().withObjectives(0.25, 0.75));
-		
-		for (int i=0; i<100; i++) {
-			if (i % 2 == 0) {
-				archive.add(MockSolution.of().withObjectives(PRNG.nextDouble(0.51, 0.99), PRNG.nextDouble(0.01, 0.49)));
-			} else {
-				archive.add(MockSolution.of().withObjectives(PRNG.nextDouble(0.01, 0.49), PRNG.nextDouble(0.51, 0.99)));
-			}
-			
-			algorithm.step();
-		}
-		
-		//note that the first two solutions count towards eps-progress
-		Assert.assertEquals(9, numberOfRestarts);
-	}
 	
 	@Test
-	public void testProgress() {
+	public void test() {
 		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
+		population.add(MockSolution.of().withObjectives(0.1, 0.9));
+		population.add(MockSolution.of().withObjectives(0.9, 0.1));
 		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(0.75, 0.25));
-		archive.add(MockSolution.of().withObjectives(0.25, 0.75));
 		
-		for (int i=0; i<100; i++) {
-			if (i == 55) {
-				archive.add(MockSolution.of().withObjectives(0.1, 0.1));
-				
-				//shrink population to avoid population ratio restart
-				while (population.size() > 5) {
-					population.remove(0);
-				}
-			} else if (i % 2 == 0) {
-				archive.add(MockSolution.of().withObjectives(PRNG.nextDouble(0.51, 0.99), PRNG.nextDouble(0.01, 0.49)));
-			} else {
-				archive.add(MockSolution.of().withObjectives(PRNG.nextDouble(0.01, 0.49), PRNG.nextDouble(0.51, 0.99)));
-			}
-			
-			algorithm.step();
-		}
+		// add solution, no restart
+		Assert.assertTrue(archive.add(MockSolution.of().withObjectives(0.75, 0.25)));
+		Assert.assertEquals(RestartType.NONE, epsilonProgressContinuation.check(algorithm));
 		
-		Assert.assertEquals(8, numberOfRestarts);
+		// no improvement, restart
+		Assert.assertEquals(RestartType.HARD, epsilonProgressContinuation.check(algorithm));
+		
+		// no improvement, restart
+		Assert.assertEquals(RestartType.HARD, epsilonProgressContinuation.check(algorithm));
+		
+		// solution dominated, no improvement, restart
+		Assert.assertFalse(archive.add(MockSolution.of().withObjectives(0.75, 0.25)));
+		Assert.assertEquals(RestartType.HARD, epsilonProgressContinuation.check(algorithm));
+		
+		// solution dominates in new epsilon-box, no restart
+		Assert.assertTrue(archive.add(MockSolution.of().withObjectives(0.65, 0.15)));
+		Assert.assertEquals(RestartType.NONE, epsilonProgressContinuation.check(algorithm));
+		
+		// solution dominates in current epsilon-box, restart
+		Assert.assertTrue(archive.add(MockSolution.of().withObjectives(0.64, 0.14)));
+		Assert.assertEquals(RestartType.HARD, epsilonProgressContinuation.check(algorithm));
 	}
 	
 }

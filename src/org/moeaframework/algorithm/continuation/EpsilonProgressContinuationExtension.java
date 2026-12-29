@@ -23,8 +23,6 @@ import java.io.ObjectOutputStream;
 
 import org.moeaframework.algorithm.Algorithm;
 import org.moeaframework.algorithm.EpsilonBoxEvolutionaryAlgorithm;
-import org.moeaframework.core.operator.Variation;
-import org.moeaframework.core.selection.Selection;
 import org.moeaframework.util.validate.Validate;
 
 /**
@@ -60,13 +58,10 @@ public class EpsilonProgressContinuationExtension extends AdaptiveTimeContinuati
 	 * @param injectionRate the injection rate
 	 * @param minimumPopulationSize the minimum size of the population
 	 * @param maximumPopulationSize the maximum size of the population
-	 * @param selection the selection operator for selecting solutions from the archive during a restart
-	 * @param variation the variation operator for mutating solutions selected from the archive during a restart
 	 */
 	public EpsilonProgressContinuationExtension(int windowSize, int maxWindowSize, double injectionRate,
-			int minimumPopulationSize, int maximumPopulationSize, Selection selection, Variation variation) {
-		super(windowSize, maxWindowSize, injectionRate, minimumPopulationSize, maximumPopulationSize,
-				selection, variation);
+			int minimumPopulationSize, int maximumPopulationSize) {
+		super(windowSize, maxWindowSize, injectionRate, minimumPopulationSize, maximumPopulationSize);
 	}
 
 	@Override
@@ -79,19 +74,18 @@ public class EpsilonProgressContinuationExtension extends AdaptiveTimeContinuati
 
 	@Override
 	protected RestartType check(Algorithm algorithm) {
-		RestartType superType = super.check(algorithm);
-		
+		RestartType restartType = super.check(algorithm);
 		EpsilonBoxEvolutionaryAlgorithm ea = (EpsilonBoxEvolutionaryAlgorithm)algorithm;
-
-		if (superType.equals(RestartType.NONE)) {
+		
+		if (restartType.equals(RestartType.NONE)) {
 			if (ea.getArchive().getNumberOfImprovements() <= improvementsAtLastCheck) {
-				superType = RestartType.HARD;
+				restartType = RestartType.HARD;
 			}
 		}
 
 		improvementsAtLastCheck = ea.getArchive().getNumberOfImprovements();
 
-		return superType;
+		return restartType;
 	}
 
 	@Override

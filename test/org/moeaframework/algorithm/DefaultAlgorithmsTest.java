@@ -49,12 +49,10 @@ import org.moeaframework.core.indicator.StandardIndicator;
 import org.moeaframework.core.initialization.Initialization;
 import org.moeaframework.core.initialization.RandomInitialization;
 import org.moeaframework.core.operator.Variation;
-import org.moeaframework.core.operator.real.UM;
 import org.moeaframework.core.population.EpsilonBoxDominanceArchive;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.core.population.NondominatedSortingPopulation;
 import org.moeaframework.core.selection.TournamentSelection;
-import org.moeaframework.core.selection.UniformSelection;
 import org.moeaframework.core.spi.AlgorithmFactory;
 import org.moeaframework.core.spi.OperatorFactory;
 import org.moeaframework.core.spi.ProblemFactory;
@@ -66,9 +64,9 @@ import org.moeaframework.mock.MockPermutationProblem;
 import org.moeaframework.mock.MockProgramProblem;
 import org.moeaframework.mock.MockRealProblem;
 import org.moeaframework.mock.MockSubsetProblem;
-import org.moeaframework.problem.DTLZ.DTLZ2;
 import org.moeaframework.problem.MaximizedProblem;
 import org.moeaframework.problem.Problem;
+import org.moeaframework.problem.DTLZ.DTLZ2;
 
 /**
  * Tests basic functionality of all default algorithms, including:
@@ -546,7 +544,7 @@ public class DefaultAlgorithmsTest {
 				Variation variation = OperatorFactory.getInstance().getVariation(null, new TypedProperties(), problem);
 	
 				NSGAII algorithm = new NSGAII(problem, 100, population, archive, selection, variation, initialization);
-				algorithm.addExtension(new EpsilonProgressContinuationExtension(100, 100, 4.0, 100, 10000, new UniformSelection(), new UM(1.0)));
+				algorithm.addExtension(new EpsilonProgressContinuationExtension(100, 100, 0.25, 100, 10000));
 				return algorithm;
 			} else {
 				return super.getAlgorithm(name, properties, problem);

@@ -17,14 +17,20 @@
  */
 package org.moeaframework.algorithm.continuation;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.util.List;
+
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.moeaframework.Assert;
-import org.moeaframework.core.operator.real.UM;
+import org.moeaframework.core.Solution;
 import org.moeaframework.core.population.EpsilonBoxDominanceArchive;
 import org.moeaframework.core.population.Population;
-import org.moeaframework.core.selection.UniformSelection;
 import org.moeaframework.mock.MockEpsilonBoxEvolutionaryAlgorithm;
 import org.moeaframework.mock.MockSolution;
 
@@ -45,15 +51,8 @@ public class AdaptiveTimeContinuationExtensionTest {
 		population = new Population();
 		archive = new EpsilonBoxDominanceArchive(0.01);
 		algorithm = new MockEpsilonBoxEvolutionaryAlgorithm(population, archive);
-		adaptiveTimeContinuation = new AdaptiveTimeContinuationExtension(
-				10,
-				100,
-				0.25,
-				4,
-				20,
-				new UniformSelection(),
-				new UM(1.0));
 		
+		adaptiveTimeContinuation = new AdaptiveTimeContinuationExtension(10, 100, 0.25, 4, 20);
 		adaptiveTimeContinuation.addRestartListener(event -> numberOfRestarts++);
 		
 		algorithm.addExtension(adaptiveTimeContinuation);
@@ -69,118 +68,83 @@ public class AdaptiveTimeContinuationExtensionTest {
 	}
 	
 	@Test
-	public void testMaxWindow() {
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(0.0, 1.0));
+	public void testRestart() {
+		Solution s1 = MockSolution.of().withObjectives(1.0, 0.0);
+		Solution s2 = MockSolution.of().withObjectives(0.0, 1.0);
+		Solution s3 = MockSolution.of().withObjectives(0.5, 0.5);
 		
-		for (int i=0; i<1000; i++) {
-			algorithm.step();
-		}
+		population.add(s3);
+		archive.addAll(List.of(s1, s2));
 		
-		Assert.assertEquals(1000, algorithm.getNumberOfSteps());
-		Assert.assertEquals(10, numberOfRestarts);
-	}
-	
-	@Test
-	public void testPopulationRatio() {
-		//population=6, archive=2, ratio within 25%
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		population.add(MockSolution.of().withObjectives(0.0, 1.0));
-		population.add(MockSolution.of().withObjectives(0.5, 0.5));
-		population.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(0.0, 1.0));
-		archive.add(MockSolution.of().withObjectives(1.0, 0.0));
+		adaptiveTimeContinuation.restart(algorithm, RestartType.HARD);
 		
-		for (int i=0; i<10; i++) {
-			algorithm.step();
-		}
-		
-		Assert.assertEquals(0, numberOfRestarts);
-		
-		//population=5, archive=2, population too small but not yet checked
-		population.remove(0);
-		
-		for (int i=0; i<9; i++) {
-			algorithm.step();
-		}
-		
-		Assert.assertEquals(0, numberOfRestarts);
-		
-		//checked on 10th step
-		algorithm.step();
-		Assert.assertEquals(1, numberOfRestarts);
 		Assert.assertEquals(8, population.size());
-		
-		//no other restarts should occur up to maxWindowSize
-		for (int i=0; i<99; i++) {
-			algorithm.step();
-		}
-		
-		Assert.assertEquals(1, numberOfRestarts);
+		Assert.assertContains(population, s1);
+		Assert.assertContains(population, s2);
+		Assert.assertNotContains(population, s3);
 	}
 	
 	@Test
-	public void testMaxPopulationSize() {
-		archive.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(0.75, 0.25));
-		archive.add(MockSolution.of().withObjectives(0.5, 0.5));
-		archive.add(MockSolution.of().withObjectives(0.25, 0.75));
+	public void testRestartWithEmptyArchive() {
+		adaptiveTimeContinuation.restart(algorithm, RestartType.HARD);
+		Assert.assertEquals(4, population.size());
+	}
+	
+	@Test
+	public void testRestartAtMaxPopulationSize() {
 		archive.add(MockSolution.of().withObjectives(0.0, 1.0));
+		archive.add(MockSolution.of().withObjectives(0.1, 0.9));
+		archive.add(MockSolution.of().withObjectives(0.2, 0.8));
+		archive.add(MockSolution.of().withObjectives(0.8, 0.2));
+		archive.add(MockSolution.of().withObjectives(0.9, 0.1));
+		archive.add(MockSolution.of().withObjectives(1.0, 0.0));
+
+		adaptiveTimeContinuation.restart(algorithm, RestartType.HARD);
 		
-		for (int i=0; i<100; i++) {
-			algorithm.step();
-		}
-		
-		Assert.assertEquals(1, numberOfRestarts);
 		Assert.assertEquals(20, population.size());
 	}
 	
 	@Test
-	public void testMinPopulationSize() {
+	public void testRestartTriggeredAtMaxWindowSize() {
 		population.add(MockSolution.of().withObjectives(0.0, 1.0));
 		population.add(MockSolution.of().withObjectives(0.5, 0.5));
 		population.add(MockSolution.of().withObjectives(1.0, 0.0));
 		archive.add(MockSolution.of().withObjectives(0.0, 1.0));
 		
-		for (int i=0; i<100; i++) {
+		for (int i = 0; i < 50; i++) {
+			algorithm.step();
+		}
+		
+		Assert.assertEquals(0, numberOfRestarts);
+		Assert.assertEquals(3, population.size());
+		
+		for (int i = 0; i < 50; i++) {
 			algorithm.step();
 		}
 		
 		Assert.assertEquals(1, numberOfRestarts);
 		Assert.assertEquals(4, population.size());
 	}
-	
-	@Test(expected=IllegalArgumentException.class)
-	public void testEmptyArchive() {
-		for (int i=0; i<100; i++) {
-			algorithm.step();
-		}
-	}
-	
+
 	@Test
-	public void testPopulationRatioConflictWithMaxPopulationSize() {
-		archive.add(MockSolution.of().withObjectives(1.0, 0.0));
-		archive.add(MockSolution.of().withObjectives(0.9, 0.1));
-		archive.add(MockSolution.of().withObjectives(0.75, 0.25));
-		archive.add(MockSolution.of().withObjectives(0.5, 0.5));
-		archive.add(MockSolution.of().withObjectives(0.25, 0.75));
-		archive.add(MockSolution.of().withObjectives(0.1, 0.9));
-		archive.add(MockSolution.of().withObjectives(0.0, 1.0));
+	public void testSaveAndLoadState() throws IOException, ClassNotFoundException {
+		ByteArrayOutputStream output = new ByteArrayOutputStream();
 		
-		for (int i=0; i<1000; i++) {
-			algorithm.step();
+		try (ObjectOutputStream stream = new ObjectOutputStream(output)) {
+			adaptiveTimeContinuation.saveState(stream);
 		}
 		
-		Assert.assertEquals(10, numberOfRestarts);
-		Assert.assertEquals(20, population.size());
+		AdaptiveTimeContinuationExtension loaded = new AdaptiveTimeContinuationExtension();
+		
+		try (ObjectInputStream stream = new ObjectInputStream(new ByteArrayInputStream(output.toByteArray()))) {
+			loaded.loadState(stream);
+		}
+
+		Assert.assertEquals(10, loaded.getWindowSize());
+		Assert.assertEquals(100, loaded.getMaxWindowSize());
+		Assert.assertEquals(0.25, loaded.getInjectionRate());
+		Assert.assertEquals(4, loaded.getMinimumPopulationSize());
+		Assert.assertEquals(20, loaded.getMaximumPopulationSize());
 	}
 	
 }

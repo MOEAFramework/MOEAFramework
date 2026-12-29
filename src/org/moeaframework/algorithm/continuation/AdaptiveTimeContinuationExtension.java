@@ -30,23 +30,20 @@ import org.moeaframework.algorithm.extension.PeriodicExtension;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.configuration.Configurable;
 import org.moeaframework.core.configuration.Property;
-import org.moeaframework.core.operator.Variation;
-import org.moeaframework.core.operator.real.UM;
+import org.moeaframework.core.initialization.RandomInitialization;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.core.population.Population;
-import org.moeaframework.core.selection.Selection;
-import org.moeaframework.core.selection.UniformSelection;
 import org.moeaframework.util.validate.Validate;
 
 /**
  * Decorator for {@link EvolutionaryAlgorithm}s to add time continuation (restarts).  Restarts occur if either
  * <ol>
  *   <li>the number of fitness function evaluations since the last restart exceeds {@code maxWindowSize}; or
- *   <li>the population-to-archive ratio exceeds {@code populationRatio} by more than {@code 25%}.
+ *   <li>the population-to-archive ratio exceeds the {@code injectionRate} by more than {@code 25%}.
  * </ol>
  * If a restart occurs, the population is emptied, the population size is adapted to maintain the
- * {@code populationRatio}, the the new population is filled with solutions selected from
- * {@code algorithm.getArchive()} and mutated using the specified {@link Selection} and {@link Variation} operators.
+ * {@code injectionRate}, and the new population is filled with solutions from {@code algorithm.getArchive()}.
+ * Remaining empty slots are filled with new, randomly-generated solutions.
  * <p>
  * References:
  * <ol>
@@ -81,16 +78,6 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 	private int maximumPopulationSize;
 
 	/**
-	 * The selection operator for selecting solutions from the archive during a restart.
-	 */
-	private final Selection restartSelection;
-
-	/**
-	 * The variation operator for mutating solutions selected from the archive during a restart.
-	 */
-	private final Variation restartVariation;
-
-	/**
 	 * The number of iterations at the last invocation of {@code restart}.
 	 */
 	private int iterationAtLastRestart;
@@ -104,7 +91,7 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 	 * Creates the adaptive time continuation extension with default settings.
 	 */
 	public AdaptiveTimeContinuationExtension() {
-		this(100, 100, 0.25, 100, 10000, new UniformSelection(), new UM(1.0));
+		this(100, 100, 0.25, 100, 10000);
 	}
 
 	/**
@@ -115,23 +102,14 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 	 * @param injectionRate the injection rate percentage
 	 * @param minimumPopulationSize the minimum size of the population
 	 * @param maximumPopulationSize the maximum size of the population
-	 * @param restartSelection the selection operator for selecting solutions from the archive during a restart
-	 * @param restartVariation the variation operator for mutating solutions selected from the archive during a restart
 	 */
 	public AdaptiveTimeContinuationExtension(int windowSize, int maxWindowSize, double injectionRate,
-			int minimumPopulationSize, int maximumPopulationSize, Selection restartSelection,
-			Variation restartVariation) {
+			int minimumPopulationSize, int maximumPopulationSize) {
 		super(Frequency.ofIterations(windowSize));
 		setMaxWindowSize(maxWindowSize);
 		setInjectionRate(injectionRate);
 		setMinimumPopulationSize(minimumPopulationSize);
 		setMaximumPopulationSize(maximumPopulationSize);
-		
-		Validate.that("restartSelection", restartSelection).isNotNull();
-		Validate.that("restartVariation", restartVariation).isNotNull();
-		
-		this.restartSelection = restartSelection;
-		this.restartVariation = restartVariation;
 		
 		listeners = EventListenerSupport.create(RestartListener.class);
 	}
@@ -266,12 +244,12 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 
 	/**
 	 * Performs a check to determine if a restart should occur.  Returns {@code RestartType.NONE} if no restart should
-	 * occur; or {@code RestartType.HARD} if the population-to-archive ratio exceeds {@code populationRatio} by more
+	 * occur; or {@code RestartType.HARD} if the population-to-archive ratio exceeds the {@code injectionRate} by more
 	 * than {@code 25%} or the number of fitness evaluations since the last restart exceeds {@code maxWindowSize}.
 	 * 
 	 * @param algorithm the evolutionary algorithm
 	 * @return {@code RestartType.NONE} if no restart should occur; or {@code RestartType.HARD} if the
-	 *         population-to-archive ratio exceeds {@code populationRatio} by more than {@code 25%} or
+	 *         population-to-archive ratio exceeds the {@code injectionRate} by more than {@code 25%} or
 	 *         if the number of fitness evaluations since the last restart exceeds {@code maxWindowSize}
 	 */
 	protected RestartType check(Algorithm algorithm) {
@@ -279,11 +257,13 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 		
 		int populationSize = ea.getPopulation().size();
 		double targetSize = ea.getArchive().size() / injectionRate;
+		
+		// clip targetSize to min and max size
+		targetSize = Math.max(Math.min(targetSize, maximumPopulationSize), minimumPopulationSize);
 
 		if (iteration - iterationAtLastRestart >= maxWindowSize) {
 			return RestartType.HARD;
-		} else if ((targetSize >= minimumPopulationSize) && (targetSize <= maximumPopulationSize) &&
-				(Math.abs(populationSize - targetSize) > (0.25 * targetSize))) {
+		} else if (Math.abs(populationSize - targetSize) > (0.25 * targetSize)) {
 			return RestartType.HARD;
 		} else {
 			return RestartType.NONE;
@@ -316,20 +296,16 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 		} else if (newPopulationSize > maximumPopulationSize) {
 			newPopulationSize = maximumPopulationSize;
 		}
-		
+
 		LoggingExtension.info(algorithm, "{0} restarting; Type: {1}, New Population Size: {2}",
 				algorithm.getClass().getSimpleName(), type, newPopulationSize);
-
-		while (population.size() < newPopulationSize) {
-			Solution[] parents = restartSelection.select(restartVariation.getArity(), archive);
-			Solution[] children = restartVariation.evolve(parents);
-
-			for (Solution child : children) {
-				algorithm.evaluate(child);
-				population.add(child);
-				archive.add(child);
-			}
-		}
+		
+		// fill remainder with randomly-generated solutions
+		RandomInitialization generator = new RandomInitialization(algorithm.getProblem());
+		Solution[] newSolutions = generator.initialize(newPopulationSize - population.size());
+		algorithm.evaluateAll(newSolutions);
+		population.addAll(newSolutions);
+		archive.addAll(newSolutions);
 
 		if (type.equals(RestartType.HARD)) {
 			iterationAtLastRestart = iteration;
@@ -350,12 +326,20 @@ public class AdaptiveTimeContinuationExtension extends PeriodicExtension impleme
 	@Override
 	public void saveState(ObjectOutputStream stream) throws IOException {
 		super.saveState(stream);
+		stream.writeInt(maxWindowSize);
+		stream.writeDouble(injectionRate);
+		stream.writeInt(minimumPopulationSize);
+		stream.writeInt(maximumPopulationSize);
 		stream.writeInt(iterationAtLastRestart);
 	}
 
 	@Override
 	public void loadState(ObjectInputStream stream) throws IOException, ClassNotFoundException {
 		super.loadState(stream);
+		maxWindowSize = stream.readInt();
+		injectionRate = stream.readDouble();
+		minimumPopulationSize = stream.readInt();
+		maximumPopulationSize = stream.readInt();
 		iterationAtLastRestart = stream.readInt();
 	}
 
