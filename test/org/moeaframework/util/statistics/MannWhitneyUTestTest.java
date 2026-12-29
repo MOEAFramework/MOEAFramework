@@ -141,4 +141,17 @@ public class MannWhitneyUTestTest {
 		test.test(0.1);	
 	}
 
+	@Test
+	public void testLargeSampleSizesDoNotOverflow() {
+		MannWhitneyUTest test = new MannWhitneyUTest();
+		
+		for (int i = 0; i < 50000; i++) {
+			test.add(i, 0);
+			test.add(i + 100000, 1);
+		}
+		
+		Assert.assertTrue(test.test(0.05));
+		Assert.assertEquals(0.0, test.lastU, 0.0);
+	}
+
 }

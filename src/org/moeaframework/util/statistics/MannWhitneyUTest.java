@@ -98,8 +98,10 @@ public class MannWhitneyUTest extends OrdinalStatisticalTest {
 			R[observation.getGroup()] += observation.getRank();
 		}
 
-		double U1 = n[0] * n[1] + n[0] * (n[0] + 1) / 2.0 - R[0];
-		double U2 = n[0] * n[1] + n[1] * (n[1] + 1) / 2.0 - R[1];
+		double n0 = n[0];
+		double n1 = n[1];
+		double U1 = n0 * n1 + n0 * (n0 + 1) / 2.0 - R[0];
+		double U2 = n0 * n1 + n1 * (n1 + 1) / 2.0 - R[1];
 		double U = Math.min(U1, U2);
 
 		// expose U for testing
@@ -112,9 +114,9 @@ public class MannWhitneyUTest extends OrdinalStatisticalTest {
 			NormalDistribution dist = new NormalDistribution();
 
 			if (Settings.isContinuityCorrection()) {
-				z = (Math.abs(U - n[0] * n[1] / 2.0) - 0.5) / Math.sqrt(n[0] * n[1] * (n[0] + n[1] + 1.0) / 12.0);
+				z = (Math.abs(U - n0 * n1 / 2.0) - 0.5) / Math.sqrt(n0 * n1 * (n0 + n1 + 1.0) / 12.0);
 			} else {
-				z = (U - n[0] * n[1] / 2.0) / Math.sqrt(n[0] * n[1] * (n[0] + n[1] + 1.0) / 12.0);
+				z = (U - n0 * n1 / 2.0) / Math.sqrt(n0 * n1 * (n0 + n1 + 1.0) / 12.0);
 			}
 
 			return Math.abs(z) >= Math.abs(dist.inverseCumulativeProbability(alpha / 2.0));
