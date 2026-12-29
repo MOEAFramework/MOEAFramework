@@ -92,7 +92,7 @@ public abstract class OrdinalStatisticalTest implements StatisticalTest {
 		Validate.that("group", group).isBetween(0, numberOfGroups-1);
 		data.add(new RankedObservation(value, group));
 	}
-	
+
 	/**
 	 * Adds several new observations to the specified group.
 	 * 
@@ -116,7 +116,7 @@ public abstract class OrdinalStatisticalTest implements StatisticalTest {
 			int j = i + 1;
 			double rank = i + 1;
 
-			while ((j < data.size()) && (data.get(i).getValue() == data.get(j).getValue())) {
+			while ((j < data.size()) && (comparator.compare(data.get(i), data.get(j)) == 0)) {
 				rank += j + 1;
 				j++;
 			}
@@ -148,7 +148,7 @@ public abstract class OrdinalStatisticalTest implements StatisticalTest {
 	public int getNumberOfGroups() {
 		return numberOfGroups;
 	}
-	
+
 	/**
 	 * Returns the descriptive statistics for the given group.
 	 * 
@@ -157,13 +157,13 @@ public abstract class OrdinalStatisticalTest implements StatisticalTest {
 	 */
 	protected DescriptiveStatistics getStatistics(int group) {
 		DescriptiveStatistics statistics = new DescriptiveStatistics();
-		
+
 		for (RankedObservation observation : data) {
 			if (observation.getGroup() == group) {
 				statistics.addValue(observation.getValue());
 			}
 		}
-		
+
 		return statistics;
 	}
 

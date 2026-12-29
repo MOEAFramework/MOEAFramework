@@ -120,4 +120,30 @@ public class WilcoxonSignedRanksTestTest {
 		Assert.assertEquals(0.0, test.lastT, 0.0);
 	}
 
+	@Test
+	public void testRankIndependentOfInsertionOrder() {
+		WilcoxonSignedRanksTest positiveFirst = new WilcoxonSignedRanksTest(0.0);
+		WilcoxonSignedRanksTest negativeFirst = new WilcoxonSignedRanksTest(0.0);
+		
+		for (int i = 0; i < 10; i++) {
+			positiveFirst.add(1);
+		}
+		
+		for (int i = 0; i < 2; i++) {
+			positiveFirst.add(-1);
+		}
+		
+		for (int i = 0; i < 2; i++) {
+			negativeFirst.add(-1);
+		}
+		
+		for (int i = 0; i < 10; i++) {
+			negativeFirst.add(1);
+		}
+
+		Assert.assertEquals(positiveFirst.test(0.05), negativeFirst.test(0.05));
+		Assert.assertEquals(13.0, positiveFirst.lastT, 0.0);
+		Assert.assertEquals(13.0, negativeFirst.lastT, 0.0);
+	}
+
 }
