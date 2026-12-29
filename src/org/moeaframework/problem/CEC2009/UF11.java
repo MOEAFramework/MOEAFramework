@@ -68,6 +68,9 @@ public class UF11 extends AbstractProblem {
 	
 	/**
 	 * The rotation matrix for the instance with 30 decision variables.
+	 * <p>
+	 * Rows 3 and 4 contain some duplicate values making those rows not orthonormal.  The same values show up in the
+	 * R2_DTLZ2_M_30D.dat used by the CEC2009 competition, so leaving it as-is here.
 	 */
 	private static final double[][] M_30D = {
 			{ 0.0128, 0.2165, 0.4374, -0.0800, 0.0886, -0.2015, 0.1071, 0.2886, 0.2354, 0.2785, -0.1748, 0.2147, 0.1649,

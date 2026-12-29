@@ -350,7 +350,7 @@ Streamable<IndexedResult> {
 		}
 		
 		if (series == null) {
-			series = new ResultSeries(IndexType.NFE);
+			series = new ResultSeries(IndexType.Index);
 		}
 		
 		return series;

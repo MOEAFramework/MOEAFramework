@@ -28,8 +28,12 @@ import java.util.Set;
 
 import org.junit.Test;
 import org.moeaframework.Assert;
+import org.moeaframework.TempFiles;
+import org.moeaframework.TempFiles.File;
+import org.moeaframework.analysis.io.ResultFileWriter;
 import org.moeaframework.core.TypedProperties;
 import org.moeaframework.core.population.Population;
+import org.moeaframework.mock.MockRealProblem;
 
 public class ResultSeriesTest {
 	
@@ -239,6 +243,40 @@ public class ResultSeriesTest {
 		series.add(entry);
 		
 		Assert.assertEquals(Set.of(ResultEntry.NFE, "test"), series.getDefinedProperties());
+	}
+	
+	@Test
+	public void testLoadFromResultFile() throws IOException {
+		ResultSeries series = createSeries(IndexType.NFE, 2);
+		File file = TempFiles.createFile();
+		
+		try (ResultFileWriter writer = ResultFileWriter.open(new MockRealProblem(2), file)) {
+			for (IndexedResult entry : series) {
+				writer.write(entry.getEntry());
+			}
+		}
+		
+		ResultSeries loaded = ResultSeries.of(file);
+		Assert.assertEquals(IndexType.NFE, loaded.getIndexType());
+		Assert.assertEquals(2, loaded.size());
+		Assert.assertContains(loaded.getDefinedProperties(), "test");
+	}
+	
+	@Test
+	public void testLoadFromEmptyResultFile() throws IOException {
+		ResultSeries series = createSeries(IndexType.NFE, 0);
+		File file = TempFiles.createFile();
+		
+		try (ResultFileWriter writer = ResultFileWriter.open(new MockRealProblem(2), file)) {
+			for (IndexedResult entry : series) {
+				writer.write(entry.getEntry());
+			}
+		}
+		
+		ResultSeries loaded = ResultSeries.of(file);
+		Assert.assertEquals(IndexType.Index, loaded.getIndexType());
+		Assert.assertEquals(0, loaded.size());
+		Assert.assertEmpty(loaded.getDefinedProperties());
 	}
 	
 	@Test
