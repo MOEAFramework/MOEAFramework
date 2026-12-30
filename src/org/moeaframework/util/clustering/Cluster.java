@@ -188,7 +188,7 @@ public class Cluster implements Iterable<ClusterableSolution> {
 	 * @return the representative solution in this cluster
 	 */
 	public ClusterableSolution getRepresentativeMember() {
-		ClusterableSolution minSolution = null;
+		ClusterableSolution minSolution = members.get(0);
 		double minDistance = Double.POSITIVE_INFINITY;
 		
 		for (int i = 0; i < members.size(); i++) {

@@ -321,7 +321,7 @@ public class SPEA2 extends AbstractEvolutionaryAlgorithm {
 		 */
 		public int findMostCrowdedPoint() {
 			double minimumDistance = Double.POSITIVE_INFINITY;
-			int minimumIndex = -1;
+			int minimumIndex = 0;
 			
 			for (int i = 0; i < distanceMatrix.size(); i++) {
 				List<Pair<Integer, Double>> distances = distanceMatrix.get(i);

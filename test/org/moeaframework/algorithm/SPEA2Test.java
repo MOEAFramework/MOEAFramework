@@ -66,6 +66,19 @@ public class SPEA2Test extends JMetalAlgorithmTest {
 	}
 	
 	@Test
+	public void testFindMostCrowdedPointWithInfiniteOrNaNDistances() {
+		for (double value : new double[] { Double.POSITIVE_INFINITY, Double.NaN }) {
+			SPEA2.MutableDistanceMap map = new SPEA2.MutableDistanceMap(new double[][] {
+				{ 0.0, value, value },
+				{ value, 0.0, value },
+				{ value, value, 0.0 }
+			});
+			
+			Assert.assertEquals(0, map.findMostCrowdedPoint());
+		}
+	}
+	
+	@Test
 	public void testTruncate1() {
 		SPEA2 spea2 = new SPEA2(new MockRealProblem(2));
 		

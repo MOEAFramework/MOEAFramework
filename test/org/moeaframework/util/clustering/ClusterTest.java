@@ -50,6 +50,19 @@ public class ClusterTest {
 	}
 	
 	@Test
+	public void testRepresentativeMemberWithInfiniteOrNaNDistances() {
+		for (double value : new double[] { 1e200, Double.POSITIVE_INFINITY, Double.NaN }) {
+			Solution s1 = MockSolution.of().withObjectives(0.0, value);
+			Solution s2 = MockSolution.of().withObjectives(value, 0.0);
+			
+			Cluster cluster = new Cluster(DistanceMeasure.euclideanDistance(),
+					List.of(s1, s2).stream().map(ClusterableSolution::withObjectives).toList());
+			
+			Assert.assertSame(s1, cluster.getRepresentativeMember().getSolution());
+		}
+	}
+	
+	@Test
 	public void testDistanceTo() {
 		Solution s1 = MockSolution.of().withObjectives(0.0, 1.0);
 		Solution s2 = MockSolution.of().withObjectives(0.0, -1.0);
