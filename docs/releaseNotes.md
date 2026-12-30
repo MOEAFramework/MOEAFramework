@@ -5,30 +5,29 @@ This page documents notable changes introduced in each chronological release of 
 
 ## Version 5.3 (In Development)
 
-  * Fixes `DataStore` filename escaping to handle delimiters and prevent leaked file descriptors.
-  
-  * Updates `Permutation` operators to handle singleton (length == 1) permutations.
-  
-  * Forces a recompute of operator probabilities when adding operators to an existing `AdaptiveMultimethodVariation`.
-  
-  * Guard against overflow when calling `ResultSeries#next()`.
-  
-  * Binary variables, when displayed as a string, are now ordered with the most significant bit on the left.
-  
-  * Fixed several bugs related to maximized objectives and normalization.  Added end-to-end testing to verify
-    minimized problems and their mirrored (negated) maximized variant produce similar results.
-  
-  * BREAKING: The `.properties` file no longer permits problem-specific idealpt or refpt settings because their meaning
-    changes depending on the optimization direction.  Use minimum and maximum instead:
-    ```
-    // old (throws exception starting in 5.3)
-    org.moeaframework.core.indicator.hypervolume.idealpt.DTLZ2_2
-    org.moeaframework.core.indicator.hypervolume.refpt.DTLZ2_2
+  * Updates `RealVariable#decode` to check if the value is within bounds, throwing an `IllegalArgumentException` if not.
+
+  * Replaces `AdaptiveTimeContinuationExtension`'s use of `UM(1.0)` with random initialization.  The former would only
+    mutate real-valued variables whereas random initialization handles all types.
     
-    // new
-    org.moeaframework.problem.DTLZ2_2.normalization.minimum
-    org.moeaframework.problem.DTLZ2_2.normalization.maximum
-    ```
+  * Fixes `Permutation` and `Grammar` to handle length 1 arrays.  Previously operators would fail with
+    `IndexOutOfBoundsException` or similar.
+
+  * Removes support for problem-specific `idealpt` and `refpt` settings in the `.properties` file.  Switch to the newer
+    `minimum` and `maximum` settings as they are direction-aware (minimize vs maximize).
+    
+  * Fixes the `updateUtility()` method in MOEA/D-DRA to recompute the fitness of the previous solution using the updated
+    ideal point.
+
+  * Reverses `BinaryVariable`'s string representation so the most significant bit is shown on the left.
+  
+  * Updates `WilcoxonSignedRankTest` and `MannWhitneyUTest` to use the two-sided `alpha` instead of one-sided when
+    estimating the p-value using the normal distribution approximation method.
+    
+  * Updates MSOPS to translate by the ideal point when computing scores with min-max and vector angle distance scaling.
+  
+  * Adds a warning when loading Pareto front or result files from previous releases, 4.5 or earlier, as they only
+    supported minimized objectives.
 
 
 ## Version 5.2 (15 Dec 2026)
