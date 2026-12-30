@@ -54,6 +54,14 @@ In addition, the MOEA Framework includes a suite of diagnostic and visualization
 <!-- end-section: website -->
 
 
+<!-- begin-section: github -->
+### Contributing
+
+See the [developer's guide](${repository}/blob/master/docs/developersGuide.md) for information on setting up a
+development environment and contributing to this project.
+<!-- end-section: github -->
+
+
 ### Citation
 
 If you use this software in your work, please cite it as follows (APA style):

@@ -47,6 +47,12 @@ algorithm.getResult().display();
 ```
 
 
+### Contributing
+
+See the [developer's guide](https://github.com/MOEAFramework/MOEAFramework/blob/master/docs/developersGuide.md) for information on setting up a
+development environment and contributing to this project.
+
+
 ### Citation
 
 If you use this software in your work, please cite it as follows (APA style):
