@@ -17,12 +17,13 @@
  */
 package org.moeaframework.core.indicator;
 
-import org.apache.commons.math3.util.ArithmeticUtils;
-import org.apache.commons.math3.util.CombinatoricsUtils;
-import org.moeaframework.core.FrameworkException;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.population.NondominatedPopulation;
 import org.moeaframework.problem.Problem;
+import org.moeaframework.util.validate.Validate;
 
 /**
  * Abstract class for implementing R indicator functions.
@@ -34,12 +35,12 @@ import org.moeaframework.problem.Problem;
  * </ol>
  */
 public abstract class RIndicator extends NormalizedIndicator {
-	
+
 	/**
 	 * Interface for defining utility functions.  These utility functions assume the solutions have been normalized.
 	 */
 	public interface UtilityFunction {
-		
+
 		/**
 		 * Computes the utility of the given solution.
 		 * 
@@ -48,14 +49,14 @@ public abstract class RIndicator extends NormalizedIndicator {
 		 * @return the utility of the given solution
 		 */
 		public double computeUtility(Solution solution, double[] weights);
-		
+
 	}
-	
+
 	/**
 	 * Linear-weighted sum utility function.
 	 */
 	public static class LinearWeightedSumUtility implements UtilityFunction {
-		
+
 		/**
 		 * Constructs an instance of the linear-weighted sum utility function.
 		 */
@@ -66,21 +67,21 @@ public abstract class RIndicator extends NormalizedIndicator {
 		@Override
 		public double computeUtility(Solution solution, double[] weights) {
 			double sum = 0.0;
-			
+
 			for (int i = 0; i < solution.getNumberOfObjectives(); i++) {
 				sum += solution.getObjective(i).applyWeight(weights[i]);
 			}
-			
+
 			return 1.0 - sum;
 		}
 
 	}
-	
+
 	/**
 	 * Chebyshev (also referred to as Chebychev or Tchebycheff) utility function.
 	 */
 	public static class ChebyshevUtility implements UtilityFunction {
-		
+
 		/**
 		 * Constructs an instance of the Chebyshev utility function.
 		 */
@@ -91,26 +92,26 @@ public abstract class RIndicator extends NormalizedIndicator {
 		@Override
 		public double computeUtility(Solution solution, double[] weights) {
 			double max = 0.0;
-			
+
 			for (int i = 0; i < solution.getNumberOfObjectives(); i++) {
 				max = Math.max(max, solution.getObjective(i).applyWeight(weights[i]));
 			}
-			
+
 			return 1.0 - max;
 		}
-		
+
 	}
-	
+
 	/**
 	 * The utility function used by the R2 calculation.
 	 */
 	protected UtilityFunction utilityFunction;
-	
+
 	/**
 	 * The weights, typically uniformly distributed.
 	 */
 	protected double[][] weights;
-	
+
 	/**
 	 * Constructs a new R indicator using the specified utility function.
 	 * 
@@ -124,10 +125,10 @@ public abstract class RIndicator extends NormalizedIndicator {
 			UtilityFunction utilityFunction) {
 		super(problem, referenceSet, normalizer);
 		this.utilityFunction = utilityFunction;
-		
+
 		weights = generateUniformWeights(subdivisions, problem.getNumberOfObjectives());
 	}
-	
+
 	/**
 	 * Computes the expected utility for the given population.
 	 * 
@@ -136,83 +137,62 @@ public abstract class RIndicator extends NormalizedIndicator {
 	 */
 	public double expectedUtility(NondominatedPopulation population) {
 		double sum = 0.0;
-		
+
 		for (int i = 0; i < weights.length; i++) {
 			double max = Double.NEGATIVE_INFINITY;
-			
+
 			for (Solution solution : population) {
 				max = Math.max(max, utilityFunction.computeUtility(solution, weights[i]));
 			}
-			
+
 			sum += max;
 		}
-		
+
 		return sum / weights.length;
 	}
 
 	/**
-	 * Generates uniformly-distributed weights.
+	 * Generates uniformly-distributed weight vectors over a {@code k}-dimensional unit simplex (also known as the
+	 * Das and Dennis method).  Each weight vector has length {@code k} and sums to {@code 1.0}.  The total number of
+	 * generated vectors is given by the binomial coefficient {@code C(s + k - 1, k - 1)}.
 	 * 
 	 * @param s the number of subdivisions along each objective
 	 * @param k the number of objectives
 	 * @return the uniformly-distributed weights
 	 */
-	private static double[][] generateUniformWeights(int s, int k) {
-		int counter = 0;
-		int N = ArithmeticUtils.pow(s+1, k);
-		
-		double[][] weights = new double[(int)CombinatoricsUtils.binomialCoefficient(s+k-1, k-1)][k];
-		
-		for (int i = 0; i < N; i++) {
-			int sum = 0;
-			int[] kary = toBaseK(i, s+1, k);
-			
-			for (int j = 0; j < k; j++) {
-				sum += kary[j];
-			}
-			
-			if (sum == s) {
-				for (int j = 0; j < k; j++) {
-					weights[counter][j] = kary[j] / (double)s;
-				}
-				
-				counter++;
-			}
-		}
-		
-		return weights;
+	static double[][] generateUniformWeights(int s, int k) {
+		Validate.that("s", s).isGreaterThan(0);
+		Validate.that("k", k).isGreaterThan(0);
+
+		List<double[]> result = new ArrayList<>();
+		appendWeights(result, new double[k], 0, s, s);
+		return result.toArray(double[][]::new);
 	}
 
 	/**
-	 * Converts an integer into its base-k representation.
-	 * 
-	 * @param number the integer to convert
-	 * @param k the base
-	 * @param length the length of the resulting base-k representation
-	 * @return the base-k representation of the given number
+	 * Recursively populates all valid weight vector combinations by partitioning the remaining subdivision units
+	 * across the remaining vector coordinates.
+	 *
+	 * @param result the accumulator where completed weight vectors are stored
+	 * @param weight the working array holding the weight vector currently being constructed
+	 * @param coordinate the current index (objective) in the {@code weight} array being assigned
+	 * @param remaining the number of subdivision units left to distribute among the remaining coordinates
+	 * @param subdivisions the total number of subdivisions used to normalize integer counts into fractional weights
 	 */
-	private static int[] toBaseK(int number, int k, int length) {
-		int value = length-1;
-		int[] kary = new int[length];
-		int i = 0;
-		
-		if (number >= ArithmeticUtils.pow(k, length)) {
-			throw new FrameworkException("Number can not be represented in base-k with specified number of digits");
+	private static void appendWeights(List<double[]> result, double[] weight, int coordinate, int remaining,
+			int subdivisions) {
+		if (coordinate == weight.length - 1) {
+			weight[coordinate] = remaining / (double)subdivisions;
+			result.add(weight.clone());
+			return;
 		}
-		
-		while (number != 0) {
-			if (number >= ArithmeticUtils.pow(k, value)) {
-				kary[i]++;
-				number -= ArithmeticUtils.pow(k, value);
-			} else {
-				value--;
-				i++;
-			}
+
+		for (int i = 0; i <= remaining; i++) {
+			weight[coordinate] = i / (double)subdivisions;
+			appendWeights(result, weight, coordinate + 1, remaining - i, subdivisions);
 		}
-		
-		return kary;
 	}
-	
+
 	/**
 	 * Returns the default number of subdivisions for a given problem.  The defaults, for an M objective problem, are:
 	 * <ul>
@@ -228,11 +208,11 @@ public abstract class RIndicator extends NormalizedIndicator {
 	 */
 	public static int getDefaultSubdivisions(Problem problem) {
 		return switch (problem.getNumberOfObjectives()) {
-			case 2 -> 500;
-			case 3 -> 30;
-			case 4 -> 12;
-			case 5 -> 8;
-			default -> 3;
+		case 2 -> 500;
+		case 3 -> 30;
+		case 4 -> 12;
+		case 5 -> 8;
+		default -> 3;
 		};
 	}
 
