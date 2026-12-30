@@ -208,9 +208,12 @@ public class ParameterSet implements Iterable<Parameter<?>> {
 	 * @param numberOfSamples the number of samples to generate
 	 * @param sequence the sequence generator
 	 * @return the generated samples
-	 * @throws IllegalArgumentException if any parameter is not sampled or a constant
+	 * @throws IllegalArgumentException if the number of samples to generate is {@code <= 0}, or if any parameter is
+	 *         not sampled or a constant
 	 */
 	public Samples sample(int numberOfSamples, Sequence sequence) {
+		Validate.that("numberOfSamples", numberOfSamples).isGreaterThanOrEqualTo(0);
+		
 		// Identify which parameters are sampled vs constants.
 		List<SampledParameter<?>> sampledParameters = new ArrayList<>();
 		List<Constant<?>> constantParameters = new ArrayList<>();
