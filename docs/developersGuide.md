@@ -136,13 +136,13 @@ release:
 1. In a branch, make the following changes:
    * Increment the version number in `META-INF/build.properties`.
    * Update the year in `META-INF/build.properties` and copyright headers, if necessary.
-   * Fill out `docs/releaseNotes.md`.
+   * Fill out the release notes in `docs/releaseNotes.md`.
 2. Run the `update-docs` Ant task to rebuild and update documentation.
 3. Create a PR on GitHub with these changes, merging after CI passes.
 4. Manually trigger the staging workflow (`staging.yml`).  This workflow will:
    * Create a draft GitHub release.
    * Stage the Maven artifacts on Maven Central.
-   * Create a PR to update the [Website](https://github.com/MOEAFramework/Website) (private repo).
+   * Stage the updated website.
    * Trigger [integration tests](https://github.com/MOEAFramework/IntegrationTests).
 5. Verify integration tests are passing.
 6. Publish the Maven artifacts, GitHub release, and updated website.
