@@ -18,6 +18,23 @@ our GitHub repository at http://github.com/MOEAFramework/MOEAFramework.  Before 
 4. After creating a PR, please verify all CI tests pass.  We may leave comments on the PR that require changes.  If the
    PR is accepted, we will handle merging and releasing the change.
 
+### AI Policy
+
+We support using tools that make developers more efficient and productive, including generative AI.  However, you are
+responsible for any contributions you submit, and likewise we responsible for any contributions we merge and release.
+If using AI, please follow these guidelines when creating issues or PRs:
+
+1. **All AI use must be disclosed.**  Specify the model or tool used along with the extent the tool was used.
+
+2. **Review and understand the change.**  Take the time to review, clean up, and fully understand your change.
+   Maintainers may ask for revisions or clarifying questions and we expect you to be familiar with this library.
+   Do not use AI to respond to questions.
+
+3. **No autonomous agents.**  Do not use agents that scan, fix, and submit PRs without any human involvement.
+
+Submissions failing to follow this policy will not be accepted.  Repeated violations may result in being blocked
+from this project.
+
 ## Setting up a Development Environment
 
 We recommend using [Eclipse](http://eclipse.org/) when working on this code.  Simply import the MOEA Framework
