@@ -86,7 +86,8 @@ public class SobolSensitivityAnalysis implements SensitivityAnalysis<SobolSensit
 		
 		for (Parameter<?> parameter : parameterSet) {
 			if (parameter instanceof Constant<?>) {
-				throw new IllegalArgumentException(parameter.getName() + " is not valid, constants are not supported");
+				throw new IllegalArgumentException(parameter.getName() + " is not valid, constants are not " +
+						"supported by Sobol sensitivity analysis");
 			}
 		}
 	}

@@ -26,6 +26,8 @@ import java.nio.file.Path;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
+import org.moeaframework.analysis.parameter.Constant;
+import org.moeaframework.analysis.parameter.Parameter;
 import org.moeaframework.analysis.parameter.ParameterSet;
 import org.moeaframework.analysis.sample.Samples;
 import org.moeaframework.core.PRNG;
@@ -108,6 +110,13 @@ public class SampleGenerator extends CommandLineUtility {
 				case "latin" -> sequence = new LatinHypercube();
 				case "sobol" -> sequence = new Sobol();
 				case "saltelli" -> {
+					for (Parameter<?> parameter : parameterSet) {
+						if (parameter instanceof Constant<?>) {
+							throw new IllegalArgumentException(parameter.getName() + " is not valid, constants are " +
+									"not supported by Saltelli sampling or Sobol sensitivity analysis");
+						}
+					}
+					
 					N *= (2 * parameterSet.size() + 2);
 					sequence = new Saltelli();
 				}

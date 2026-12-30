@@ -40,4 +40,16 @@ public class SampleGeneratorTest extends AbstractToolTest {
 		Assert.assertLinePattern(outputFile, Assert.getSpaceSeparatedNumericPattern(2));
 	}
 	
+	@Test(expected = IllegalArgumentException.class)
+	public void testSaltelliGuardsAgainstConstants() throws Exception {
+		File parameterDescriptionFile = TempFiles.createFile().withContent("x double 0.0 1.0\nc const 2.0\n");
+		File outputFile = TempFiles.createFile();
+		
+		SampleGenerator.main(new String[] {
+				"-n", "10",
+				"-p", parameterDescriptionFile.getPath(),
+				"-m", "saltelli",
+				"-o", outputFile.getPath() });
+	}
+	
 }
