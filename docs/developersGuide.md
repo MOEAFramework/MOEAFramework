@@ -124,20 +124,33 @@ mvn test
 
 ### Continuous Integration
 
-All changes pushed to the GitHub repository will trigger the `ci.yml` workflow running on GitHub Actions.  Please
-verify these tests are passing, otherwise this may delay the review or approval of a PR.
+PRs on GitHub will automatically run our CI workflow on GitHub Actions (see `ci.yml`).  If you are a first-time
+contributor, a maintainer will need to approve the workflow run.  Please verify all tests as passing to avoid any delay
+in reviewing or approving the PR.
 
 ### Releases
 
-New releases are published by the `staging.yml` workflow.  The process to create a new release is:
+New releases are published by the `staging.yml` workflow to both GitHub Releases and Maven Central.  To create a new
+release:
 
-1. Merge a PR to increment the version number in `META-INF/build.properties`.  Optionally append `-SNAPSHOT` to the
-   version to publish a pre-release.
-2. After CI passes, manually trigger the Staging workflow (`staging.yml`).
-3. Verify the [integration tests](https://github.com/MOEAFramework/IntegrationTests) are passing with the new release.
-4. Publish the Maven artifacts, GitHub release, and updated website.
+1. In a branch, make the following changes:
+   * Increment the version number in `META-INF/build.properties`.
+   * Update the year in `META-INF/build.properties` and copyright headers, if necessary.
+   * Fill out `docs/releaseNotes.md`.
+2. Run the `update-docs` Ant task to rebuild and update documentation.
+3. Create a PR on GitHub with these changes, merging after CI passes.
+4. Manually trigger the staging workflow (`staging.yml`).  This workflow will:
+   * Create a draft GitHub release.
+   * Stage the Maven artifacts on Maven Central.
+   * Create a PR to update the [Website](https://github.com/MOEAFramework/Website) (private repo).
+   * Trigger [integration tests](https://github.com/MOEAFramework/IntegrationTests).
+5. Verify integration tests are passing.
+6. Publish the Maven artifacts, GitHub release, and updated website.
 
-Please note that it can take several hours for the new release to be available for download using Maven.
+### Pre-Releases
+
+We do not typically publish pre-releases, though appending `-SNAPSHOT` to the version and following the steps above will
+publish the artifacts to Maven Central snapshot.
 
 ## Documentation
 
