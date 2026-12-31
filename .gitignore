@@ -4,6 +4,7 @@
 /native/
 /results/
 /test-results/
+/temp/
 /*.arff
 /*.csv
 /*.dat
