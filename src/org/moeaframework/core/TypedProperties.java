@@ -122,6 +122,9 @@ public class TypedProperties implements Formattable<Entry<String, String>>, Copy
 		tokenizer.reset();
 		tokenizer.setDelimiter(separator);
 		
+		// TODO: This violates Java's equals and hashCode contract.  Equality is case-insensitive but hashes are
+		// case-sensitive due to keys being stored in their original case and how AbstractMap's hash is calculated.
+		// Avoid using TypedProperties as keys in hashed collections.
 		Map<String, String> tempProperties = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 		Set<String> tempAccessedKeys = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 		
