@@ -135,7 +135,7 @@ public class NondominatedSortingTest {
 		Assert.assertEquals(0, Rank.getAttribute(solution3));
 		
 		Assert.assertTrue(Double.isInfinite(CrowdingDistance.getAttribute(solution1)));
-		Assert.assertFalse(Double.isNaN(CrowdingDistance.getAttribute(solution2)));
+		Assert.assertEquals(2.0, CrowdingDistance.getAttribute(solution2));
 		Assert.assertTrue(Double.isInfinite(CrowdingDistance.getAttribute(solution3)));
 	}
 	

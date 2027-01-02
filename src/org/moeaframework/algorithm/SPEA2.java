@@ -22,6 +22,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.NoSuchElementException;
 
 import org.apache.commons.math3.util.KthSelector;
 import org.apache.commons.math3.util.Pair;
@@ -318,10 +319,15 @@ public class SPEA2 extends AbstractEvolutionaryAlgorithm {
 		 * neighbor repeatedly until a difference is found.
 		 * 
 		 * @return the index of the most crowded point
+		 * @throws NoSuchElementException if the distance matrix is empty
 		 */
 		public int findMostCrowdedPoint() {
+			if (distanceMatrix.isEmpty()) {
+				throw new NoSuchElementException();
+			}
+			
 			double minimumDistance = Double.POSITIVE_INFINITY;
-			int minimumIndex = -1;
+			int minimumIndex = 0;
 			
 			for (int i = 0; i < distanceMatrix.size(); i++) {
 				List<Pair<Integer, Double>> distances = distanceMatrix.get(i);
