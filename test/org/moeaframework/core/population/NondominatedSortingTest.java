@@ -27,8 +27,7 @@ import org.moeaframework.TestEnvironment;
 import org.moeaframework.core.Solution;
 import org.moeaframework.core.attribute.CrowdingDistance;
 import org.moeaframework.core.attribute.Rank;
-import org.moeaframework.core.objective.Maximize;
-import org.moeaframework.core.objective.Minimize;
+import org.moeaframework.core.indicator.DirectionTestUtils;
 import org.moeaframework.mock.MockSolution;
 
 public class NondominatedSortingTest {
@@ -88,19 +87,8 @@ public class NondominatedSortingTest {
 		double[][] points = { { 0.0, 1.0 }, { 0.1, 0.8 }, { 0.5, 0.5 }, { 0.9, 0.1 }, { 1.0, 0.0 } };
 		double[] expected = { Double.POSITIVE_INFINITY, 1.0, 1.5, 1.0, Double.POSITIVE_INFINITY };
 		
-		for (boolean[] maximized : new boolean[][] { { true, true }, { true, false }, { false, true } }) {
-			population.clear();
-			
-			for (double[] point : points) {
-				Solution solution = new Solution(0, 2);
-				
-				for (int i = 0; i < 2; i++) {
-					solution.setObjective(i, maximized[i] ? new Maximize() : new Minimize());
-					solution.setObjectiveValue(i, maximized[i] ? -point[i] : point[i]);
-				}
-				
-				population.add(solution);
-			}
+		for (boolean[] maximized : DirectionTestUtils.getDirections(2)) {
+			Population population = DirectionTestUtils.createPopulation(points, maximized);
 			
 			List<Solution> original = population.asList();
 			sorting.evaluate(population);
