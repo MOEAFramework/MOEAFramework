@@ -203,6 +203,7 @@ jobs:
       uses: MOEAFramework/.github/actions/run-ant@main
       with:
         directory: test/checkstyle
+        file: checkstyle.xml
         target: check-style
         warning: Checkstyle identified one ore more violations, see logs for details!
     - name: Setup website

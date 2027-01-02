@@ -71,6 +71,7 @@ along with the MOEA Framework.  If not, see <http://www.gnu.org/licenses/>.
 
 			<xslt in="${build}/checkstyle-result.xml" out="${build}/checkstyle-result.html"
 					style="${checkstyle.path}/checkstyle-frames-errors.xsl">
+				<sysproperty key="jdk.xml.enableExtensionFunctions" value="true"/>
 				<param name="output.dir" expression="${output.dir}" />
 			</xslt>
 
