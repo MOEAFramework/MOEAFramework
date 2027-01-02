@@ -3,7 +3,7 @@
 This page documents notable changes introduced in each chronological release of the MOEA Framework.
 
 
-## Version 5.3 (In Development)
+## Version 5.3 (2 Jan 2027)
 
   * Updates `RealVariable#decode` to check if the value is within bounds, throwing an `IllegalArgumentException` if not.
 

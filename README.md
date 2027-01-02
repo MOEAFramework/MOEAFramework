@@ -23,7 +23,7 @@ dependency to their `pom.xml` file:
 <dependency>
     <groupId>org.moeaframework</groupId>
     <artifactId>moeaframework</artifactId>
-    <version>5.2</version>
+    <version>5.3</version>
 </dependency>
 ```
 
@@ -57,4 +57,4 @@ development environment and contributing to this project.
 
 If you use this software in your work, please cite it as follows (APA style):
 
-> Hadka, D. (2026). MOEA Framework A Free and Open Source Java Framework for Multiobjective Optimization (Version 5.2) [Computer software]. Retrieved from https://github.com/MOEAFramework/MOEAFramework.
+> Hadka, D. (2027). MOEA Framework A Free and Open Source Java Framework for Multiobjective Optimization (Version 5.3) [Computer software]. Retrieved from https://github.com/MOEAFramework/MOEAFramework.
